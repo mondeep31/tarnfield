@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+.venv
+out
+tests
+server_tests
+**/__pycache__
+**/.pytest_cache
+**/.DS_Store
+Dockerfile
+.dockerignore

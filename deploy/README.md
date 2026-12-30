@@ -1,0 +1,98 @@
+# Running Tarnfield on a server
+
+One Ubuntu host with Docker, nginx and cloudflared:
+
+    Cloudflare -> cloudflared -> nginx 127.0.0.1:3280 -> web 127.0.0.1:3200 -> API -> Postgres
+                                                                        worker -> Postgres, Claude API
+
+Everything runs in the Compose project `tarnfield`. Only the web port is published, and only on the host itself.
+Only the worker is given the model key. The API and the database have no route to the internet.
+
+## First deploy
+
+As the user who will deploy (a member of the `docker` group):
+
+    sudo install -d -o "$USER" -g "$USER" -m 700 /etc/tarnfield /var/lib/tarnfield /var/backups/tarnfield
+    install -m 600 deploy/.env.example /etc/tarnfield/tarnfield.env
+    openssl rand -hex 24                 # for POSTGRES_PASSWORD
+    nano /etc/tarnfield/tarnfield.env    # fill in both values
+    ss -ltn | grep -E ':(3200|3280)\b'   # must print nothing
+    deploy/deploy.sh
+
+Then nginx. The site listens on a loopback port of its own, so it can't take requests meant for another site:
+
+    sudo install -m 644 deploy/nginx-tarnfield.conf /etc/nginx/sites-available/tarnfield.conf
+    sudo ln -s ../sites-available/tarnfield.conf /etc/nginx/sites-enabled/tarnfield.conf
+    sudo nginx -t                        # go on only if this passes; otherwise remove the link
+    sudo systemctl reload nginx
+    curl -si -H 'Host: tarnfield.mondeep.xyz' http://127.0.0.1:3280/api/health
+
+To undo: `sudo rm /etc/nginx/sites-enabled/tarnfield.conf && sudo nginx -t && sudo systemctl reload nginx`.
+
+Then the tunnel. In `/etc/cloudflared/config.yml`, above the last catch-all rule:
+
+    - hostname: tarnfield.mondeep.xyz
+      service: http://127.0.0.1:3280
+
+    sudo cp -p /etc/cloudflared/config.yml /etc/cloudflared/config.yml.before-tarnfield   # before editing
+    sudo cloudflared tunnel --config /etc/cloudflared/config.yml ingress validate
+    sudo cloudflared tunnel --config /etc/cloudflared/config.yml ingress rule https://tarnfield.mondeep.xyz
+    cloudflared tunnel route dns TUNNEL tarnfield.mondeep.xyz                             # creates the DNS record
+    sudo systemctl restart cloudflared   # drops every hostname on this tunnel for a few seconds
+    curl -si https://tarnfield.mondeep.xyz/api/health
+
+If the tunnel is managed from the Cloudflare dashboard (its service runs with `--token`), add the same hostname and
+service there instead. That creates the DNS record and needs no restart.
+To undo: put the copy back, restart cloudflared, and delete the DNS record.
+
+Last, nightly backups, in `/etc/cron.d/tarnfield-backup` (replace USER and the path):
+
+    15 2 * * * USER /srv/tarnfield/deploy/backup.sh 2>&1 | logger -t tarnfield-backup
+
+## Update
+
+    git pull --ff-only && deploy/deploy.sh
+
+This builds with limited CPU and memory, backs up the database, switches, and waits for health. If the new version isn't
+healthy it goes back to the last one and exits with an error. Expect a few seconds of downtime. It is safe to run again.
+
+## Roll back
+
+    deploy/deploy.sh rollback
+
+The code goes back; the database does not. If the newer version changed the tables, restore the `before-deploy` dump too.
+
+## Check health
+
+    curl -s http://127.0.0.1:3200/api/health
+    deploy/deploy.sh compose ps
+    deploy/deploy.sh compose logs --tail 100 api worker
+    ls -lt /var/backups/tarnfield | head -3      # the newest should be under a day old
+    journalctl -t tarnfield-backup -n 5
+
+## Backups and restore
+
+`backup.sh` keeps 14 nightly dumps, and 5 taken before deploys. **They are on the same disk as the database, so losing
+the server loses both. Nothing here copies them away: arrange that**, for example a nightly pull from another machine:
+
+    rsync -a SERVER:/var/backups/tarnfield/ ~/tarnfield-backups/
+
+To restore, load the dump next to the live database, then swap the names. The old data stays until you drop it.
+
+    dc="deploy/deploy.sh compose"
+    $dc exec -T db createdb -U tarnfield restored
+    $dc exec -T db pg_restore -U tarnfield -d restored --exit-on-error --single-transaction < /var/backups/tarnfield/FILE.dump
+    $dc stop web api worker
+    $dc exec -T db psql -U tarnfield -d postgres -v ON_ERROR_STOP=1 \
+      -c 'ALTER DATABASE tarnfield RENAME TO replaced' -c 'ALTER DATABASE restored RENAME TO tarnfield'
+    $dc up -d --no-build --wait
+    # When you're satisfied: $dc exec -T db dropdb -U tarnfield replaced
+
+## Rotate the model key
+
+1. Create a new key in the Claude Console and put it in `/etc/tarnfield/tarnfield.env`.
+2. `deploy/deploy.sh compose up -d --no-build worker` replaces the worker.
+3. Prepare one submission again to prove the new key works, then delete the old key in the Console.
+
+For the database password, run `ALTER ROLE tarnfield PASSWORD '...'` with `psql` in the `db` container first, then change
+the env file and run `deploy/deploy.sh compose up -d --no-build`.

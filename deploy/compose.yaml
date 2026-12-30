@@ -1,0 +1,106 @@
+# Run this through deploy.sh, which supplies the env file and the image tag.
+name: tarnfield
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  # Below the default of 1024, so other services on the host go first when CPU is short.
+  cpu_shares: 512
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-api: &api
+  <<: *service
+  image: tarnfield-api:${TARNFIELD_TAG:?run this through deploy.sh}
+
+services:
+  db:
+    <<: *service
+    image: postgres:18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    # The entrypoint sets ownership of the data directory, then drops to the postgres user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    tmpfs: ["/tmp:size=64m", "/var/run/postgresql:size=1m"]
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: tarnfield
+      POSTGRES_DB: tarnfield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing from the env file}
+    # From Postgres 18 the image keeps data in /var/lib/postgresql/18/docker and expects the mount one level up.
+    volumes: ["db:/var/lib/postgresql"]
+    networks: [data]
+    mem_limit: 768m
+    cpus: 1
+    stop_grace_period: 60s
+    healthcheck:
+      # Over TCP: the temporary server used during first setup listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tarnfield", "-d", "tarnfield"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+      start_interval: 1s
+
+  api:
+    <<: *api
+    build: ../api
+    environment:
+      DATABASE_URL: &database_url postgresql://tarnfield:${POSTGRES_PASSWORD}@db:5432/tarnfield
+      RUNS_PER_DAY: ${RUNS_PER_DAY:-40}
+    networks: [app, data]
+    depends_on: { db: { condition: service_healthy } }
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "server.worker"]
+    environment:
+      DATABASE_URL: *database_url
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?missing from the env file}
+    networks: [data, edge]
+    # The API creates the tables, so wait for it.
+    depends_on: { api: { condition: service_healthy } }
+    mem_limit: 1g
+    cpus: 1
+    stop_grace_period: 30s
+
+  web:
+    <<: *service
+    image: tarnfield-web:${TARNFIELD_TAG}
+    build: ../web
+    environment:
+      API_URL: http://api:8100
+    tmpfs: ["/tmp:size=64m", "/app/.next/cache:size=64m,uid=1000,gid=1000"]
+    ports: ["127.0.0.1:3200:3000"]
+    networks: [app, edge]
+    depends_on: { api: { condition: service_healthy } }
+    mem_limit: 512m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+networks:
+  app: { internal: true }   # web to API
+  data: { internal: true }  # API and worker to the database
+  edge: {}                  # the published port, and the worker's calls out
+
+volumes:
+  db: {}
