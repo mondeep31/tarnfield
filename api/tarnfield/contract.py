@@ -171,7 +171,7 @@ class Row(BaseModel):
 
 
 class Run(BaseModel):
-    state: Literal["queued", "running", "done", "failed"]
+    state: Literal["none", "queued", "running", "done", "failed"]  # "none": never prepared, nothing waiting
     steps: list[Step]
     error: str | None = None
 
@@ -180,6 +180,7 @@ class Submission(Row):
     prepared: Prepared | None  # With people's corrections and item statuses applied
     decisions: list[Decision]
     run: Run
+    files: list[File] = []  # The originals, also when nothing has been prepared
 
 
 class RecordEvent(BaseModel):
