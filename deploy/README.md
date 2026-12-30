@@ -29,21 +29,27 @@ Then nginx. The site listens on a loopback port of its own, so it can't take req
 
 To undo: `sudo rm /etc/nginx/sites-enabled/tarnfield.conf && sudo nginx -t && sudo systemctl reload nginx`.
 
-Then the tunnel. In `/etc/cloudflared/config.yml`, above the last catch-all rule:
+Then a tunnel of its own, so that no other site on this host has to restart:
 
-    - hostname: tarnfield.mondeep.xyz
-      service: http://127.0.0.1:3280
+    cloudflared tunnel create tarnfield      # prints the tunnel's ID and writes ~/.cloudflared/ID.json
+    sudo install -d /etc/cloudflared-tarnfield
+    sudo install -m 600 ~/.cloudflared/ID.json /etc/cloudflared-tarnfield/
 
-    sudo cp -p /etc/cloudflared/config.yml /etc/cloudflared/config.yml.before-tarnfield   # before editing
-    sudo cloudflared tunnel --config /etc/cloudflared/config.yml ingress validate
-    sudo cloudflared tunnel --config /etc/cloudflared/config.yml ingress rule https://tarnfield.mondeep.xyz
-    cloudflared tunnel route dns TUNNEL tarnfield.mondeep.xyz                             # creates the DNS record
-    sudo systemctl restart cloudflared   # drops every hostname on this tunnel for a few seconds
-    curl -si https://tarnfield.mondeep.xyz/api/health
+`/etc/cloudflared-tarnfield/config.yml`:
 
-If the tunnel is managed from the Cloudflare dashboard (its service runs with `--token`), add the same hostname and
-service there instead. That creates the DNS record and needs no restart.
-To undo: put the copy back, restart cloudflared, and delete the DNS record.
+    tunnel: ID
+    credentials-file: /etc/cloudflared-tarnfield/ID.json
+    ingress:
+      - hostname: tarnfield.mondeep.xyz
+        service: http://127.0.0.1:3280
+      - service: http_status:404
+
+Run it as a systemd service, `cloudflared-tarnfield`, with
+`cloudflared --no-autoupdate --config /etc/cloudflared-tarnfield/config.yml tunnel run`.
+
+For DNS, add a proxied CNAME in Cloudflare from `tarnfield` to `ID.cfargotunnel.com`. Don't use `cloudflared tunnel route dns`
+unless its login covers this domain: with a login for another domain it creates the record there instead.
+To undo: `sudo systemctl disable --now cloudflared-tarnfield` and delete the DNS record.
 
 Last, nightly backups, in `/etc/cron.d/tarnfield-backup` (replace USER and the path):
 
