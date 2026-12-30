@@ -22,7 +22,7 @@ def _editable(case: Case) -> None:
 
 
 def _add_event(conn: psycopg.Connection, case: Case, user: User, kind: str, text: str, detail: list[tuple[str, str]] = [], at: datetime | None = None) -> None:
-    record.add(conn, case.workspace, case.id, user.name, kind, text, detail, at)
+    record.add(conn, case.workspace, case.id, user.name, kind, text, [*detail, *case.labels], at)
 
 
 def _move(conn: psycopg.Connection, case: Case, stage: str, owner: str) -> None:

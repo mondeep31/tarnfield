@@ -1,10 +1,11 @@
 """Loads a submission and works out what to show. What the pipeline prepared is never edited: corrections and statuses are laid over it."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 import psycopg
 
-from tarnfield.contract import Decision, Prepared, Row, Run, Step, Submission
+from tarnfield.contract import Decision, File, Prepared, Row, Run, Step, Submission
 
 from . import limits
 from .errors import Refused
@@ -13,7 +14,7 @@ from .record import iso
 LATE_AFTER = timedelta(hours=24)
 
 LOAD = """
-SELECT s.*,
+SELECT s.*, res.prepared, u.folder,
   (SELECT jsonb_object_agg(c.fact, jsonb_build_object('value', c.value, 'by', c.by))
      FROM (SELECT DISTINCT ON (fact) fact, value, by FROM corrections WHERE workspace = s.workspace AND submission = s.id ORDER BY fact, id DESC) c) AS corrections,
   (SELECT jsonb_object_agg(i.item, jsonb_build_object('status', i.status, 'by', i.by))
@@ -22,7 +23,9 @@ SELECT s.*,
   (SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM decisions d WHERE d.workspace = s.workspace AND d.submission = s.id) AS decisions,
   (SELECT jsonb_build_object('id', r.id, 'state', r.state, 'attempts', r.attempts, 'error', r.error)
      FROM runs r WHERE r.workspace = s.workspace AND r.submission = s.id ORDER BY r.id DESC LIMIT 1) AS run
-FROM submissions s WHERE s.workspace = %(workspace)s
+FROM submissions s LEFT JOIN results res ON res.id = s.result
+  LEFT JOIN uploads u ON u.workspace = s.workspace AND u.submission = s.id
+WHERE s.workspace = %(workspace)s
 """
 
 
@@ -38,14 +41,16 @@ class Case:
     decisions: list[Decision]
     asked_about: list[str]
     run: dict | None
+    folder: UUID | None  # Where an upload is kept. None for a sample
+    labels: list[tuple[str, str]] = field(default_factory=list)  # Added to every event made through this case
 
     @property
     def status(self) -> str:
         if self.run and self.run["state"] in ("queued", "running"):
             return "preparing"
-        if self.run and self.run["state"] == "failed":
-            return "failed"
-        return self.stage if self.prepared else "preparing"
+        if self.prepared:  # Also after a later run failed: the earlier result still stands.
+            return self.stage
+        return "failed" if self.run else "preparing"
 
 
 def _apply(prepared: Prepared, corrections: dict, statuses: dict, email: dict | None) -> Prepared:
@@ -77,29 +82,29 @@ def _case(row: dict) -> Case:
         prepared = _apply(prepared, row["corrections"] or {}, row["statuses"] or {}, row["email"])
     decisions = [Decision(**{**d, "to": d["referred_to"], "at": iso(datetime.fromisoformat(d["at"]))}) for d in row["decisions"] or []]
     return Case(row["workspace"], row["id"], row["received_at"], row["stage"], row["owner"], row["files"], prepared, decisions,
-                row["email"]["asked_about"] if row["email"] else [], row["run"])
+                row["email"]["asked_about"] if row["email"] else [], row["run"], row["folder"])
 
 
-def current_workspace(conn: psycopg.Connection) -> int:
-    return conn.execute("SELECT coalesce(max(id), 0) AS id FROM workspaces").fetchone()["id"]
+def workspace_of(conn: psycopg.Connection, visitor: int) -> int:
+    return conn.execute("SELECT max(id) AS id FROM workspaces WHERE visitor = %s", (visitor,)).fetchone()["id"]
 
 
-def load(conn: psycopg.Connection, id: str, workspace: int | None = None) -> Case:
-    row = conn.execute(LOAD + "AND s.id = %(id)s", {"workspace": workspace or current_workspace(conn), "id": id}).fetchone()
+def load(conn: psycopg.Connection, workspace: int, id: str) -> Case:
+    """The workspace is always part of the question, so another visitor's submission is simply not found."""
+    row = conn.execute(LOAD + "AND s.id = %(id)s", {"workspace": workspace, "id": id}).fetchone()
     if not row:
         raise Refused(404, "There is no submission with this number.")
     return _case(row)
 
 
-def lock(conn: psycopg.Connection, id: str, workspace: int | None = None) -> Case:
+def lock(conn: psycopg.Connection, workspace: int, id: str) -> Case:
     """Waits for anyone else changing this submission, then loads what they left."""
-    workspace = workspace or current_workspace(conn)
     conn.execute("SELECT 1 FROM submissions WHERE workspace = %s AND id = %s FOR UPDATE", (workspace, id))
-    return load(conn, id, workspace)
+    return load(conn, workspace, id)
 
 
-def load_all(conn: psycopg.Connection) -> list[Case]:
-    return [_case(r) for r in conn.execute(LOAD + "ORDER BY s.received_at, s.id", {"workspace": current_workspace(conn)})]
+def load_all(conn: psycopg.Connection, workspace: int) -> list[Case]:
+    return [_case(r) for r in conn.execute(LOAD + "ORDER BY s.received_at, s.id", {"workspace": workspace})]
 
 
 def questions(prepared: Prepared) -> list[str]:
@@ -114,7 +119,9 @@ def _count(n: int) -> str:
 def next_step(case: Case) -> str:
     match case.status:
         case "preparing":
-            return "Being prepared" if case.run and case.run["state"] == "running" else "Waiting to be prepared"
+            if not case.run:
+                return "Not prepared yet"
+            return "Being prepared" if case.run["state"] == "running" else "Waiting to be prepared"
         case "failed":
             return "Could not be prepared"
         case "assistant":
@@ -141,5 +148,7 @@ def to_submission(conn: psycopg.Connection, case: Case) -> Submission:
         rows = conn.execute("SELECT step FROM run_steps WHERE run = %s AND attempt = %s ORDER BY id", (case.run["id"], case.run["attempts"]))
         run = Run(state=case.run["state"], steps=[Step(**r["step"]) for r in rows], error=case.run["error"])
     else:
-        run = Run(state="done" if case.prepared else "queued", steps=case.prepared.steps if case.prepared else [])
-    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run)
+        run = Run(state="done" if case.prepared else "none", steps=case.prepared.steps if case.prepared else [])
+    kinds = {f.name: f.kind for f in case.prepared.files} if case.prepared else {}
+    files = [File(name=name, kind=kinds.get(name, "other")) for name in case.files]
+    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run, files=files)

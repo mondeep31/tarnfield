@@ -9,6 +9,7 @@ from psycopg.conninfo import make_conninfo
 
 from server.app import create_app
 from server.local import private_postgres
+from server.migrate import migrate
 from server.settings import Settings
 
 from .sample import write_samples
@@ -29,20 +30,36 @@ def folders(tmp_path_factory):
 
 
 @pytest.fixture
-def settings(server_url, folders) -> Iterator[Settings]:
+def admin_url(server_url) -> Iterator[str]:
+    """A new database, signed in to as its owner."""
     name = f"test_{uuid4().hex}"
     with psycopg.connect(server_url, autocommit=True) as conn:
         conn.execute(f"CREATE DATABASE {name}")
-    yield Settings(make_conninfo(server_url, dbname=name), runs_per_day=3, samples=folders[0], seed=folders[1])
+    yield make_conninfo(server_url, dbname=name)
     with psycopg.connect(server_url, autocommit=True) as conn:
         conn.execute(f"DROP DATABASE {name} WITH (FORCE)")
 
 
+@pytest.fixture
+def settings(admin_url, folders, tmp_path) -> Settings:
+    app_url = make_conninfo(admin_url, user="tarnfield_app", password="test")
+    migrate(admin_url, app_url)
+    return Settings(app_url, tmp_path / "uploads", runs_per_day=3, uploads_per_visitor=3, uploads_per_day=4, samples=folders[0], seed=folders[1])
+
+
 class Api:
-    """Calls the API as one of the four people."""
+    """One browser, acting as any of the four people."""
 
     def __init__(self, client: TestClient):
         self.client, self.pool = client, client.app.state.pool
+        client.headers["Origin"] = "http://localhost:3000"
+        client.get("/api/submissions")  # Gets a session, as opening the page does
+
+    def another_browser(self) -> "Api":
+        return Api(TestClient(self.client.app, raise_server_exceptions=False))
+
+    def upload(self, *files: tuple[str, bytes], user: str = "ines"):
+        return self.client.post("/api/submissions", files=[("files", f) for f in files], headers={"X-User": user})
 
     def get(self, path: str):
         return self.client.get(f"/api{path}")

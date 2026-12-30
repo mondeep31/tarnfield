@@ -1,4 +1,4 @@
-"""Starts a private Postgres, the API on port 8100 and a worker. Ctrl+C stops them and deletes the database.
+"""Starts a private Postgres, the API on port 8100 and a worker. Ctrl+C stops them and deletes the database and uploads.
 
 Run: python -m server.local
 """
@@ -15,6 +15,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
+from psycopg.conninfo import make_conninfo
+
+from .migrate import migrate
 from .settings import API_FOLDER
 
 USUAL_PLACES = ("/opt/homebrew/opt/postgresql@*/bin", "/usr/local/opt/postgresql@*/bin", "/usr/lib/postgresql/*/bin")
@@ -64,14 +67,17 @@ def main() -> None:
     options.add_argument("--port", type=int, default=8100)
     port = options.parse_args().port
     signal.signal(signal.SIGTERM, lambda *_: sys.exit())
-    with private_postgres() as url:
-        env = {**os.environ, "DATABASE_URL": url}
+    with private_postgres() as url, tempfile.TemporaryDirectory(prefix="tarnfield-uploads-") as uploads:
+        app_url = make_conninfo(url, user="tarnfield_app", password="local")
+        migrate(url, app_url)
+        env = {**os.environ, "DATABASE_URL": app_url, "UPLOADS": uploads}
+        env.pop("PUBLIC_ORIGIN", None)  # Local use: plain HTTP
         without_key = {k: v for k, v in env.items() if k != "ANTHROPIC_API_KEY"}
         parts = [
             subprocess.Popen([sys.executable, "-m", "uvicorn", "server.app:app", "--port", str(port), "--no-access-log"], env=without_key, cwd=API_FOLDER),
             subprocess.Popen([sys.executable, "-m", "server.worker"], env=env, cwd=API_FOLDER),
         ]
-        print(f"API: http://127.0.0.1:{port}/api/submissions\nDatabase: {url}", flush=True)
+        print(f"API: http://127.0.0.1:{port}/api/submissions\nDatabase: {app_url}", flush=True)
         try:
             while all(p.poll() is None for p in parts):
                 time.sleep(0.5)

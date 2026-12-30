@@ -1,23 +1,26 @@
 """The HTTP API described in CONTRACT.md. Run: uvicorn server.app:app --port 8100"""
+import asyncio
 import json
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 
-import psycopg
 from fastapi import Depends, FastAPI, Header, Request, Response
 from fastapi.responses import FileResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
+from starlette.datastructures import UploadFile
 
+from intake.limits import MAX_FILES
 from tarnfield.contract import RecordEvent, Row, Submission
 
-from . import actions, cases, errors, files, record, runs, seed
-from .body_limit import BodyLimit
+from . import actions, cases, errors, files, record, runs, uploads, visitors
 from .cases import Case
-from .database import migrate, open_pool
+from .database import Connection, check, open_pool, saving
 from .errors import need
+from .guard import Guard
 from .logs import log
 from .people import USERS, User
 from .settings import Settings
@@ -53,32 +56,47 @@ def user_of(x_user: Annotated[str, Header()] = "") -> User:
     return USERS[x_user]
 
 
+def visitor_of(request: Request) -> int:
+    """Whose workspace this is. A browser without a working session gets a new one, and log_request sends the cookie."""
+    pool, settings = pool_of(request), settings_of(request)
+    if token := request.cookies.get(visitors.cookie_name(settings)):
+        with pool.connection() as conn:
+            if visitor := visitors.find(conn, token):
+                return visitor
+    visitor, request.state.new_token = visitors.welcome(pool, settings)
+    return visitor
+
+
 Pool = Annotated[ConnectionPool, Depends(pool_of)]
 Config = Annotated[Settings, Depends(settings_of)]
 Actor = Annotated[User, Depends(user_of)]
+Visitor = Annotated[int, Depends(visitor_of)]
+
+UPLOADS_AT_ONCE, WAITING_UPLOADS = 1, 4  # Opening files takes memory, so one submission at a time
+UPLOAD_SECONDS = 120
 
 
-def change(pool: ConnectionPool, id: str, act: Callable[[psycopg.Connection, Case], None]) -> Submission:
+def change(pool: ConnectionPool, visitor: int, id: str, act: Callable[[Connection, Case], None]) -> Submission:
     """One transaction: lock the submission, check the rules, save, add to the record, and return the result."""
-    with pool.connection() as conn:
-        case = cases.lock(conn, id)
+    with saving(pool) as conn:
+        case = cases.lock(conn, cases.workspace_of(conn, visitor), id)
         act(conn, case)
-        return cases.to_submission(conn, cases.load(conn, id, case.workspace))
+        return cases.to_submission(conn, cases.load(conn, case.workspace, id))
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = settings or Settings.from_env()
-        migrate(app.state.settings.database_url)
-        app.state.pool = open_pool(app.state.settings.database_url)
-        seed.start(app.state.pool, app.state.settings)
-        yield
-        app.state.pool.close()
+        app.state.opening = asyncio.Semaphore(UPLOADS_AT_ONCE)
+        app.state.uploads_waiting = 0
+        with open_pool(app.state.settings.database_url) as app.state.pool:
+            check(app.state.pool)
+            yield
 
     app = FastAPI(title="Tarnfield submissions", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     errors.install(app)
-    app.add_middleware(BodyLimit)
+    app.add_middleware(Guard)
 
     @app.middleware("http")
     async def log_request(request: Request, call_next: Callable) -> Response:
@@ -87,11 +105,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         route = request.scope.get("route")  # The pattern, not the address: file names can hold a client's name.
         log("request", method=request.method, route=getattr(route, "path", "none"), status=response.status_code, ms=round((time.monotonic() - started) * 1000))
         response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "private, no-store"  # Otherwise a cache in front could keep one visitor's PDF for another.
+        if token := getattr(request.state, "new_token", None):
+            response.headers.append("Set-Cookie", visitors.cookie(request.app.state.settings, token))
         return response
 
     add_reading_routes(app)
     add_changing_routes(app)
     return app
+
+
+def check_upload_allowance(pool: ConnectionPool, settings: Settings, visitor: int, user: User) -> None:
+    with pool.connection() as conn:
+        uploads.check_allowance(conn, settings, visitor, user)
+
+
+def find_file(pool: ConnectionPool, visitor: int, settings: Settings, id: str, name: str) -> Path:
+    with pool.connection() as conn:
+        case = cases.load(conn, cases.workspace_of(conn, visitor), id)
+    return files.find(files.folder_of(settings, id, case.folder), case.files, name)
 
 
 def add_reading_routes(app: FastAPI) -> None:
@@ -102,19 +134,19 @@ def add_reading_routes(app: FastAPI) -> None:
         return {"ok": True}
 
     @app.get("/api/submissions")
-    def queue(pool: Pool) -> list[Row]:
+    def queue(pool: Pool, visitor: Visitor) -> list[Row]:
         with pool.connection() as conn:
-            return [cases.to_row(c) for c in cases.load_all(conn)]
+            return [cases.to_row(c) for c in cases.load_all(conn, cases.workspace_of(conn, visitor))]
 
     @app.get("/api/submissions/{id}")
-    def submission(id: str, pool: Pool) -> Submission:
+    def submission(id: str, pool: Pool, visitor: Visitor) -> Submission:
         with pool.connection() as conn:
-            return cases.to_submission(conn, cases.load(conn, id))
+            return cases.to_submission(conn, cases.load(conn, cases.workspace_of(conn, visitor), id))
 
     @app.get("/api/submissions/{id}/record")
-    def events(id: str, pool: Pool, response: Response) -> list[RecordEvent]:
+    def events(id: str, pool: Pool, visitor: Visitor, response: Response) -> list[RecordEvent]:
         with pool.connection() as conn:
-            chain = record.events(conn, cases.load(conn, id).workspace, id)
+            chain = record.events(conn, cases.load(conn, cases.workspace_of(conn, visitor), id).workspace, id)
         broken = record.first_break(chain)
         if broken is not None:
             log("record_broken", submission=id, seq=broken)
@@ -122,16 +154,14 @@ def add_reading_routes(app: FastAPI) -> None:
         return chain
 
     @app.get("/api/submissions/{id}/files/{name}")
-    def file(id: str, name: str, pool: Pool, settings: Config) -> FileResponse:
-        with pool.connection() as conn:
-            allowed = cases.load(conn, id).files
-        return FileResponse(files.find(settings.samples, id, allowed, name), filename=name, content_disposition_type="inline")
+    def file(id: str, name: str, pool: Pool, visitor: Visitor, settings: Config) -> FileResponse:
+        path = find_file(pool, visitor, settings, id, name)
+        kind = "attachment" if path.suffix == ".xlsx" else "inline"
+        return FileResponse(path, filename=name, media_type=files.TYPES[path.suffix.lower()], content_disposition_type=kind, headers=files.SANDBOX)
 
     @app.get("/api/submissions/{id}/sheets/{name}")
-    def sheets(id: str, name: str, pool: Pool, settings: Config) -> dict:
-        with pool.connection() as conn:
-            allowed = cases.load(conn, id).files
-        return files.sheets(files.find(settings.samples, id, allowed, name))
+    def sheets(id: str, name: str, pool: Pool, visitor: Visitor, settings: Config) -> dict:
+        return files.sheets(find_file(pool, visitor, settings, id, name))
 
     @app.get("/api/references/{ref}")
     def reference(ref: str) -> dict:
@@ -145,33 +175,54 @@ def add_reading_routes(app: FastAPI) -> None:
 
 
 def add_changing_routes(app: FastAPI) -> None:
+    @app.post("/api/submissions", status_code=201)
+    async def upload(request: Request, user: Actor, visitor: Visitor, pool: Pool, settings: Config) -> Submission:
+        state = request.app.state
+        need(state.uploads_waiting < WAITING_UPLOADS, 429, "Other people are sending files right now. Try again in a minute.")
+        state.uploads_waiting += 1
+        try:
+            await asyncio.to_thread(check_upload_allowance, pool, settings, visitor, user)  # Before reading the files
+            async with asyncio.timeout(UPLOAD_SECONDS):
+                form = await request.form(max_files=100, max_fields=10)
+            try:
+                sent = [(f.filename, f.file) for f in form.getlist("files") if isinstance(f, UploadFile)]
+                need(1 <= len(sent) <= MAX_FILES, 400, f"Send between 1 and {MAX_FILES} files.")
+                async with state.opening:
+                    return await asyncio.to_thread(uploads.add, pool, settings, visitor, user, sent)
+            finally:
+                await form.close()
+        except TimeoutError:
+            raise errors.Refused(400, "Sending the files took too long. Try again.") from None
+        finally:
+            state.uploads_waiting -= 1
+
     @app.patch("/api/submissions/{id}/facts/{fact}")
-    def correct(id: str, fact: str, body: Correction, user: Actor, pool: Pool) -> Submission:
-        return change(pool, id, lambda conn, case: actions.correct(conn, case, fact, body.value, user))
+    def correct(id: str, fact: str, body: Correction, user: Actor, visitor: Visitor, pool: Pool) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: actions.correct(conn, case, fact, body.value, user))
 
     @app.post("/api/submissions/{id}/broker-email")
-    def broker_email(id: str, body: BrokerEmail, user: Actor, pool: Pool) -> Submission:
-        return change(pool, id, lambda conn, case: actions.send_email(conn, case, body.items, body.body, user))
+    def broker_email(id: str, body: BrokerEmail, user: Actor, visitor: Visitor, pool: Pool) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: actions.send_email(conn, case, body.items, body.body, user))
 
     @app.post("/api/submissions/{id}/ready")
-    def ready(id: str, user: Actor, pool: Pool) -> Submission:
-        return change(pool, id, lambda conn, case: actions.mark_ready(conn, case, user))
+    def ready(id: str, user: Actor, visitor: Visitor, pool: Pool) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: actions.mark_ready(conn, case, user))
 
     @app.post("/api/submissions/{id}/items/{item}/acknowledge")
-    def acknowledge(id: str, item: str, user: Actor, pool: Pool) -> Submission:
-        return change(pool, id, lambda conn, case: actions.acknowledge(conn, case, item, user))
+    def acknowledge(id: str, item: str, user: Actor, visitor: Visitor, pool: Pool) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: actions.acknowledge(conn, case, item, user))
 
     @app.post("/api/submissions/{id}/decisions")
-    def decide(id: str, body: NewDecision, user: Actor, pool: Pool) -> Submission:
-        return change(pool, id, lambda conn, case: actions.decide(conn, case, body.action, body.reason, body.note, body.to, user))
+    def decide(id: str, body: NewDecision, user: Actor, visitor: Visitor, pool: Pool) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: actions.decide(conn, case, body.action, body.reason, body.note, body.to, user))
 
     @app.post("/api/submissions/{id}/runs")
-    def prepare_again(id: str, user: Actor, pool: Pool, settings: Config) -> Submission:
-        return change(pool, id, lambda conn, case: runs.request(conn, case, user, settings.runs_per_day))
+    def prepare_again(id: str, user: Actor, visitor: Visitor, pool: Pool, settings: Config) -> Submission:
+        return change(pool, visitor, id, lambda conn, case: runs.request(conn, case, user, visitor, settings))
 
     @app.post("/api/reset")
-    def reset(user: Actor, pool: Pool, settings: Config) -> dict:
-        seed.reset(pool, settings)
+    def reset(user: Actor, visitor: Visitor, pool: Pool, settings: Config) -> dict:
+        visitors.reset(pool, settings, visitor)
         return {"ok": True}
 
 

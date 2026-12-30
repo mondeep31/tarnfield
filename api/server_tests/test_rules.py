@@ -18,12 +18,15 @@ def test_starting_state(api):
     rows = {r["id"]: r for r in api.get("/submissions").json()}
     assert {k: (r["status"], r["next"], r["owner"]) for k, r in rows.items()} == {
         SMALL: ("assistant", "Ask the broker about 2 items", "Ines Varga"), LARGE: ("assistant", "Ask the broker about 2 items", "Ines Varga"),
-        WAITING: ("preparing", "Waiting to be prepared", "Ines Varga"), READY: ("ready", "Recommended: quote", "Marcus Oyelaran"),
+        WAITING: ("preparing", "Not prepared yet", "Ines Varga"), READY: ("ready", "Recommended: quote", "Marcus Oyelaran"),
         REFERRED: ("referred", "Referred by Marcus Oyelaran", "Helen Strand"), BROKER: ("broker", "Asked about 2 items", "Joel Amadi")}
     assert [e["kind"] for e in api.record(REFERRED)] == ["Received", "Prepared", "Handed over", "Decided"]
     assert [e["kind"] for e in api.record(BROKER)] == ["Received", "Prepared", "Sent"]
+    assert all(["Origin", "Part of the demo's starting state"] in e["detail"] for id in (BROKER, REFERRED) for e in api.record(id)[1:])
     waiting = api.get(f"/submissions/{WAITING}").json()
-    assert (waiting["prepared"], waiting["run"]) == (None, {"state": "queued", "steps": [], "error": None})
+    assert (waiting["prepared"], waiting["run"]) == (None, {"state": "none", "steps": [], "error": None})
+    assert waiting["files"] == [{"name": "email.txt", "kind": "other"}, {"name": "values.xlsx", "kind": "other"}]
+    assert api.get(f"/submissions/{SMALL}").json()["files"][1] == {"name": "values.xlsx", "kind": "schedule"}
 
 
 def test_changes_need_a_known_person(api):

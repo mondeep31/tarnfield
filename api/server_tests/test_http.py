@@ -1,6 +1,7 @@
 import pytest
 
-from server import database, seed
+from server import seed
+from server.migrate import migrate
 
 from .sample import SMALL
 
@@ -56,10 +57,9 @@ def test_a_crash_shows_no_details(api, monkeypatch):
     assert reply.status_code == 500 and reply.json() == {"error": "Something went wrong on our side. Try again."}
 
 
-def test_starting_twice_changes_nothing(api, settings):
+def test_migrating_twice_changes_nothing(api, admin_url, settings):
     before = api.get("/submissions").json()
-    database.migrate(settings.database_url)
-    seed.start(api.pool, settings)
+    migrate(admin_url, settings.database_url)
     assert api.get("/submissions").json() == before
 
 

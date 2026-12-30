@@ -3,10 +3,10 @@ name = "tarnfield"
 version = "0.1.0"
 description = "Prepares commercial insurance submissions for an underwriter's decision"
 requires-python = ">=3.12"
-dependencies = ["anthropic>=2.25,<3", "pydantic>=2", "openpyxl", "pypdf", "fastapi", "uvicorn", "psycopg[binary,pool]"]
+dependencies = ["anthropic>=2.25,<3", "pydantic>=2", "openpyxl", "pypdf", "fastapi", "uvicorn", "psycopg[binary,pool]", "python-multipart", "pillow", "pillow-heif", "xlrd", "python-docx", "python-oxmsg", "pypdfium2", "pytesseract"]
 
 [dependency-groups]
-dev = ["pytest", "reportlab", "pillow", "httpx"]
+dev = ["pytest", "reportlab", "httpx"]
 
 [tool.uv]
 package = false

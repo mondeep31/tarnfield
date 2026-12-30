@@ -1,9 +1,15 @@
 """Every error leaves the API as {"error": "sentence for the user"}."""
+import logging
+import traceback
+from pathlib import Path
+
 import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+
+from intake.receive import FilesRefused
 
 from .logs import log
 
@@ -22,6 +28,11 @@ def need(ok: object, status: int, message: str) -> None:
 
 def reply(status: int, message: str) -> JSONResponse:
     return JSONResponse({"error": message}, status)
+
+
+async def on_files_refused(_: Request, error: FilesRefused) -> JSONResponse:
+    log("files_refused", files=len(error.files), unexpected=error.unexpected)
+    return JSONResponse({"error": error.message, "files": error.files}, 400)
 
 
 FRAMEWORK_MESSAGES = {404: "There is nothing at this address.", 405: "That can't be done here."}
@@ -48,11 +59,20 @@ async def on_database_down(_: Request, error: psycopg.OperationalError) -> JSONR
 
 
 async def on_crash(_: Request, error: Exception) -> JSONResponse:
-    log("unexpected_error", error=type(error).__name__)
+    where = traceback.extract_tb(error.__traceback__)[-1]
+    log("unexpected_error", error=type(error).__name__, where=f"{Path(where.filename).name}:{where.lineno}")
     return reply(500, "Something went wrong on our side. Try again.")
 
 
+def _without_details(entry: logging.LogRecord) -> bool:
+    """An error's own message can quote a document or a database row, so the server's log gets the type and line from on_crash instead."""
+    entry.exc_info = None
+    return True
+
+
 def install(app: FastAPI) -> None:
+    logging.getLogger("uvicorn.error").addFilter(_without_details)
+    app.add_exception_handler(FilesRefused, on_files_refused)
     app.add_exception_handler(HTTPException, on_http_error)
     app.add_exception_handler(RequestValidationError, on_invalid)
     app.add_exception_handler(psycopg.DataError, on_bad_text)

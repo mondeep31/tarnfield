@@ -19,7 +19,7 @@ STEP = Step(at="2026-12-30T10:00:00Z", actor="Model", text="Sorted the files", d
 @pytest.fixture
 def work(api, settings):
     def once(prepare) -> bool:
-        return asyncio.run(work_once(api.pool, settings.samples, prepare, lambda: "client"))
+        return asyncio.run(work_once(api.pool, settings, prepare, lambda: "client"))
     return once
 
 
@@ -68,6 +68,19 @@ def test_read_error_reaches_a_person(api, work):
     assert api.get(f"/submissions/{WAITING}").json()["status"] == "assistant"
 
 
+def test_a_failed_rerun_leaves_the_earlier_result_in_use(api, work):
+    async def prepare(folder, client, on_step):
+        raise ReadError("The model gave no answer.")
+
+    before = api.get(f"/submissions/{READY}").json()
+    ask(api, READY)
+    work(prepare)
+    after = api.get(f"/submissions/{READY}").json()
+    assert (after["run"]["state"], after["run"]["error"]) == ("failed", "The model gave no answer.")
+    assert {k: after[k] for k in ("status", "next", "prepared")} == {k: before[k] for k in ("status", "next", "prepared")}
+    api.ok("marcus", f"/submissions/{READY}/decisions", {"action": "decline", "reason": "Outside appetite", "note": "Not for us this year."})
+
+
 def test_unexpected_errors_keep_their_text_to_themselves(api, work, capsys):
     async def prepare(folder, client, on_step):
         raise RuntimeError("FEIN 00-4418207")
@@ -85,7 +98,7 @@ def test_a_crashed_run_is_tried_once_more_then_failed(api, work):
     runs.add_step(api.pool, first, STEP)
     sql(api, "UPDATE runs SET heartbeat_at = now() - interval '5 minutes'")
     second = runs.claim(api.pool)
-    assert (second.run, second.attempt) == (first.run, 2)
+    assert (second.id, second.attempt) == (first.id, 2)
     assert api.get(f"/submissions/{WAITING}").json()["run"]["steps"] == []
     runs.succeed(api.pool, first, prepared(WAITING))  # The first worker wakes up too late
     assert not runs.add_step(api.pool, first, STEP)
@@ -125,7 +138,7 @@ def test_reset_stops_a_run(api, work):
 
     ask(api)
     work(prepare)
-    assert after_reset == [] and api.get(f"/submissions/{WAITING}").json()["next"] == "Waiting to be prepared"
+    assert after_reset == [] and api.get(f"/submissions/{WAITING}").json()["next"] == "Not prepared yet"
 
 
 def test_preparing_again_keeps_corrections_and_reopens_accepted_items(api, work):

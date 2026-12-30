@@ -4,6 +4,7 @@ Run: python -m server.worker
 """
 import asyncio
 import signal
+import time
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from pathlib import Path
@@ -14,14 +15,16 @@ from psycopg_pool import ConnectionPool
 from tarnfield.contract import Prepared, Step
 from tarnfield.read import ReadError
 
-from . import runs
-from .database import migrate, open_pool
+from . import runs, uploads
+from .database import check, open_pool
+from .files import folder_of
 from .logs import log
 from .runs import Claim
 from .settings import Settings
 
 POLL_SECONDS = 1
 HEARTBEAT_SECONDS = 10
+SWEEP_SECONDS = 600
 TIME_LIMIT_SECONDS = 15 * 60
 TECHNICAL_PROBLEM = "A technical problem stopped this file from being prepared. Try again in a few minutes."
 
@@ -38,7 +41,7 @@ async def _keep_alive(pool: ConnectionPool, claim: Claim) -> None:
         try:
             await asyncio.to_thread(runs.heartbeat, pool, claim)
         except psycopg.Error as e:
-            log("heartbeat_missed", run=claim.run, error=type(e).__name__)
+            log("heartbeat_missed", run=claim.id, error=type(e).__name__)
 
 
 async def carry_out(pool: ConnectionPool, claim: Claim, folder: Path, prepare: Prepare, make_client: Callable[[], object]) -> None:
@@ -46,7 +49,7 @@ async def carry_out(pool: ConnectionPool, claim: Claim, folder: Path, prepare: P
         if not await asyncio.to_thread(runs.add_step, pool, claim, step):
             raise Replaced
 
-    log("run_started", run=claim.run, submission=claim.submission, attempt=claim.attempt)
+    log("run_started", run=claim.id, submission=claim.submission, attempt=claim.attempt)
     alive = asyncio.create_task(_keep_alive(pool, claim))
     try:
         async with asyncio.timeout(TIME_LIMIT_SECONDS):
@@ -56,36 +59,40 @@ async def carry_out(pool: ConnectionPool, claim: Claim, folder: Path, prepare: P
         runs.put_back(pool, claim)
         raise
     except Replaced:
-        log("run_replaced", run=claim.run, attempt=claim.attempt)
+        log("run_replaced", run=claim.id, attempt=claim.attempt)
     except ReadError as e:
         await asyncio.to_thread(runs.fail, pool, claim, str(e))
     except Exception as e:
-        log("run_error", run=claim.run, error=type(e).__name__)  # The message could quote a document.
+        log("run_error", run=claim.id, error=type(e).__name__)  # The message could quote a document.
         await asyncio.to_thread(runs.fail, pool, claim, TECHNICAL_PROBLEM)
     finally:
         alive.cancel()
 
 
-async def work_once(pool: ConnectionPool, samples: Path, prepare: Prepare, make_client: Callable[[], object]) -> bool:
+async def work_once(pool: ConnectionPool, settings: Settings, prepare: Prepare, make_client: Callable[[], object]) -> bool:
     """Prepares the next file. False when the queue is empty."""
     await asyncio.to_thread(runs.give_up_on_stale, pool)
     claim = await asyncio.to_thread(runs.claim, pool)
     if claim:
-        await carry_out(pool, claim, samples / claim.submission, prepare, make_client)
+        await carry_out(pool, claim, folder_of(settings, claim.submission, claim.folder), prepare, make_client)
     return bool(claim)
 
 
 async def work(settings: Settings, prepare: Prepare, make_client: Callable[[], object]) -> None:
     this = asyncio.current_task()
     asyncio.get_running_loop().add_signal_handler(signal.SIGTERM, this.cancel)
-    migrate(settings.database_url)
     with open_pool(settings.database_url) as pool:
+        check(pool)
+        swept_at = -SWEEP_SECONDS
         log("worker_started")
         while True:
             try:
-                busy = await work_once(pool, settings.samples, prepare, make_client)
-            except psycopg.Error as e:
-                log("database_error", error=type(e).__name__)
+                if time.monotonic() - swept_at > SWEEP_SECONDS:
+                    swept_at = time.monotonic()
+                    await asyncio.to_thread(uploads.sweep, pool, settings.uploads)
+                busy = await work_once(pool, settings, prepare, make_client)
+            except (psycopg.Error, OSError) as e:
+                log("worker_error", error=type(e).__name__)
                 busy = False
             if not busy:
                 await asyncio.sleep(POLL_SECONDS)

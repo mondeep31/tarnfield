@@ -3,6 +3,7 @@ import json
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
+from uuid import UUID
 
 from openpyxl.utils.cell import coordinate_from_string
 
@@ -10,19 +11,26 @@ from tarnfield import guide
 from tarnfield.documents import open_document
 
 from .errors import need
+from .settings import Settings
 
-SUFFIXES = {".xlsx", ".pdf", ".txt"}
+TYPES = {".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
 RECORDS = Path(guide.__file__).parent / "standins" / "policy_system.json"
 LABELS = {"fein": "FEIN"}
+# If a browser is ever talked into showing a file as a page, it gets no scripts, no forms and no access to this site.
+SANDBOX = {"Content-Security-Policy": "sandbox; default-src 'none'", "Cross-Origin-Resource-Policy": "same-origin"}
 
 
 def names_in(folder: Path) -> list[str]:
-    return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in SUFFIXES)
+    return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in TYPES)
 
 
-def find(samples: Path, submission: str, allowed: list[str], name: str) -> Path:
-    """`allowed` comes from the database, so nothing the caller types ever becomes part of a path unchecked."""
-    path = samples / submission / name if name in allowed else None
+def folder_of(settings: Settings, submission: str, upload: UUID | None) -> Path:
+    return settings.uploads / str(upload) if upload else settings.samples / submission
+
+
+def find(folder: Path, allowed: list[str], name: str) -> Path:
+    """`allowed` comes from the database, so nothing the caller types becomes part of a path unchecked."""
+    path = folder / name if name in allowed else None
     need(path and path.is_file(), 404, "There is no file with this name in the submission.")
     return path
 

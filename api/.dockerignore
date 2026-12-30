@@ -4,6 +4,7 @@
 out
 tests
 server_tests
+intake_tests
 **/__pycache__
 **/.pytest_cache
 **/.DS_Store
