@@ -9,9 +9,11 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never on main, where it could stop a deploy halfway
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
-# GitHub-hosted runners only: pull requests from forks can run code here.
+# GitHub-hosted runners, because pull requests from forks can run code here. Only "release" runs on the server,
+# and a guard there refuses everything except the owner's push to main: see deploy/runner-guard.sh.
 # No job has a model key, so nothing here can call the model.
 jobs:
   api:
@@ -84,3 +86,18 @@ jobs:
       - run: deploy/deploy.sh
       - run: curl --fail --silent --show-error http://127.0.0.1:3200/api/submissions
       - run: deploy/backup.sh
+
+  # Puts a push to main live, once everything above has passed.
+  release:
+    needs: [api, web, deploy]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor == 'mondeep31'
+    runs-on: tarnfield-deploy
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Move the server's copy to this commit and deploy it
+        run: |
+          git -C /srv/tarnfield fetch "$GITHUB_WORKSPACE" HEAD
+          git -C /srv/tarnfield merge --ff-only FETCH_HEAD
+          /srv/tarnfield/deploy/deploy.sh

@@ -62,6 +62,23 @@ Last, nightly backups, in `/etc/cron.d/tarnfield-backup` (replace USER and the p
 This builds with limited CPU and memory, backs up the database, switches, and waits for health. If the new version isn't
 healthy it goes back to the last one and exits with an error. Expect a few seconds of downtime. It is safe to run again.
 
+## Deploy on push
+
+A push to `main` by the repository's owner runs the tests on GitHub's machines. If they pass, the `release` job in
+`.github/workflows/ci.yml` runs the update above on this server, through a self-hosted runner used by this repository only.
+
+A runner on a public repository is a risk: a pull request can rewrite the workflow and ask to run here, and the runner's
+user can use Docker, which amounts to control of the host. So the server checks for itself before any job starts:
+
+    sudo install -m 755 -o root -g root deploy/runner-guard.sh /usr/local/bin/tarnfield-runner-guard
+    # in the runner's folder, after config.sh --labels tarnfield-deploy --no-default-labels
+    echo "ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/bin/tarnfield-runner-guard" >> .env
+
+The installed copy is the one that counts, so a change to `runner-guard.sh` has to be installed by hand. On a public
+repository, also set Actions to require approval for all outside contributors.
+
+To stop deploying on push: `sudo ./svc.sh stop` in the runner's folder.
+
 ## Roll back
 
     deploy/deploy.sh rollback
