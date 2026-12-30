@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import { useUser } from "@/components/shell";
 import { markStarted } from "@/lib/draft";
+import { EXAMPLES, fetchExample } from "@/lib/examples";
 import { ACCEPT, MAX_ALL, MAX_FILES, Refused, check, size, upload } from "@/lib/upload";
 
 type Pick = { file: File; problem: string };
@@ -31,6 +32,11 @@ export default function NewSubmission() {
       next.push({ file, problem: check(file) || (next.some((p) => p.file.name === file.name) ? "Another file has the same name." : "") });
     }
     setPicks(next); setProblem("");
+  };
+  const example = async (id: string) => {
+    setProblem("");
+    try { const files = await fetchExample(id); setPicks(files.map((file) => ({ file, problem: "" }))); }
+    catch (e) { setProblem(e instanceof TypeError ? "The example didn’t load. Check your connection and try again." : (e as Error).message); }
   };
   const send = async () => {
     setSent(0); setProblem("");
@@ -60,6 +66,7 @@ export default function NewSubmission() {
         <span><b>Choose files</b> or drop them here</span>
       </label>
       <p className="meta" id="limits">PDF, Excel, CSV, Word, images, emails or text. Up to 10 files, 10 MB each, 25 MB and 60 pages together.</p>
+      <p className="examples"><span>No files to hand? Use an example:</span> {EXAMPLES.map((x) => <button key={x.id} className="link" disabled={busy} onClick={() => example(x.id)}>{x.name}</button>)}</p>
 
       {picks.length > 0 && <ul className="picked" aria-label="Chosen files">{picks.map((p) => (
         <li key={p.file.name + p.file.lastModified}><div><span className={p.problem ? "muted" : undefined}>{p.file.name}</span>{p.problem && <p className="error" role="alert">{p.problem}</p>}</div>
