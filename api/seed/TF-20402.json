@@ -1,0 +1,1103 @@
+{
+  "id": "TF-20402",
+  "insured": "Halden Self Storage",
+  "business": "Self storage",
+  "broker": "Corwin Partners",
+  "broker_contact": "Martin Oduya",
+  "effective": "10 Jan 2027",
+  "tiv": 38050000,
+  "badge": null,
+  "finding": "Etowah Mini Storage, LLC, at the same Rome premises, was declined in March 2025. The file has to show that the reason was resolved.",
+  "files": [
+    {
+      "name": "CP20 Halden.pdf",
+      "kind": "application"
+    },
+    {
+      "name": "Cover letter Halden.pdf",
+      "kind": "covering_note"
+    },
+    {
+      "name": "HS_LR_20261214.pdf",
+      "kind": "loss_runs"
+    },
+    {
+      "name": "Portfolio_SOV_HSS.xlsx",
+      "kind": "schedule"
+    }
+  ],
+  "facts": [
+    {
+      "id": "named_insured",
+      "group": "Insured",
+      "label": "Named insured",
+      "value": "Halden Self Storage",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NAMED INSURED Halden Self Storage"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "fein",
+      "group": "Insured",
+      "label": "FEIN",
+      "value": "00-9014372",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEDERAL TAX ID 00-9014372"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "operations",
+      "group": "Insured",
+      "label": "Operations",
+      "value": "Self storage, drive-up and climate controlled units",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "DESCRIPTION OF OPERATIONS Self storage, drive-up and climate controlled units"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "Property, general liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "LINES REQUESTED Property, general liability"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "effective_date",
+      "group": "Insured",
+      "label": "Effective date",
+      "value": "10 Jan 2027",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "PROPOSED EFFECTIVE DATE 10-Jan-2027"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "target_premium",
+      "group": "Insured",
+      "label": "Target premium",
+      "value": "$262,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Cover letter Halden.pdf",
+          "label": "Covering note, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Our client would move for $262,000."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "expiring_terms",
+      "group": "Insured",
+      "label": "Expiring terms",
+      "value": "Harrow & Stead has offered renewal at $279,000.",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Cover letter Halden.pdf",
+          "label": "Covering note, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Harrow & Stead has offered renewal at $279,000."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "schedule_total",
+      "group": "Property",
+      "label": "Total insured value",
+      "value": "$38,050,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, M20",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "M20"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "$38.1M",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "location_count",
+      "group": "Property",
+      "label": "Locations",
+      "value": "12",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, B5 to B18",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "B5",
+            "B6",
+            "B7",
+            "B8",
+            "B9",
+            "B11",
+            "B12",
+            "B13",
+            "B14",
+            "B16",
+            "B17",
+            "B18"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NUMBER OF LOCATIONS 12"
+        }
+      ],
+      "headline": "12",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "occupancy",
+      "group": "Property",
+      "label": "Occupancy",
+      "value": "9 drive-up, 3 climate controlled",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, E5 to E18",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E11",
+            "E12",
+            "E13",
+            "E14",
+            "E16",
+            "E17",
+            "E18"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "roof_years",
+      "group": "Property",
+      "label": "Roof year, Anderson",
+      "value": "Not given",
+      "state": "missing",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, G12",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "G12"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "sprinklers",
+      "group": "Property",
+      "label": "Sprinklers",
+      "value": "3 of 12 locations. Not at 9 locations",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, H6 to H18",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "H6",
+            "H8",
+            "H9",
+            "H12",
+            "H13",
+            "H14",
+            "H16",
+            "H17",
+            "H18"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "3 of 12",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "incurred",
+      "group": "Losses",
+      "label": "Incurred losses",
+      "value": "$232,200",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 232,200 0"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "loss_ratio",
+      "group": "Losses",
+      "label": "Loss ratio, 5 years",
+      "value": "20.5% on $1,134,500 premium",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 232,200 0"
+        }
+      ],
+      "headline": "20.5%",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "largest_loss",
+      "group": "Losses",
+      "label": "Largest loss",
+      "value": "$118,700, fire in unit 114, tenant battery, 2 Sep 2023",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "HS2304420 2023-09-02 Chattanooga Fire in unit 114, tenant battery 118,700 0 Closed"
+        }
+      ],
+      "headline": "$118,700",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "valued",
+      "group": "Losses",
+      "label": "Loss runs valued",
+      "value": "22 Sep 2026",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Losses valued as of: 2026-09-22"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    }
+  ],
+  "items": [
+    {
+      "id": "roof",
+      "kind": "missing",
+      "title": "Roof year: Anderson",
+      "detail": "Over 20 years old, or no year built, and no roof year. Rule P-07.",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, G12",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "G12"
+          ],
+          "quote": ""
+        }
+      ],
+      "ask": "Please send the year the roof was last replaced at Anderson.",
+      "status": "open",
+      "by": null
+    },
+    {
+      "id": "loss_runs",
+      "kind": "old",
+      "title": "Loss runs 97 days old",
+      "detail": "Valued 22 Sep 2026. Rule L-04 allows 90 days.",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Losses valued as of: 2026-09-22"
+        }
+      ],
+      "ask": "Please send loss runs valued within the last 90 days. The ones we have are dated 22 Sep 2026.",
+      "status": "open",
+      "by": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding_1",
+      "headline": "Tarnfield declined the Rome site in March 2025 under another company name",
+      "detail": "Etowah Mini Storage, LLC, with Owen Halden as a member, was declined on 27 March 2025 for self storage at 5190 Riverside Pkwy, Rome, now site H-04 on this schedule. Tarnfield's survey found tenants living in four units with portable heaters on extension cords, and the fire marshal's reinspection it asked for never came. The decline is within 36 months, so U-05 requires a referral and proof that the problem is resolved; nothing in this submission addresses it.",
+      "link": "certain",
+      "rules": [
+        "U-05"
+      ],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "addresses: 5190 Riverside Pkwy, Rome GA"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "people: Owen Halden (member); Carla Etheridge (member)"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "status: Declined 2025-03-27"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "Tarnfield's site survey of 19 March 2025 found tenants living in four units, with portable heaters run off extension cords. Applicant was asked for a fire marshal's reinspection and did not send one."
+        },
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, B8",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "B8"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Owen Halden"
+        }
+      ],
+      "ask": "Please send the latest fire marshal inspection report for each location, including 5190 Riverside Pkwy, Rome, with confirmation that any items raised have been cleared.",
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_2",
+      "headline": "Rome may belong to a separate company, leaving ownership and loss history unclear",
+      "detail": "In 2025 the Rome site was submitted by an LLC with a different tax ID and a second member, Carla Etheridge, but this application names only Halden Self Storage and Owen Halden. If that LLC still owns or runs Rome, the named insured may be incomplete. The loss report is in Halden's name only and lists no Rome loss, so it may not cover Rome's full history.",
+      "link": "possible",
+      "rules": [],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "name: Etowah Mini Storage, LLC"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "fein: 00-3986150"
+        },
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "00-9014372"
+        },
+        {
+          "kind": "file",
+          "file": "Cover letter Halden.pdf",
+          "label": "Covering note, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "owns and runs 12 self storage sites in Georgia, South Carolina and Tennessee."
+        },
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Insured: Halden Self Storage. Policy period January 10 to January 10."
+        }
+      ],
+      "ask": "For each of the 12 locations, please provide the legal owner and operator, the date acquired, and loss runs covering the last five years, including any period insured under a different policy.",
+      "quotes_checked": true,
+      "problem": ""
+    }
+  ],
+  "rules": [
+    {
+      "id": "P-11",
+      "title": "Total insured value",
+      "result": "met",
+      "because": "$38,050,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, M20",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "M20"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "title": "Roof age",
+      "result": "not met",
+      "because": "No roof year for 1 of 4 older buildings",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, G12",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "G12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "title": "Sprinklers",
+      "result": "met",
+      "because": "Every location over $5.0M is sprinklered",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, H5",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "H5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "C-02",
+      "title": "Named storm",
+      "result": "met",
+      "because": "Applies to Savannah. Set the deductible at quote",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, B7",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "B7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "title": "Loss run age",
+      "result": "not met",
+      "because": "97 days old",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Losses valued as of: 2026-09-22"
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "title": "Large losses",
+      "result": "met",
+      "because": "No loss over $250,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "HS_LR_20261214.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 232,200 0"
+        }
+      ]
+    },
+    {
+      "id": "A-1",
+      "title": "Authority",
+      "result": "refer",
+      "because": "$38.1M needs a senior underwriter",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, M20",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "M20"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "U-05",
+      "title": "Earlier declines",
+      "result": "refer",
+      "because": "Etowah Mini Storage, LLC, at the same Rome premises, was declined in March 2025",
+      "sources": [
+        {
+          "kind": "record",
+          "file": "SUB-25-1467",
+          "label": "Past submission SUB-25-1467",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "addresses: 5190 Riverside Pkwy, Rome GA"
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "action": "refer",
+    "summary": "Refer to a senior underwriter",
+    "because": [
+      {
+        "short": "earlier decline",
+        "text": "Etowah Mini Storage, LLC, at the same Rome premises, was declined in March 2025. The file has to show that the reason was resolved.",
+        "rule": "U-05",
+        "sources": [
+          {
+            "kind": "record",
+            "file": "SUB-25-1467",
+            "label": "Past submission SUB-25-1467",
+            "page": null,
+            "sheet": null,
+            "cells": [],
+            "quote": "addresses: 5190 Riverside Pkwy, Rome GA"
+          }
+        ]
+      },
+      {
+        "short": "over $25.0M",
+        "text": "$38.1M is over the $25.0M limit for an underwriter.",
+        "rule": "A-1",
+        "sources": [
+          {
+            "kind": "file",
+            "file": "Portfolio_SOV_HSS.xlsx",
+            "label": "Schedule, M20",
+            "page": null,
+            "sheet": "Portfolio",
+            "cells": [
+              "M20"
+            ],
+            "quote": ""
+          }
+        ]
+      }
+    ]
+  },
+  "authority": "Senior underwriter",
+  "bars": [],
+  "email": {
+    "to": "Martin Oduya, Corwin Partners",
+    "subject": "Halden Self Storage: what we still need",
+    "intro": "Hi Martin,\n\nThanks for sending Halden Self Storage. To give you an answer, we need the following:",
+    "close": "Once we have these, an underwriter can look at it.\n\nThanks,\nInes Varga\nTarnfield Commercial Insurance",
+    "sent_by": null,
+    "body": null
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T12:04:46.686+00:00",
+      "actor": "Model",
+      "text": "Sorted 4 files",
+      "detail": "Application, Covering note, Loss runs and Schedule",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:48.254+00:00",
+      "actor": "Model",
+      "text": "Read the schedule",
+      "detail": "Portfolio_SOV_HSS.xlsx",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:48.721+00:00",
+      "actor": "Model",
+      "text": "Read the covering note",
+      "detail": "Cover letter Halden.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:51.628+00:00",
+      "actor": "Model",
+      "text": "Read the application",
+      "detail": "CP20 Halden.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:51.911+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "HS_LR_20261214.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:51.957+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "17 of 17 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:51.957+00:00",
+      "actor": "Code",
+      "text": "Added up the schedule",
+      "detail": "$38,050,000 across 12 locations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:51.957+00:00",
+      "actor": "Code",
+      "text": "Compared the documents",
+      "detail": "2 open items",
+      "outcome": "flag"
+    },
+    {
+      "at": "2026-12-30T12:04:51.957+00:00",
+      "actor": "Code",
+      "text": "Applied the appetite guide",
+      "detail": "Version 4.2, authority table 2.0",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.549+00:00",
+      "actor": "Agent",
+      "text": "Read CP20 Halden.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.549+00:00",
+      "actor": "Agent",
+      "text": "Read Cover letter Halden.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.549+00:00",
+      "actor": "Agent",
+      "text": "Read HS_LR_20261214.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.549+00:00",
+      "actor": "Agent",
+      "text": "Read Portfolio_SOV_HSS.xlsx",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.549+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Halden Self Storage",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 00-9014372",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Peach Orchard Gray Hwy Skidaway Riverside Pkwy Dawson Two Notch",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Pearman Dairy Bypass 72 Celanese Hixson Keith Andrew Johnson",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-02",
+      "detail": "Current business",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-05",
+      "detail": "Earlier declines",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:57.550+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-07",
+      "detail": "Duplicate submissions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.616+00:00",
+      "actor": "Agent",
+      "text": "Opened SUB-25-1467",
+      "detail": "Etowah Mini Storage, LLC: Declined 2025-03-27",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.616+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Owen Halden",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.617+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Etowah Mini Storage",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.617+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Corwin Partners Martin Oduya",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.617+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-07",
+      "detail": "Roof age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:00.617+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-09",
+      "detail": "Sprinklers",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:04.194+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Carla Etheridge",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:04.195+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 00-3986150",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:12.843+00:00",
+      "actor": "Code",
+      "text": "Checked the agent's quotes",
+      "detail": "2 findings, none with a quote that doesn't match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:12.843+00:00",
+      "actor": "Code",
+      "text": "Worked out the recommendation",
+      "detail": "Refer. Can be quoted by: senior underwriter",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:12.843+00:00",
+      "actor": "Code",
+      "text": "Drafted the broker email",
+      "detail": "4 questions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:12.843+00:00",
+      "actor": "Code",
+      "text": "Stopped before sending the email",
+      "detail": "A person has to send it",
+      "outcome": "stop"
+    },
+    {
+      "at": "2026-12-30T12:05:12.843+00:00",
+      "actor": "Code",
+      "text": "Stopped before the decision",
+      "detail": "An underwriter has to decide",
+      "outcome": "stop"
+    }
+  ],
+  "calls": [
+    {
+      "step": "Sorting the files",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsx1H7epozVC2NLQXtH",
+      "input_tokens": 3878,
+      "output_tokens": 140
+    },
+    {
+      "step": "Reading the schedule",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsx9EMTTWUhhRedk7ro",
+      "input_tokens": 3463,
+      "output_tokens": 143
+    },
+    {
+      "step": "Reading the covering note",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsx9DrYvQLTs78fBp7p",
+      "input_tokens": 3188,
+      "output_tokens": 200
+    },
+    {
+      "step": "Reading the application",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsx8zTiiJ8G85eRuLma",
+      "input_tokens": 6354,
+      "output_tokens": 627
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsx9CcjFezNPyLBHrra",
+      "input_tokens": 3799,
+      "output_tokens": 750
+    },
+    {
+      "step": "Investigating, turn 1",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsxXaX23k8QCx2L6PZz",
+      "input_tokens": 4005,
+      "output_tokens": 716
+    },
+    {
+      "step": "Investigating, turn 2",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsxwWSDteBWrSmWkbYL",
+      "input_tokens": 8292,
+      "output_tokens": 311
+    },
+    {
+      "step": "Investigating, turn 3",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsyAZkNGfuaqANVDXdf",
+      "input_tokens": 9334,
+      "output_tokens": 287
+    },
+    {
+      "step": "Investigating, turn 4",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsyRtVMCRejjrox7LPs",
+      "input_tokens": 9785,
+      "output_tokens": 1036
+    }
+  ],
+  "guide_version": "4.2",
+  "authority_version": "2.0"
+}

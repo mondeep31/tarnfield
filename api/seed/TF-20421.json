@@ -1,0 +1,857 @@
+{
+  "id": "TF-20421",
+  "insured": "Osprey Ridge Dental Group",
+  "business": "Dental practice group",
+  "broker": "Hale Brokerage",
+  "broker_contact": "Colin Hale",
+  "effective": "1 Mar 2027",
+  "tiv": 6310000,
+  "badge": null,
+  "finding": "Nothing in the file or in our records calls for a referral.",
+  "files": [
+    {
+      "name": "Copy of Osprey locations.xlsx",
+      "kind": "schedule"
+    },
+    {
+      "name": "FM claims history 11-18.pdf",
+      "kind": "loss_runs"
+    },
+    {
+      "name": "FW_ Osprey Ridge Dental.txt",
+      "kind": "covering_note"
+    },
+    {
+      "name": "OspreyRidge_app_SIGNED_rescan.pdf",
+      "kind": "application"
+    }
+  ],
+  "facts": [
+    {
+      "id": "named_insured",
+      "group": "Insured",
+      "label": "Named insured",
+      "value": "Osprey Ridge Dental Group",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "1. Named insured Osprey Ridge Dental Group"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "fein",
+      "group": "Insured",
+      "label": "FEIN",
+      "value": "00-5120943",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "2. Federal employer ID 00-5120943"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "operations",
+      "group": "Insured",
+      "label": "Operations",
+      "value": "General and pediatric dentistry, outpatient only",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "9. Describe your operations General and pediatric dentistry, outpatient only"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "Property, general liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "8. Lines requested Property, general liability"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "effective_date",
+      "group": "Insured",
+      "label": "Effective date",
+      "value": "1 Mar 2027",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 3",
+          "page": 3,
+          "sheet": null,
+          "cells": [],
+          "quote": "PROPOSED EFFECTIVE DATE March 1, 2027"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "target_premium",
+      "group": "Insured",
+      "label": "Target premium",
+      "value": "$27,500",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FW_ Osprey Ridge Dental.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Hoping for about $27,500."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "schedule_total",
+      "group": "Property",
+      "label": "Total insured value",
+      "value": "$6,310,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, E6",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "E6"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "$6.3M",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "location_count",
+      "group": "Property",
+      "label": "Locations",
+      "value": "4",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, F2 to F5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "F2",
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "10. Number of locations 4"
+        }
+      ],
+      "headline": "4",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "occupancy",
+      "group": "Property",
+      "label": "Occupancy",
+      "value": "4 medical office",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, G2 to G5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "G2",
+            "G3",
+            "G4",
+            "G5"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "roof_years",
+      "group": "Property",
+      "label": "Roof years",
+      "value": "Given for all 2 older buildings",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, I3, I5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "I3",
+            "I5"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "sprinklers",
+      "group": "Property",
+      "label": "Sprinklers",
+      "value": "1 of 4 locations. Not at Hendersonville, Waynesville and Boone",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, J3, J4, J5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "J3",
+            "J4",
+            "J5"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "1 of 4",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "incurred",
+      "group": "Losses",
+      "label": "Incurred losses",
+      "value": "$18,220",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 18,220 0"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "loss_ratio",
+      "group": "Losses",
+      "label": "Loss ratio, 5 years",
+      "value": "15.4% on $118,350 premium",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 18,220 0"
+        }
+      ],
+      "headline": "15.4%",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "largest_loss",
+      "group": "Losses",
+      "label": "Largest loss",
+      "value": "$11,280, water line leak, Hendersonville, 14 Aug 2023",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "08/14/2023 Water line leak, Hendersonville 11,280 0 Closed"
+        }
+      ],
+      "headline": "$11,280",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "valued",
+      "group": "Losses",
+      "label": "Loss runs valued",
+      "value": "18 Nov 2026",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Valuation date: November 18, 2026"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    }
+  ],
+  "items": [],
+  "findings": [],
+  "rules": [
+    {
+      "id": "P-11",
+      "title": "Total insured value",
+      "result": "met",
+      "because": "$6,310,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, E6",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "E6"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "title": "Roof age",
+      "result": "met",
+      "because": "Roof years given",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, I3, I5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "I3",
+            "I5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "title": "Sprinklers",
+      "result": "met",
+      "because": "No location is over $5.0M",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, J2 to J5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "J2",
+            "J3",
+            "J4",
+            "J5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "title": "Loss run age",
+      "result": "met",
+      "because": "42 days old",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Valuation date: November 18, 2026"
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "title": "Large losses",
+      "result": "met",
+      "because": "No loss over $250,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "FM claims history 11-18.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 18,220 0"
+        }
+      ]
+    },
+    {
+      "id": "A-1",
+      "title": "Authority",
+      "result": "met",
+      "because": "$6.3M needs an underwriter",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, E6",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "E6"
+          ],
+          "quote": ""
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "action": "quote",
+    "summary": "Quote",
+    "because": [
+      {
+        "short": "no rule against it",
+        "text": "No rule calls for a referral or a decline.",
+        "rule": null,
+        "sources": []
+      }
+    ]
+  },
+  "authority": "Underwriter",
+  "bars": [],
+  "email": {
+    "to": "Colin Hale, Hale Brokerage",
+    "subject": "Osprey Ridge Dental Group: received",
+    "intro": "Hi Colin,\n\nThanks for sending Osprey Ridge Dental Group. We have what we need for now.",
+    "close": "We'll be in touch once an underwriter has looked at it.\n\nThanks,\nInes Varga\nTarnfield Commercial Insurance",
+    "sent_by": null,
+    "body": null
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T12:07:37.400+00:00",
+      "actor": "Model",
+      "text": "Sorted 4 files",
+      "detail": "Schedule, Loss runs, Covering note and Application",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:39.154+00:00",
+      "actor": "Model",
+      "text": "Read the schedule",
+      "detail": "Copy of Osprey locations.xlsx",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:39.397+00:00",
+      "actor": "Model",
+      "text": "Read the covering note",
+      "detail": "FW_ Osprey Ridge Dental.txt",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:40.946+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "FM claims history 11-18.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:42.869+00:00",
+      "actor": "Model",
+      "text": "Read the application",
+      "detail": "OspreyRidge_app_SIGNED_rescan.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:43.935+00:00",
+      "actor": "Code",
+      "text": "Read 1 scanned page a second time",
+      "detail": "To check what the model reads",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:43.937+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "17 of 17 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:43.937+00:00",
+      "actor": "Code",
+      "text": "Added up the schedule",
+      "detail": "$6,310,000 across 4 locations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:43.937+00:00",
+      "actor": "Code",
+      "text": "Compared the documents",
+      "detail": "No open items",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:43.937+00:00",
+      "actor": "Code",
+      "text": "Applied the appetite guide",
+      "detail": "Version 4.2, authority table 2.0",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Read Copy of Osprey locations.xlsx",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Read FM claims history 11-18.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Read FW_ Osprey Ridge Dental.txt",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Read OspreyRidge_app_SIGNED_rescan.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Osprey Ridge Dental Group",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.902+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 00-5120943",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.903+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 2105 Ridgeline Pkwy Asheville",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.903+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 340 Laurel Ave Hendersonville",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.903+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 77 Depot St Waynesville",
+      "detail": "3 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.904+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 1218 College St Boone",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.904+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-02",
+      "detail": "Current business",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.904+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-05",
+      "detail": "Earlier declines",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:49.904+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-07",
+      "detail": "Duplicate submissions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.242+00:00",
+      "actor": "Agent",
+      "text": "Read OspreyRidge_app_SIGNED_rescan.pdf",
+      "detail": "Page 2",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.242+00:00",
+      "actor": "Agent",
+      "text": "Read OspreyRidge_app_SIGNED_rescan.pdf",
+      "detail": "This page is a scan. Its values are in the facts you were given",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.242+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Adeyemi",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for dental dentistry medical office",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Hale Brokerage Colin Hale",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-07",
+      "detail": "Roof age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-09",
+      "detail": "Sprinklers",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section L-04",
+      "detail": "Loss run age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-11",
+      "detail": "Total insured value",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:55.243+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section A-1",
+      "detail": "Authority",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:56.954+00:00",
+      "actor": "Code",
+      "text": "Checked the agent's quotes",
+      "detail": "0 findings, none with a quote that doesn't match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:56.954+00:00",
+      "actor": "Code",
+      "text": "Worked out the recommendation",
+      "detail": "Quote. Can be quoted by: underwriter",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:56.954+00:00",
+      "actor": "Code",
+      "text": "Drafted the broker email",
+      "detail": "0 questions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:56.954+00:00",
+      "actor": "Code",
+      "text": "Stopped before sending the email",
+      "detail": "A person has to send it",
+      "outcome": "stop"
+    },
+    {
+      "at": "2026-12-30T12:07:56.954+00:00",
+      "actor": "Code",
+      "text": "Stopped before the decision",
+      "detail": "An underwriter has to decide",
+      "outcome": "stop"
+    }
+  ],
+  "calls": [
+    {
+      "step": "Sorting the files",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtAaqJzNBL8HWGFKNoU",
+      "input_tokens": 7263,
+      "output_tokens": 155
+    },
+    {
+      "step": "Reading the schedule",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtAisVtMU69ajzbqbXC",
+      "input_tokens": 2299,
+      "output_tokens": 127
+    },
+    {
+      "step": "Reading the covering note",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtAjAcMaR8hufov61Lt",
+      "input_tokens": 1497,
+      "output_tokens": 182
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtAj4QnwGyLBcgm2cxx",
+      "input_tokens": 3674,
+      "output_tokens": 440
+    },
+    {
+      "step": "Reading the application",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtAj5enY18bNee3MZsA",
+      "input_tokens": 7642,
+      "output_tokens": 623
+    },
+    {
+      "step": "Investigating, turn 1",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtBCp21tx3JUmGxk2Fc",
+      "input_tokens": 3539,
+      "output_tokens": 803
+    },
+    {
+      "step": "Investigating, turn 2",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtBeJSaRJtvWMXjAadT",
+      "input_tokens": 6423,
+      "output_tokens": 627
+    },
+    {
+      "step": "Investigating, turn 3",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXtC3BrbeDJEhoZzkKg4",
+      "input_tokens": 7760,
+      "output_tokens": 49
+    }
+  ],
+  "guide_version": "4.2",
+  "authority_version": "2.0"
+}

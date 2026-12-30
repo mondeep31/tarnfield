@@ -1,0 +1,1106 @@
+{
+  "id": "TF-20409",
+  "insured": "Mercer Street Kitchens, LLC",
+  "business": "Full-service restaurants",
+  "broker": "Lattimer & Rowe",
+  "broker_contact": "Dev Lattimer",
+  "effective": "20 Jan 2027",
+  "tiv": 11875000,
+  "badge": null,
+  "finding": "No hood suppression. Commercial cooking needs it.",
+  "files": [
+    {
+      "name": "MSK SOV Dec26 (2).xlsx",
+      "kind": "schedule"
+    },
+    {
+      "name": "MSK app + restaurant supp.pdf",
+      "kind": "application"
+    },
+    {
+      "name": "calderridge_lossrun_0099127.pdf",
+      "kind": "loss_runs"
+    },
+    {
+      "name": "email.txt",
+      "kind": "covering_note"
+    }
+  ],
+  "facts": [
+    {
+      "id": "named_insured",
+      "group": "Insured",
+      "label": "Named insured",
+      "value": "Mercer Street Kitchens, LLC",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NAMED INSURED Mercer Street Kitchens, LLC"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "fein",
+      "group": "Insured",
+      "label": "FEIN",
+      "value": "00-6603418",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEIN 00-6603418"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "operations",
+      "group": "Insured",
+      "label": "Operations",
+      "value": "Full-service restaurants",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "DESCRIPTION OF OPERATIONS Full-service restaurants"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "Property, General Liability, Liquor Liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "LINES REQUESTED Property, General Liability, Liquor"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "effective_date",
+      "group": "Insured",
+      "label": "Effective date",
+      "value": "20 Jan 2027",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "PROPOSED EFFECTIVE DATE 01/20/2027"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "target_premium",
+      "group": "Insured",
+      "label": "Target premium",
+      "value": "$104,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Looking for $104,000."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "schedule_total",
+      "group": "Property",
+      "label": "Total insured value",
+      "value": "$11,875,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, N13",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "N13"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "$11.9M",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "location_count",
+      "group": "Property",
+      "label": "Locations",
+      "value": "9",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, C4 to C12",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "C4",
+            "C5",
+            "C6",
+            "C7",
+            "C8",
+            "C9",
+            "C10",
+            "C11",
+            "C12"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NUMBER OF LOCATIONS 9"
+        }
+      ],
+      "headline": "9",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "occupancy",
+      "group": "Property",
+      "label": "Occupancy",
+      "value": "9 restaurant",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, G4 to G12",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "G4",
+            "G5",
+            "G6",
+            "G7",
+            "G8",
+            "G9",
+            "G10",
+            "G11",
+            "G12"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "roof_years",
+      "group": "Property",
+      "label": "Roof years",
+      "value": "Given for all 7 older buildings",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, I4 to I11",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "I4",
+            "I5",
+            "I6",
+            "I7",
+            "I9",
+            "I10",
+            "I11"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "sprinklers",
+      "group": "Property",
+      "label": "Sprinklers",
+      "value": "5 of 9 locations. Not at 4 locations",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, J6 to J11",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "J6",
+            "J7",
+            "J10",
+            "J11"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "5 of 9",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "commercial_cooking",
+      "group": "Liability",
+      "label": "Commercial cooking",
+      "value": "Yes",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "COOKING ON PREMISES? Yes, all sites. Fryers, grills and ranges"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "hood_suppression",
+      "group": "Liability",
+      "label": "Hood suppression",
+      "value": "No",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "HOOD SUPPRESSION SYSTEM AT EVERY COOKING LOCATION? No"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "alcohol_receipts_share",
+      "group": "Liability",
+      "label": "Alcohol share of receipts",
+      "value": "18%",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "ALCOHOL RECEIPTS, PERCENT OF TOTAL 18%"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "incurred",
+      "group": "Losses",
+      "label": "Incurred losses",
+      "value": "$130,050",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 120,050 10,000 130,050"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "loss_ratio",
+      "group": "Losses",
+      "label": "Loss ratio, 5 years",
+      "value": "27.3% on $475,800 premium",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 120,050 10,000 130,050"
+        }
+      ],
+      "headline": "27.3%",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "largest_loss",
+      "group": "Losses",
+      "label": "Largest loss",
+      "value": "$96,300, kitchen fire, fryer, Decatur, 11 Mar 2024",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "03/11/24 Closed 96,300 0 96,300 Kitchen fire, fryer, Decatur"
+        }
+      ],
+      "headline": "$96,300",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "valued",
+      "group": "Losses",
+      "label": "Loss runs valued",
+      "value": "20 Oct 2026",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Losses valued at: 10/20/26"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    }
+  ],
+  "items": [
+    {
+      "id": "hood",
+      "kind": "missing",
+      "title": "No hood suppression",
+      "detail": "No hood suppression. Rule P-08.",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "HOOD SUPPRESSION SYSTEM AT EVERY COOKING LOCATION? No"
+        }
+      ],
+      "ask": "Please confirm whether the cooking equipment has a hood suppression system, and send its latest service record from the last six months.",
+      "status": "open",
+      "by": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding_1",
+      "headline": "Suppression gap is two sites, including Decatur, which had the 2024 fryer fire",
+      "detail": "The supplement limits the missing hood suppression to #4 Decatur and #7 Athens, so the P-08 problem concerns two of nine restaurants. Decatur had a $96,300 fryer fire in March 2024 and still has exhaust hoods only, and the schedule shows no sprinklers at either site. The broker's email says every kitchen has a hood and mentions the fire, but not the missing suppression.",
+      "link": "certain",
+      "rules": [
+        "P-08"
+      ],
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "IF NO, WHICH LOCATIONS? #4 Decatur and #7 Athens. Exhaust hoods"
+        },
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "03/11/24 Closed 96,300 0 96,300 Kitchen fire, fryer, Decatur"
+        },
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, C7 to J7",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "C7",
+            "D7",
+            "E7",
+            "F7",
+            "G7",
+            "H7",
+            "I7",
+            "J7"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, C10 to J10",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "C10",
+            "D10",
+            "E10",
+            "F10",
+            "G10",
+            "H10",
+            "I10",
+            "J10"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Every kitchen has a hood and they get cleaned quarterly."
+        }
+      ],
+      "ask": "For Decatur and Athens, please send the signed installation contract or completion certificate for a hood suppression system, with dates, or confirm that none is planned.",
+      "quotes_checked": true,
+      "problem": ""
+    }
+  ],
+  "rules": [
+    {
+      "id": "P-11",
+      "title": "Total insured value",
+      "result": "met",
+      "because": "$11,875,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, N13",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "N13"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "title": "Roof age",
+      "result": "met",
+      "because": "Roof years given",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, I4 to I11",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "I4",
+            "I5",
+            "I6",
+            "I7",
+            "I9",
+            "I10",
+            "I11"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-08",
+      "title": "Cooking operations",
+      "result": "decline",
+      "because": "No hood suppression",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "HOOD SUPPRESSION SYSTEM AT EVERY COOKING LOCATION? No"
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "title": "Sprinklers",
+      "result": "met",
+      "because": "No location is over $5.0M",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, J4 to J12",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "J4",
+            "J5",
+            "J6",
+            "J7",
+            "J8",
+            "J9",
+            "J10",
+            "J11",
+            "J12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "G-04",
+      "title": "Liquor",
+      "result": "met",
+      "because": "Alcohol is 18% of receipts",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "ALCOHOL RECEIPTS, PERCENT OF TOTAL 18%"
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "title": "Loss run age",
+      "result": "met",
+      "because": "70 days old",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Losses valued at: 10/20/26"
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "title": "Large losses",
+      "result": "met",
+      "because": "No loss over $250,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "calderridge_lossrun_0099127.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 120,050 10,000 130,050"
+        }
+      ]
+    },
+    {
+      "id": "A-1",
+      "title": "Authority",
+      "result": "met",
+      "because": "$11.9M needs an underwriter",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, N13",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "N13"
+          ],
+          "quote": ""
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "action": "decline",
+    "summary": "Decline: outside the appetite guide",
+    "because": [
+      {
+        "short": "no hood suppression",
+        "text": "No hood suppression. Commercial cooking needs it.",
+        "rule": "P-08",
+        "sources": [
+          {
+            "kind": "file",
+            "file": "MSK app + restaurant supp.pdf",
+            "label": "Application, p. 2",
+            "page": 2,
+            "sheet": null,
+            "cells": [],
+            "quote": "HOOD SUPPRESSION SYSTEM AT EVERY COOKING LOCATION? No"
+          }
+        ]
+      }
+    ]
+  },
+  "authority": "Senior underwriter",
+  "bars": [],
+  "email": {
+    "to": "Dev Lattimer, Lattimer & Rowe",
+    "subject": "Mercer Street Kitchens: what we still need",
+    "intro": "Hi Dev,\n\nThanks for sending Mercer Street Kitchens. To give you an answer, we need the following:",
+    "close": "Once we have these, an underwriter can look at it.\n\nThanks,\nInes Varga\nTarnfield Commercial Insurance",
+    "sent_by": null,
+    "body": null
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T12:05:39.019+00:00",
+      "actor": "Model",
+      "text": "Sorted 4 files",
+      "detail": "Schedule, Application, Loss runs and Covering note",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:40.776+00:00",
+      "actor": "Model",
+      "text": "Read the schedule",
+      "detail": "MSK SOV Dec26 (2).xlsx",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:40.901+00:00",
+      "actor": "Model",
+      "text": "Read the covering note",
+      "detail": "email.txt",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:43.833+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "calderridge_lossrun_0099127.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:44.477+00:00",
+      "actor": "Model",
+      "text": "Read the application",
+      "detail": "MSK app + restaurant supp.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:44.522+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "19 of 19 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:44.522+00:00",
+      "actor": "Code",
+      "text": "Added up the schedule",
+      "detail": "$11,875,000 across 9 locations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:44.522+00:00",
+      "actor": "Code",
+      "text": "Compared the documents",
+      "detail": "1 open item",
+      "outcome": "flag"
+    },
+    {
+      "at": "2026-12-30T12:05:44.522+00:00",
+      "actor": "Code",
+      "text": "Applied the appetite guide",
+      "detail": "Version 4.2, authority table 2.0",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Mercer Street Kitchens 00-6603418",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Mercer Juniper Pryor Church Mill Canton College Cherry Loop restaurant",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Read email.txt",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Read MSK app + restaurant supp.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Read MSK app + restaurant supp.pdf",
+      "detail": "Page 2",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Read MSK SOV Dec26 (2).xlsx",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Read calderridge_lossrun_0099127.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-08",
+      "detail": "Cooking operations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-02",
+      "detail": "Current business",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-05",
+      "detail": "Earlier declines",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-07",
+      "detail": "Duplicate submissions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:49.880+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section G-04",
+      "detail": "Liquor",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.894+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Lucia Ferrand",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.894+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Ferrand's Southside Fry House Tavern College Ave Grill",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.895+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 1901 Pryor Rd Atlanta",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.895+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 505 Church St Decatur",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.895+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 312 College Ave Athens",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.896+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 604 Cherry St Macon",
+      "detail": "5 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.896+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 3300 Loop Rd College Park airport",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.896+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 220 Juniper St 48 Mill St Marietta 1140 Canton St Roswell",
+      "detail": "3 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.896+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Lattimer Rowe",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.897+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for restaurants cooking fryer hood kitchen",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.897+00:00",
+      "actor": "Agent",
+      "text": "Opened SUB-23-0652",
+      "detail": "Mercer Street Bakery, Inc.: Quoted, not taken",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.897+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-07",
+      "detail": "Roof age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.897+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-09",
+      "detail": "Sprinklers",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:05:55.897+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section A-1",
+      "detail": "Authority",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:04.327+00:00",
+      "actor": "Code",
+      "text": "Checked the agent's quotes",
+      "detail": "1 finding, none with a quote that doesn't match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:04.328+00:00",
+      "actor": "Code",
+      "text": "Worked out the recommendation",
+      "detail": "Decline. Can be quoted by: senior underwriter",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:04.328+00:00",
+      "actor": "Code",
+      "text": "Drafted the broker email",
+      "detail": "2 questions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:04.328+00:00",
+      "actor": "Code",
+      "text": "Stopped before sending the email",
+      "detail": "A person has to send it",
+      "outcome": "stop"
+    },
+    {
+      "at": "2026-12-30T12:06:04.328+00:00",
+      "actor": "Code",
+      "text": "Stopped before the decision",
+      "detail": "An underwriter has to decide",
+      "outcome": "stop"
+    }
+  ],
+  "calls": [
+    {
+      "step": "Sorting the files",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt1rSAawET4kwyhFywR",
+      "input_tokens": 3233,
+      "output_tokens": 140
+    },
+    {
+      "step": "Reading the schedule",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt1zkUinXanq2DnRG4o",
+      "input_tokens": 2985,
+      "output_tokens": 135
+    },
+    {
+      "step": "Reading the covering note",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt1ztue878dJHb6BhAc",
+      "input_tokens": 1512,
+      "output_tokens": 207
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt1zxP7zQx4rXW3STv6",
+      "input_tokens": 3729,
+      "output_tokens": 643
+    },
+    {
+      "step": "Reading the application",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt1zwPTTpfaJM1Brre1",
+      "input_tokens": 6355,
+      "output_tokens": 743
+    },
+    {
+      "step": "Investigating, turn 1",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt2QHptQZyijHwgJ94C",
+      "input_tokens": 3802,
+      "output_tokens": 772
+    },
+    {
+      "step": "Investigating, turn 2",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt2oBjYGNEUWZApTTPw",
+      "input_tokens": 7663,
+      "output_tokens": 831
+    },
+    {
+      "step": "Investigating, turn 3",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3F11L7N9qs5JiQ3Xn",
+      "input_tokens": 10108,
+      "output_tokens": 989
+    }
+  ],
+  "guide_version": "4.2",
+  "authority_version": "2.0"
+}

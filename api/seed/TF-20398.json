@@ -1,0 +1,1015 @@
+{
+  "id": "TF-20398",
+  "insured": "Northgate Lanes",
+  "business": "Bowling centers",
+  "broker": "Bayline Risk",
+  "broker_contact": "Sofia Marchetti",
+  "effective": "15 Jan 2027",
+  "tiv": 8760000,
+  "badge": null,
+  "finding": "Alcohol share of receipts not given.",
+  "files": [
+    {
+      "name": "BR7_NorthgateLanes.pdf",
+      "kind": "application"
+    },
+    {
+      "name": "NGL values.xlsx",
+      "kind": "schedule"
+    },
+    {
+      "name": "Northgate email.txt",
+      "kind": "covering_note"
+    },
+    {
+      "name": "Penhallow loss run - NORTHGATE LANES.pdf",
+      "kind": "loss_runs"
+    }
+  ],
+  "facts": [
+    {
+      "id": "named_insured",
+      "group": "Insured",
+      "label": "Named insured",
+      "value": "Northgate Lanes",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Named insured Northgate Lanes"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "fein",
+      "group": "Insured",
+      "label": "FEIN",
+      "value": "00-8155206",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEIN 00-8155206"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "operations",
+      "group": "Insured",
+      "label": "Operations",
+      "value": "Bowling centers with snack bar and lounge",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Description of operations Bowling centers with snack bar and lounge"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "commercial property and general liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Application for commercial property and general liability insurance"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "effective_date",
+      "group": "Insured",
+      "label": "Effective date",
+      "value": "15 Jan 2027",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Policy effective date January 15, 2027"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "target_premium",
+      "group": "Insured",
+      "label": "Target premium",
+      "value": "$82,500",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Northgate email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Target premium is $82,500."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "schedule_total",
+      "group": "Property",
+      "label": "Total insured value",
+      "value": "$8,760,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, L8",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "L8"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "$8.8M",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "location_count",
+      "group": "Property",
+      "label": "Locations",
+      "value": "3",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, C5, C6, C7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "C5",
+            "C6",
+            "C7"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Number of locations 3"
+        }
+      ],
+      "headline": "3",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "occupancy",
+      "group": "Property",
+      "label": "Occupancy",
+      "value": "3 bowling center",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, E5, E6, E7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "E5",
+            "E6",
+            "E7"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "roof_years",
+      "group": "Property",
+      "label": "Roof years",
+      "value": "Given for all 2 older buildings",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, G5, G6",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "G5",
+            "G6"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "sprinklers",
+      "group": "Property",
+      "label": "Sprinklers",
+      "value": "3 of 3 locations",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, H5, H6, H7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "H5",
+            "H6",
+            "H7"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "3 of 3",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "commercial_cooking",
+      "group": "Liability",
+      "label": "Commercial cooking",
+      "value": "Yes",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Commercial cooking [X] Yes [ ] No"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "hood_suppression",
+      "group": "Liability",
+      "label": "Hood suppression",
+      "value": "Yes",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Hood suppression system at every cooking location [X] Yes [ ] No"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "alcohol_receipts_share",
+      "group": "Liability",
+      "label": "Alcohol share of receipts",
+      "value": "Not given",
+      "state": "missing",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Alcohol receipts as a percentage of total receipts"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "incurred",
+      "group": "Losses",
+      "label": "Incurred losses",
+      "value": "$74,300",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total $0 $74,300"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "loss_ratio",
+      "group": "Losses",
+      "label": "Loss ratio, 5 years",
+      "value": "21.8% on $341,400 premium",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total $0 $74,300"
+        }
+      ],
+      "headline": "21.8%",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "largest_loss",
+      "group": "Losses",
+      "label": "Largest loss",
+      "value": "$38,500, fight between customers in lounge, Spartanburg, 8 Aug 2025",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "2025 8/8/2025 $0 $38,500 Closed Fight between customers in lounge, Spartanburg"
+        }
+      ],
+      "headline": "$38,500",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "valued",
+      "group": "Losses",
+      "label": "Loss runs valued",
+      "value": "3 Dec 2026",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Valuation date 12/3/2026"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    }
+  ],
+  "items": [
+    {
+      "id": "liquor",
+      "kind": "missing",
+      "title": "Alcohol share of receipts not given",
+      "detail": "Alcohol is sold. Rule G-04 needs the share.",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Alcohol sold or served [X] Yes [ ] No"
+        },
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Alcohol receipts as a percentage of total receipts"
+        }
+      ],
+      "ask": "Please tell us what percentage of total receipts comes from alcohol.",
+      "status": "open",
+      "by": null
+    }
+  ],
+  "findings": [],
+  "rules": [
+    {
+      "id": "P-11",
+      "title": "Total insured value",
+      "result": "met",
+      "because": "$8,760,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, L8",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "L8"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "title": "Roof age",
+      "result": "met",
+      "because": "Roof years given",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, G5, G6",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "G5",
+            "G6"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-08",
+      "title": "Cooking operations",
+      "result": "met",
+      "because": "Hood suppression last serviced 9 Nov 2026",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Hood suppression system at every cooking location [X] Yes [ ] No"
+        },
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Date hood suppression last serviced November 9, 2026"
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "title": "Sprinklers",
+      "result": "met",
+      "because": "No location is over $5.0M",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, H5, H6, H7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "H5",
+            "H6",
+            "H7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "G-04",
+      "title": "Liquor",
+      "result": "not met",
+      "because": "Alcohol is sold but its share of receipts is not given",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Alcohol sold or served [X] Yes [ ] No"
+        },
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Alcohol receipts as a percentage of total receipts"
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "title": "Loss run age",
+      "result": "met",
+      "because": "25 days old",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Valuation date 12/3/2026"
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "title": "Large losses",
+      "result": "met",
+      "because": "No loss over $250,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Penhallow loss run - NORTHGATE LANES.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total $0 $74,300"
+        }
+      ]
+    },
+    {
+      "id": "A-1",
+      "title": "Authority",
+      "result": "met",
+      "because": "$8.8M needs an underwriter",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, L8",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "L8"
+          ],
+          "quote": ""
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "action": "quote",
+    "summary": "Quote once the open items are settled",
+    "because": [
+      {
+        "short": "no rule against it",
+        "text": "No rule calls for a referral or a decline.",
+        "rule": null,
+        "sources": []
+      },
+      {
+        "short": "1 open item",
+        "text": "1 item still to settle or accept: Alcohol share of receipts not given.",
+        "rule": null,
+        "sources": []
+      }
+    ]
+  },
+  "authority": "Underwriter",
+  "bars": [],
+  "email": {
+    "to": "Sofia Marchetti, Bayline Risk",
+    "subject": "Northgate Lanes: what we still need",
+    "intro": "Hi Sofia,\n\nThanks for sending Northgate Lanes. To give you an answer, we need the following:",
+    "close": "Once we have these, an underwriter can look at it.\n\nThanks,\nInes Varga\nTarnfield Commercial Insurance",
+    "sent_by": null,
+    "body": null
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T12:04:25.531+00:00",
+      "actor": "Model",
+      "text": "Sorted 4 files",
+      "detail": "Application, Schedule, Covering note and Loss runs",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:27.128+00:00",
+      "actor": "Model",
+      "text": "Read the schedule",
+      "detail": "NGL values.xlsx",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:27.376+00:00",
+      "actor": "Model",
+      "text": "Read the covering note",
+      "detail": "Northgate email.txt",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:29.797+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "Penhallow loss run - NORTHGATE LANES.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:30.652+00:00",
+      "actor": "Model",
+      "text": "Read the application",
+      "detail": "BR7_NorthgateLanes.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:30.705+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "20 of 20 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:30.706+00:00",
+      "actor": "Code",
+      "text": "Added up the schedule",
+      "detail": "$8,760,000 across 3 locations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:30.706+00:00",
+      "actor": "Code",
+      "text": "Compared the documents",
+      "detail": "1 open item",
+      "outcome": "flag"
+    },
+    {
+      "at": "2026-12-30T12:04:30.706+00:00",
+      "actor": "Code",
+      "text": "Applied the appetite guide",
+      "detail": "Version 4.2, authority table 2.0",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.865+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Northgate Lanes 00-8155206",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.865+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 3300 Northgate Blvd Spartanburg",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 718 Fairgrounds Rd Gastonia",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 1455 Cleveland Hwy Dalton",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for bowling lounge",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Read BR7_NorthgateLanes.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Read BR7_NorthgateLanes.pdf",
+      "detail": "BR7_NorthgateLanes.pdf has 1 pages",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Read NGL values.xlsx",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Read Northgate email.txt",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Read Penhallow loss run - NORTHGATE LANES.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section G-04",
+      "detail": "Liquor",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-02",
+      "detail": "Current business",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-05",
+      "detail": "Earlier declines",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:36.866+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-07",
+      "detail": "Duplicate submissions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.858+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Dale Whitcomb",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Marchetti Bayline Penhallow",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for bar tavern entertainment lanes liquor alcohol nightclub",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Opened POL-91874",
+      "detail": "Northgate Commons Apartments: In force to 2027-07-01",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-07",
+      "detail": "Roof age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-08",
+      "detail": "Cooking operations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-09",
+      "detail": "Sprinklers",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-11",
+      "detail": "Total insured value",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section L-04",
+      "detail": "Loss run age",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section C-02",
+      "detail": "Named storm",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:41.859+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section A-1",
+      "detail": "Authority",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:44.826+00:00",
+      "actor": "Code",
+      "text": "Checked the agent's quotes",
+      "detail": "0 findings, none with a quote that doesn't match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:44.826+00:00",
+      "actor": "Code",
+      "text": "Worked out the recommendation",
+      "detail": "Quote. Can be quoted by: underwriter",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:44.826+00:00",
+      "actor": "Code",
+      "text": "Drafted the broker email",
+      "detail": "1 question",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:04:44.826+00:00",
+      "actor": "Code",
+      "text": "Stopped before sending the email",
+      "detail": "A person has to send it",
+      "outcome": "stop"
+    },
+    {
+      "at": "2026-12-30T12:04:44.826+00:00",
+      "actor": "Code",
+      "text": "Stopped before the decision",
+      "detail": "An underwriter has to decide",
+      "outcome": "stop"
+    }
+  ],
+  "calls": [
+    {
+      "step": "Sorting the files",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvTAJMTvnyjycgCGaa",
+      "input_tokens": 2267,
+      "output_tokens": 142
+    },
+    {
+      "step": "Reading the schedule",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvahUtp1DYqSCTnWAP",
+      "input_tokens": 2272,
+      "output_tokens": 123
+    },
+    {
+      "step": "Reading the covering note",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvaektGT75mGJD8pTY",
+      "input_tokens": 1480,
+      "output_tokens": 192
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvagjsMS6zGcH4tVWn",
+      "input_tokens": 3722,
+      "output_tokens": 563
+    },
+    {
+      "step": "Reading the application",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvaanaHMH5iyxsJBoo",
+      "input_tokens": 4597,
+      "output_tokens": 680
+    },
+    {
+      "step": "Investigating, turn 1",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXsvxi4GHfyASvbRFn1a",
+      "input_tokens": 3651,
+      "output_tokens": 876
+    },
+    {
+      "step": "Investigating, turn 2",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXswR74DejJJBCXEfUbX",
+      "input_tokens": 6904,
+      "output_tokens": 605
+    },
+    {
+      "step": "Investigating, turn 3",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXswnMz5EjFKvq4AyERg",
+      "input_tokens": 8277,
+      "output_tokens": 163
+    }
+  ],
+  "guide_version": "4.2",
+  "authority_version": "2.0"
+}

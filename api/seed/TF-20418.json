@@ -1,13 +1,13 @@
 {
   "id": "TF-20418",
   "insured": "Calloway Cold Storage, Inc.",
-  "business": "Refrigerated and dry warehousing",
+  "business": "Refrigerated warehousing",
   "broker": "Lattimer & Rowe",
   "broker_contact": "Dev Lattimer",
   "effective": "1 Feb 2027",
   "tiv": 48200000,
   "badge": "Application says $41.0M",
-  "finding": "Two locations worth $7.2M are on the schedule but not on the application.",
+  "finding": "CCS Logistics, LLC, at the same Macon premises, was declined in July 2024. The file has to show that the reason was resolved.",
   "files": [
     {
       "name": "Calloway SOV 2027 v3 FINAL.xlsx",
@@ -94,6 +94,28 @@
       "by": null
     },
     {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "Property, General Liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "scan_0142.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "LINES REQUESTED Property, General Liability"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
       "id": "effective_date",
       "group": "Insured",
       "label": "Effective date",
@@ -131,6 +153,28 @@
           "sheet": null,
           "cells": [],
           "quote": "They're looking to be around $265,000 all in."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "expiring_terms",
+      "group": "Insured",
+      "label": "Expiring terms",
+      "value": "Pellworth is renewing at 290",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Pellworth is renewing at 290 so there's room."
         }
       ],
       "headline": null,
@@ -380,7 +424,7 @@
       "id": "largest_loss",
       "group": "Losses",
       "label": "Largest loss",
-      "value": "$412,000, Ammonia release, stock spoilage, Macon, 8 Mar 2024, open",
+      "value": "$412,000, ammonia release, stock spoilage, Macon, 8 Mar 2024, open",
       "state": "verified",
       "problem": "",
       "sources": [
@@ -481,7 +525,7 @@
           "quote": "2024 03/08/2024 Ammonia release, stock spoilage, Macon 287,000 125,000 OPEN"
         }
       ],
-      "ask": "Your note says there are no open claims, but the loss runs show the claim from March 2024 (Ammonia release, stock spoilage, Macon) as open. Please send the current status and any repairs made since.",
+      "ask": "Your note says there are no open claims, but the loss runs show the March 2024 claim (ammonia release, stock spoilage, Macon) as open. Please send the current status and any repairs made since.",
       "status": "open",
       "by": null
     },
@@ -489,7 +533,7 @@
       "id": "roof",
       "kind": "missing",
       "title": "Roof year: Savannah and Columbia",
-      "detail": "All built over 20 years ago, or with no year given. Rule P-07.",
+      "detail": "Over 20 years old, or no year built, and no roof year. Rule P-07.",
       "sources": [
         {
           "kind": "file",
@@ -552,8 +596,8 @@
   "findings": [
     {
       "id": "finding_1",
-      "headline": "Tarnfield declined the Macon ammonia operation in July 2024 under another name",
-      "detail": "CCS Logistics, LLC, managed by Raymond Calloway, was declined at 415 Industrial Blvd, Macon, a location on this schedule; this application is signed \"R. Calloway\" and its loss run shows the same March 2024 ammonia release. The FEINs differ, so common ownership is not proven, but U-05 also covers an operation at the same premises, and the decline is within 36 months. An inspection after the release found a corroded relief valve and no written mechanical integrity program, no proof of repair was received, and nothing in this file shows either was fixed.",
+      "headline": "Tarnfield declined the Macon site in July 2024 after the ammonia release",
+      "detail": "CCS Logistics, LLC, managed by Raymond Calloway, was declined at 415 Industrial Blvd about 30 months ago, inside the 36-month window in U-05. An inspection after the March 2024 release found a corroded relief valve and no written mechanical integrity program, and proof of repair was requested but never received. The broker now calls it a \"freak loss\" that has been dealt with, but nothing in this file shows the earlier reason has been resolved.",
       "link": "certain",
       "rules": [
         "U-05",
@@ -561,15 +605,6 @@
         "L-06"
       ],
       "sources": [
-        {
-          "kind": "record",
-          "file": "SUB-24-3381",
-          "label": "Past submission SUB-24-3381",
-          "page": null,
-          "sheet": null,
-          "cells": [],
-          "quote": "Declined under P-03. Insurer's inspection of 22 May 2024, after the March ammonia release, found a corroded relief valve and no written mechanical integrity program. Applicant was asked for proof of repair and did not reply."
-        },
         {
           "kind": "record",
           "file": "SUB-24-3381",
@@ -595,27 +630,7 @@
           "page": null,
           "sheet": null,
           "cells": [],
-          "quote": "status: Declined 2024-07-09"
-        },
-        {
-          "kind": "file",
-          "file": "Calloway SOV 2027 v3 FINAL.xlsx",
-          "label": "Schedule, B6",
-          "page": null,
-          "sheet": "SOV 2027",
-          "cells": [
-            "B6"
-          ],
-          "quote": ""
-        },
-        {
-          "kind": "file",
-          "file": "scan_0142.pdf",
-          "label": "Application, p. 2",
-          "page": 2,
-          "sheet": null,
-          "cells": [],
-          "quote": "SIGNED R. Calloway"
+          "quote": "Declined under P-03. Insurer's inspection of 22 May 2024, after the March ammonia release, found a corroded relief valve and no written mechanical integrity program. Applicant was asked for proof of repair and did not reply."
         },
         {
           "kind": "file",
@@ -624,7 +639,16 @@
           "page": 1,
           "sheet": null,
           "cells": [],
-          "quote": "03/08/2024 Ammonia release, stock spoilage, Macon 287,000 125,000 OPEN"
+          "quote": "2024 03/08/2024 Ammonia release, stock spoilage, Macon 287,000 125,000 OPEN"
+        },
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Clean account really, one freak loss in 2024 that's all been dealt with."
         },
         {
           "kind": "guide",
@@ -636,14 +660,62 @@
           "quote": "The file must show that the earlier reason has been resolved."
         }
       ],
-      "ask": "Please send the latest mechanical integrity inspection report for the Macon ammonia system, the written mechanical integrity program, and proof that all recommendations and repairs are complete.",
+      "ask": "For Macon, please send the latest mechanical integrity inspection report for the ammonia system, with dated proof that all its recommendations are closed.",
       "quotes_checked": true,
       "problem": ""
     },
     {
       "id": "finding_2",
-      "headline": "Augusta is a truck terminal, so auto cover elsewhere must be confirmed",
-      "detail": "The schedule adds a truck terminal in Augusta, but the application describes only warehousing and requests property and general liability. G-02 excludes auto from general liability for truck terminals and requires confirmation of a commercial auto policy with another insurer. The application and broker's email do not mention one.",
+      "headline": "A second Calloway company may operate Macon but isn't named on the application",
+      "detail": "CCS Logistics, LLC has a different tax ID from the applicant and was recorded as running third-party refrigerated storage at the Macon address. The application names only Calloway Cold Storage, Inc. If the other company still operates there, the named insured, the operations and whose losses are reported all need checking.",
+      "link": "likely",
+      "rules": [],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "SUB-24-3381",
+          "label": "Past submission SUB-24-3381",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "fein: 00-7730164"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-24-3381",
+          "label": "Past submission SUB-24-3381",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "operations: Third-party refrigerated storage"
+        },
+        {
+          "kind": "file",
+          "file": "scan_0142.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "NAMED INSURED Calloway Cold Storage, Inc."
+        },
+        {
+          "kind": "file",
+          "file": "scan_0142.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEIN 00-4418207"
+        }
+      ],
+      "ask": "Please send a signed list of every legal entity that owns or operates each scheduled location, with tax IDs, ownership and the operations each one carries out.",
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_3",
+      "headline": "Augusta truck terminal needs proof of commercial auto cover elsewhere",
+      "detail": "Augusta is on the schedule as a truck terminal, but the application describes only warehousing. If Augusta is to be covered, G-02 excludes auto from the general liability and requires confirmation of a commercial auto policy with another insurer. The email, application, schedule and loss runs don't mention one.",
       "link": "certain",
       "rules": [
         "G-02"
@@ -664,11 +736,11 @@
         {
           "kind": "file",
           "file": "scan_0142.pdf",
-          "label": "Application, p. 1",
-          "page": 1,
+          "label": "Application, p. 2",
+          "page": 2,
           "sheet": null,
           "cells": [],
-          "quote": "LINES REQUESTED Property, General Liability"
+          "quote": "DESCRIPTION OF OPERATIONS Refrigerated and dry warehousing"
         },
         {
           "kind": "guide",
@@ -680,7 +752,7 @@
           "quote": "Confirm that a commercial auto policy is in force with another insurer."
         }
       ],
-      "ask": "If the Augusta truck terminal is to be covered, please send the declarations page or certificate for the commercial auto policy in force, showing insurer, named insured and dates.",
+      "ask": "If Augusta is to be covered, please send the declarations page or certificate for the commercial auto policy in force for the truck terminal operations.",
       "quotes_checked": true,
       "problem": ""
     }
@@ -859,7 +931,7 @@
           "page": null,
           "sheet": null,
           "cells": [],
-          "quote": "Declined under P-03. Insurer's inspection of 22 May 2024, after the March ammonia release, found a corroded relief valve and no written mechanical integrity program. Applicant was asked for proof of repair and did not reply."
+          "quote": "addresses: 415 Industrial Blvd, Macon GA"
         }
       ]
     }
@@ -880,7 +952,7 @@
             "page": null,
             "sheet": null,
             "cells": [],
-            "quote": "Declined under P-03. Insurer's inspection of 22 May 2024, after the March ammonia release, found a corroded relief valve and no written mechanical integrity program. Applicant was asked for proof of repair and did not reply."
+            "quote": "addresses: 415 Industrial Blvd, Macon GA"
           }
         ]
       },
@@ -959,273 +1031,301 @@
   },
   "steps": [
     {
-      "at": "2026-12-30T11:09:26.789+00:00",
+      "at": "2026-12-30T12:07:02.875+00:00",
       "actor": "Model",
       "text": "Sorted 4 files",
       "detail": "Schedule, Loss runs, Covering note and Application",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:28.721+00:00",
+      "at": "2026-12-30T12:07:04.755+00:00",
       "actor": "Model",
       "text": "Read the schedule",
       "detail": "Calloway SOV 2027 v3 FINAL.xlsx",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:28.742+00:00",
+      "at": "2026-12-30T12:07:04.966+00:00",
       "actor": "Model",
       "text": "Read the covering note",
       "detail": "email.txt",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:32.068+00:00",
-      "actor": "Model",
-      "text": "Read the loss runs",
-      "detail": "LossRun_CCS_5yr.pdf",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:32.329+00:00",
+      "at": "2026-12-30T12:07:07.811+00:00",
       "actor": "Model",
       "text": "Read the application",
       "detail": "scan_0142.pdf",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:32.331+00:00",
-      "actor": "Code",
-      "text": "Checked each value against its source",
-      "detail": "15 of 15 matched",
+      "at": "2026-12-30T12:07:08.253+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "LossRun_CCS_5yr.pdf",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:32.331+00:00",
+      "at": "2026-12-30T12:07:08.295+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "17 of 17 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
       "text": "Added up the schedule",
       "detail": "$48,200,000 across 7 locations",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:32.331+00:00",
+      "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
       "text": "Compared the documents",
       "detail": "5 open items",
       "outcome": "flag"
     },
     {
-      "at": "2026-12-30T11:09:32.331+00:00",
+      "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
       "detail": "Version 4.2, authority table 2.0",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.065+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for Calloway Cold Storage 00-4418207",
-      "detail": "6 records to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:39.066+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for 2210 Harbor Point Rd Savannah",
-      "detail": "6 records to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:39.066+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for 415 Industrial Blvd Macon ammonia",
-      "detail": "3 records to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:39.066+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for Shop Rd Donaldson Rozzelles Amnicola Doug Barnard",
-      "detail": "4 records to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.571+00:00",
       "actor": "Agent",
       "text": "Read email.txt",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.571+00:00",
       "actor": "Agent",
       "text": "Read scan_0142.pdf",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.571+00:00",
       "actor": "Agent",
       "text": "Read scan_0142.pdf",
       "detail": "Page 2",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.571+00:00",
       "actor": "Agent",
       "text": "Read LossRun_CCS_5yr.pdf",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.571+00:00",
       "actor": "Agent",
       "text": "Read Calloway SOV 2027 v3 FINAL.xlsx",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Calloway Cold Storage",
+      "detail": "6 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 00-4418207",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Harbor Point Savannah",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 415 Industrial Blvd Macon",
+      "detail": "3 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for 88 Shop Rd Columbia",
+      "detail": "4 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.572+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Donaldson Greenville",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.573+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Rozzelles Ferry Charlotte",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.573+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Amnicola Chattanooga",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.573+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Doug Barnard Augusta",
+      "detail": "1 record to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section G-02",
       "detail": "Truck terminals",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-02",
       "detail": "Current business",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-05",
       "detail": "Earlier declines",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-07",
       "detail": "Duplicate submissions",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section P-03",
       "detail": "Ammonia refrigeration",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:39.066+00:00",
+      "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Looked up guide section L-06",
       "detail": "Large losses",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.813+00:00",
+      "at": "2026-12-30T12:07:20.659+00:00",
       "actor": "Agent",
       "text": "Opened SUB-24-3381",
-      "detail": "CCS Logistics, LLC. Declined 2024-07-09",
+      "detail": "CCS Logistics, LLC: Declined 2024-07-09",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.813+00:00",
+      "at": "2026-12-30T12:07:20.659+00:00",
       "actor": "Agent",
       "text": "Opened POL-88120",
-      "detail": "Calloway Marine Supply Co.. In force to 2027-03-02",
+      "detail": "Calloway Marine Supply Co.: In force to 2027-03-02",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.813+00:00",
-      "actor": "Agent",
-      "text": "Opened SUB-26-0917",
-      "detail": "Coastal Cold Chain, Inc.. Quoted, not taken",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:42.813+00:00",
+      "at": "2026-12-30T12:07:20.659+00:00",
       "actor": "Agent",
       "text": "Opened SUB-23-1140",
-      "detail": "Piedmont Dry Storage. Declined 2023-08-20",
+      "detail": "Piedmont Dry Storage: Declined 2023-08-20",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.814+00:00",
+      "at": "2026-12-30T12:07:20.659+00:00",
+      "actor": "Agent",
+      "text": "Opened SUB-26-0917",
+      "detail": "Coastal Cold Chain, Inc.: Quoted, not taken",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:20.659+00:00",
+      "actor": "Agent",
+      "text": "Opened POL-93306",
+      "detail": "Quillan Fleet Services, LLC: In force to 2027-06-30",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:07:20.660+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for R. Calloway",
       "detail": "2 records to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.814+00:00",
+      "at": "2026-12-30T12:07:20.660+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Lattimer Rowe",
       "detail": "No records match",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:42.814+00:00",
+      "at": "2026-12-30T12:07:20.660+00:00",
       "actor": "Agent",
-      "text": "Searched past submissions for refrigerated warehouse cold storage trucking terminal Augusta Chattanooga Columbia Charlotte",
-      "detail": "7 records to look at",
+      "text": "Searched past submissions for ammonia cold storage refrigerated warehouse",
+      "detail": "5 records to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:46.579+00:00",
+      "at": "2026-12-30T12:07:20.661+00:00",
       "actor": "Agent",
-      "text": "Opened POL-93306",
-      "detail": "Quillan Fleet Services, LLC. In force to 2027-06-30",
+      "text": "Searched past submissions for truck terminal trucking",
+      "detail": "No records match",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:46.579+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for 00-7730164 CCS Logistics Raymond Corwin Partners",
-      "detail": "1 record to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:46.579+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for 3301 Amnicola Hwy 1744 Doug Barnard Pkwy truck terminal",
-      "detail": "1 record to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T11:09:56.671+00:00",
+      "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
       "text": "Checked the agent's quotes",
-      "detail": "2 findings, none with a quote that doesn't match",
+      "detail": "3 findings, none with a quote that doesn't match",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:56.671+00:00",
+      "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
       "text": "Worked out the recommendation",
       "detail": "Refer. Can be quoted by: senior underwriter",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:56.671+00:00",
+      "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
       "text": "Drafted the broker email",
-      "detail": "7 questions",
+      "detail": "8 questions",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T11:09:56.671+00:00",
+      "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
       "text": "Stopped before sending the email",
       "detail": "A person has to send it",
       "outcome": "stop"
     },
     {
-      "at": "2026-12-30T11:09:56.672+00:00",
+      "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
       "text": "Stopped before the decision",
       "detail": "An underwriter has to decide",
@@ -1236,65 +1336,58 @@
     {
       "step": "Sorting the files",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojJDWpAH1KTHkHFB8M",
-      "input_tokens": 2668,
-      "output_tokens": 122
+      "request_id": "req_011CiXt84Fz3WbFuvffhvjpj",
+      "input_tokens": 2838,
+      "output_tokens": 138
     },
     {
       "step": "Reading the schedule",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojR3nL9k29YwXLinhr",
-      "input_tokens": 2197,
-      "output_tokens": 123
+      "request_id": "req_011CiXt8BN7p54thAF2V23uj",
+      "input_tokens": 2643,
+      "output_tokens": 141
     },
     {
       "step": "Reading the covering note",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojRAinNYT1mZrpHspR",
-      "input_tokens": 1384,
-      "output_tokens": 178
-    },
-    {
-      "step": "Reading the loss runs",
-      "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojRBiV6tD1KS9XEUbJ",
-      "input_tokens": 3667,
-      "output_tokens": 726
+      "request_id": "req_011CiXt8BS6348eon8Ly6fHQ",
+      "input_tokens": 1536,
+      "output_tokens": 231
     },
     {
       "step": "Reading the application",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojRBTxomcicAxTg3tN",
-      "input_tokens": 6032,
-      "output_tokens": 620
+      "request_id": "req_011CiXt8BY2yK5cFFAKsU6ub",
+      "input_tokens": 6212,
+      "output_tokens": 662
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt8BWZ4CHiYWN7wKGLF",
+      "input_tokens": 3789,
+      "output_tokens": 761
     },
     {
       "step": "Investigating, turn 1",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXojpjZXN7aVhdaRPRHj",
-      "input_tokens": 4042,
-      "output_tokens": 928
+      "request_id": "req_011CiXt8aTgQ6atrZpAYjn24",
+      "input_tokens": 4088,
+      "output_tokens": 1161
     },
     {
       "step": "Investigating, turn 2",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXokKWvjdmJ7XEAHJNgG",
-      "input_tokens": 8598,
-      "output_tokens": 386
+      "request_id": "req_011CiXt9BpgKbZkWkZi3ZJHA",
+      "input_tokens": 9023,
+      "output_tokens": 464
     },
     {
       "step": "Investigating, turn 3",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXokbXbHzKH2vQDS3ReL",
-      "input_tokens": 10249,
-      "output_tokens": 360
-    },
-    {
-      "step": "Investigating, turn 4",
-      "model": "claude-opus-5-6",
-      "request_id": "req_011CiXoksbynNPSu41ZWsQQR",
-      "input_tokens": 10987,
-      "output_tokens": 1254
+      "request_id": "req_011CiXt9VNcjcFyk7vDaohR4",
+      "input_tokens": 10897,
+      "output_tokens": 1824
     }
   ],
   "guide_version": "4.2",

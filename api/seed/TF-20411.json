@@ -1,0 +1,1092 @@
+{
+  "id": "TF-20411",
+  "insured": "Brandt Precision Castings",
+  "business": "Iron foundry",
+  "broker": "Corwin Partners",
+  "broker_contact": "Priya Anand",
+  "effective": "15 Jan 2027",
+  "tiv": 22640000,
+  "badge": null,
+  "finding": "Two brokers have sent this insured for the same term.",
+  "files": [
+    {
+      "name": "BPC property values.xlsx",
+      "kind": "schedule"
+    },
+    {
+      "name": "Brandt_CP20_signed.pdf",
+      "kind": "application"
+    },
+    {
+      "name": "Ostrander_claims_export.pdf",
+      "kind": "loss_runs"
+    },
+    {
+      "name": "email.txt",
+      "kind": "covering_note"
+    }
+  ],
+  "facts": [
+    {
+      "id": "named_insured",
+      "group": "Insured",
+      "label": "Named insured",
+      "value": "Brandt Precision Castings",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NAMED INSURED Brandt Precision Castings"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "fein",
+      "group": "Insured",
+      "label": "FEIN",
+      "value": "00-3307721",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEDERAL TAX ID 00-3307721"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "operations",
+      "group": "Insured",
+      "label": "Operations",
+      "value": "Gray and ductile iron castings for pump and valve makers",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "DESCRIPTION OF OPERATIONS Gray and ductile iron castings for pump and valve makers"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "cover_requested",
+      "group": "Insured",
+      "label": "Cover requested",
+      "value": "Property, general liability",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "LINES REQUESTED Property, general liability"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "effective_date",
+      "group": "Insured",
+      "label": "Effective date",
+      "value": "15 Jan 2027",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "PROPOSED EFFECTIVE DATE 15-Jan-2027"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "target_premium",
+      "group": "Insured",
+      "label": "Target premium",
+      "value": "$198,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Target is $198,000 for property and GL."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "expiring_terms",
+      "group": "Insured",
+      "label": "Expiring terms",
+      "value": "they moved to Ostrander on price",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "We placed them with you until January 2025, when they moved to Ostrander on price."
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "schedule_total",
+      "group": "Property",
+      "label": "Total insured value",
+      "value": "$22,640,000",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, K9",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "K9"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "$22.6M",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "location_count",
+      "group": "Property",
+      "label": "Locations",
+      "value": "3",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, B5, B6, B7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "B5",
+            "B6",
+            "B7"
+          ],
+          "quote": ""
+        },
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "NUMBER OF LOCATIONS 3"
+        }
+      ],
+      "headline": "3",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "occupancy",
+      "group": "Property",
+      "label": "Occupancy",
+      "value": "1 melt shop and casting floor, 1 machining and finishing, 1 pattern storage",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, C5, C6, C7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "C5",
+            "C6",
+            "C7"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "roof_years",
+      "group": "Property",
+      "label": "Roof years",
+      "value": "Given for all 3 older buildings",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, F5, F6, F7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "F5",
+            "F6",
+            "F7"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "sprinklers",
+      "group": "Property",
+      "label": "Sprinklers",
+      "value": "2 of 3 locations. Not at Macon",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, D7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "D7"
+          ],
+          "quote": ""
+        }
+      ],
+      "headline": "2 of 3",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "incurred",
+      "group": "Losses",
+      "label": "Incurred losses",
+      "value": "$299,450",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 214,450 85,000 299,450"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "loss_ratio",
+      "group": "Losses",
+      "label": "Loss ratio, 2 years",
+      "value": "84.2% on $355,500 premium",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Total 214,450 85,000 299,450"
+        }
+      ],
+      "headline": "84.2%",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "largest_loss",
+      "group": "Losses",
+      "label": "Largest loss",
+      "value": "$275,400, molten iron spill, melt floor and cabling, 900 Foundry, 18 Jun 2025, open",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "OC-25-04417 18-Jun-2025 Molten iron spill, melt floor and cabling, 900 Foundry Open 190,400 85,000 275,400"
+        }
+      ],
+      "headline": "$275,400, open",
+      "was": null,
+      "by": null
+    },
+    {
+      "id": "valued",
+      "group": "Losses",
+      "label": "Loss runs valued",
+      "value": "30 Nov 2026",
+      "state": "verified",
+      "problem": "",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Values as of: 30-Nov-2026"
+        }
+      ],
+      "headline": null,
+      "was": null,
+      "by": null
+    }
+  ],
+  "items": [
+    {
+      "id": "duplicate",
+      "kind": "conflict",
+      "title": "Two brokers sent this insured",
+      "detail": "Kestrel Row Insurance sent it on 11 Dec 2026, as SUB-26-2093. The first to submit is recognised. Rule U-07.",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEDERAL TAX ID 00-3307721"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-26-2093",
+          "label": "Past submission SUB-26-2093",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": ""
+        }
+      ],
+      "ask": "Please send a broker of record letter signed by the insured.",
+      "status": "open",
+      "by": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding_1",
+      "headline": "Tarnfield insured Brandt until January 2025, so earlier losses should be in-house",
+      "detail": "The name, tax ID, owner and 900 Foundry Rd address all match expired policy POL-90417, and its notes confirm the move was on price. The Ostrander report only starts on 15 Jan 2025, and the broker points to Tarnfield for earlier years. The policy record I opened shows no loss history, so the underwriter should pull Tarnfield's own claims for that period.",
+      "link": "certain",
+      "rules": [],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "POL-90417",
+          "label": "Policy POL-90417",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "status: Expired 2025-01-15"
+        },
+        {
+          "kind": "record",
+          "file": "POL-90417",
+          "label": "Policy POL-90417",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "notes: Moved to another insurer on price."
+        },
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Insured with Ostrander since 15-Jan-2025"
+        },
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Earlier years were with you."
+        }
+      ],
+      "ask": null,
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_2",
+      "headline": "Corwin's past role and signed form don't replace a broker of record letter",
+      "detail": "Corwin was the broker on the expired policy, and Tom Brandt signed its form on 28 Dec 2026, after the other broker's submission arrived on 11 Dec. That suggests he may now want Corwin, but U-07 needs a signed broker of record letter to change who is recognised. The other submission's notes say none is on file, and Corwin's email doesn't mention one.",
+      "link": "certain",
+      "rules": [
+        "U-07"
+      ],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "POL-90417",
+          "label": "Policy POL-90417",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "broker: Corwin Partners"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-26-2093",
+          "label": "Past submission SUB-26-2093",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "No broker of record letter on file."
+        },
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Tom Brandt, 28-Dec-2026"
+        },
+        {
+          "kind": "guide",
+          "file": "U-07",
+          "label": "Guide U-07",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "the first broker to submit is recognised until the insured signs a broker of record letter."
+        }
+      ],
+      "ask": "Please send a broker of record letter signed by Brandt Precision Castings for the 15 January 2027 property and general liability placement.",
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_3",
+      "headline": "48 Weaver St is missing from the other open submission and the expired policy",
+      "detail": "Corwin lists three locations, but the other open submission's record lists only 900 and 912 Foundry Rd, and the expired policy record lists only 900. Weaver St is a $1,640,000 unsprinklered, joisted masonry building used for pattern storage. The records may simply be incomplete, but the underwriter should confirm which locations are to be insured and not assume Tarnfield already knows this one.",
+      "link": "certain",
+      "rules": [],
+      "sources": [
+        {
+          "kind": "record",
+          "file": "SUB-26-2093",
+          "label": "Past submission SUB-26-2093",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "addresses: 900 Foundry Rd, Macon GA; 912 Foundry Rd, Macon GA"
+        },
+        {
+          "kind": "record",
+          "file": "POL-90417",
+          "label": "Policy POL-90417",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "addresses: 900 Foundry Rd, Macon GA"
+        },
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, B7 to G7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "B7",
+            "C7",
+            "D7",
+            "E7",
+            "F7",
+            "G7"
+          ],
+          "quote": ""
+        }
+      ],
+      "ask": "Please send a location schedule signed by the insured, showing for each address whether it is owned or leased and when Brandt began using it.",
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_4",
+      "headline": "Senior referral lacks the spill's cause and what was done to prevent a repeat",
+      "detail": "L-06 requires the referral to include the cause and the prevention steps. The claims report only describes the June 2025 spill, and the broker's email only says the claim is open. The claim still has $85,000 reserved, so its final cost isn't settled either.",
+      "link": "certain",
+      "rules": [
+        "L-06"
+      ],
+      "sources": [
+        {
+          "kind": "guide",
+          "file": "L-06",
+          "label": "Guide L-06",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "with the cause and what was done to prevent a repeat."
+        },
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Molten iron spill, melt floor and cabling, 900 Foundry Open 190,400 85,000 275,400"
+        },
+        {
+          "kind": "file",
+          "file": "email.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "There is one open claim, the June 2025 spill."
+        }
+      ],
+      "ask": "Please send the investigation report for the June 2025 molten iron spill, with proof of the repairs and the steps taken to prevent a repeat.",
+      "quotes_checked": true,
+      "problem": ""
+    }
+  ],
+  "rules": [
+    {
+      "id": "P-11",
+      "title": "Total insured value",
+      "result": "met",
+      "because": "$22,640,000",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, K9",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "K9"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-07",
+      "title": "Roof age",
+      "result": "met",
+      "because": "Roof years given",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, F5, F6, F7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "F5",
+            "F6",
+            "F7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "P-09",
+      "title": "Sprinklers",
+      "result": "met",
+      "because": "Every location over $5.0M is sprinklered",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, D5, D6",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "D5",
+            "D6"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "title": "Loss run age",
+      "result": "met",
+      "because": "29 days old",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Values as of: 30-Nov-2026"
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "title": "Large losses",
+      "result": "refer",
+      "because": "$275,400, Molten iron spill, melt floor and cabling, 900 Foundry",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Ostrander_claims_export.pdf",
+          "label": "Loss runs, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "OC-25-04417 18-Jun-2025 Molten iron spill, melt floor and cabling, 900 Foundry Open 190,400 85,000 275,400"
+        }
+      ]
+    },
+    {
+      "id": "U-07",
+      "title": "Duplicate submissions",
+      "result": "not met",
+      "because": "Kestrel Row Insurance sent the same insured for the same term",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "FEDERAL TAX ID 00-3307721"
+        },
+        {
+          "kind": "record",
+          "file": "SUB-26-2093",
+          "label": "Past submission SUB-26-2093",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "A-1",
+      "title": "Authority",
+      "result": "met",
+      "because": "$22.6M needs an underwriter",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, K9",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "K9"
+          ],
+          "quote": ""
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "action": "refer",
+    "summary": "Refer to a senior underwriter",
+    "because": [
+      {
+        "short": "open $275,400 loss",
+        "text": "Molten iron spill, melt floor and cabling, 900 Foundry, June 2025, is over $250,000 and still open.",
+        "rule": "L-06",
+        "sources": [
+          {
+            "kind": "file",
+            "file": "Ostrander_claims_export.pdf",
+            "label": "Loss runs, p. 1",
+            "page": 1,
+            "sheet": null,
+            "cells": [],
+            "quote": "OC-25-04417 18-Jun-2025 Molten iron spill, melt floor and cabling, 900 Foundry Open 190,400 85,000 275,400"
+          }
+        ]
+      }
+    ]
+  },
+  "authority": "Senior underwriter",
+  "bars": [],
+  "email": {
+    "to": "Priya Anand, Corwin Partners",
+    "subject": "Brandt Precision Castings: what we still need",
+    "intro": "Hi Priya,\n\nThanks for sending Brandt Precision Castings. To give you an answer, we need the following:",
+    "close": "Once we have these, an underwriter can look at it.\n\nThanks,\nInes Varga\nTarnfield Commercial Insurance",
+    "sent_by": null,
+    "body": null
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T12:06:06.152+00:00",
+      "actor": "Model",
+      "text": "Sorted 4 files",
+      "detail": "Schedule, Application, Loss runs and Covering note",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:07.944+00:00",
+      "actor": "Model",
+      "text": "Read the schedule",
+      "detail": "BPC property values.xlsx",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:08.311+00:00",
+      "actor": "Model",
+      "text": "Read the covering note",
+      "detail": "email.txt",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:09.995+00:00",
+      "actor": "Model",
+      "text": "Read the loss runs",
+      "detail": "Ostrander_claims_export.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:10.828+00:00",
+      "actor": "Model",
+      "text": "Read the application",
+      "detail": "Brandt_CP20_signed.pdf",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:10.874+00:00",
+      "actor": "Code",
+      "text": "Checked each value against its source",
+      "detail": "17 of 17 matched",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:10.874+00:00",
+      "actor": "Code",
+      "text": "Added up the schedule",
+      "detail": "$22,640,000 across 3 locations",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:10.875+00:00",
+      "actor": "Code",
+      "text": "Compared the documents",
+      "detail": "1 open item",
+      "outcome": "flag"
+    },
+    {
+      "at": "2026-12-30T12:06:10.875+00:00",
+      "actor": "Code",
+      "text": "Applied the appetite guide",
+      "detail": "Version 4.2, authority table 2.0",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Brandt Precision Castings 00-3307721",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Foundry Rd Weaver St Macon",
+      "detail": "7 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Read email.txt",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Read Brandt_CP20_signed.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Read Ostrander_claims_export.pdf",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Read BPC property values.xlsx",
+      "detail": "Page 1",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-07",
+      "detail": "Duplicate submissions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-05",
+      "detail": "Earlier declines",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section U-02",
+      "detail": "Current business",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section L-06",
+      "detail": "Large losses",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:16.037+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-05",
+      "detail": "Combustible dust",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:18.491+00:00",
+      "actor": "Agent",
+      "text": "Opened POL-90417",
+      "detail": "Brandt Precision Castings: Expired 2025-01-15",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:18.491+00:00",
+      "actor": "Agent",
+      "text": "Opened SUB-26-2093",
+      "detail": "Brandt Precision Castings: Open",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:18.491+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Tom Brandt",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:18.491+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for foundry castings molten iron",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:18.492+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for Kestrel Row Corwin Priya Anand",
+      "detail": "No records match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:26.092+00:00",
+      "actor": "Agent",
+      "text": "Read Brandt_CP20_signed.pdf",
+      "detail": "Brandt_CP20_signed.pdf has 1 pages",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:26.092+00:00",
+      "actor": "Agent",
+      "text": "Read Ostrander_claims_export.pdf",
+      "detail": "Ostrander_claims_export.pdf has 1 pages",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:37.380+00:00",
+      "actor": "Code",
+      "text": "Checked the agent's quotes",
+      "detail": "4 findings, none with a quote that doesn't match",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:37.380+00:00",
+      "actor": "Code",
+      "text": "Worked out the recommendation",
+      "detail": "Refer. Can be quoted by: senior underwriter",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:37.380+00:00",
+      "actor": "Code",
+      "text": "Drafted the broker email",
+      "detail": "4 questions",
+      "outcome": "done"
+    },
+    {
+      "at": "2026-12-30T12:06:37.380+00:00",
+      "actor": "Code",
+      "text": "Stopped before sending the email",
+      "detail": "A person has to send it",
+      "outcome": "stop"
+    },
+    {
+      "at": "2026-12-30T12:06:37.380+00:00",
+      "actor": "Code",
+      "text": "Stopped before the decision",
+      "detail": "An underwriter has to decide",
+      "outcome": "stop"
+    }
+  ],
+  "calls": [
+    {
+      "step": "Sorting the files",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3s4vWjdhMgDXJnnoq",
+      "input_tokens": 2386,
+      "output_tokens": 129
+    },
+    {
+      "step": "Reading the schedule",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3zokuozgk6C92iDre",
+      "input_tokens": 2296,
+      "output_tokens": 123
+    },
+    {
+      "step": "Reading the covering note",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3zxwChB3uoyDavQPx",
+      "input_tokens": 1506,
+      "output_tokens": 231
+    },
+    {
+      "step": "Reading the loss runs",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3zvD2YFeDy1tkhCcE",
+      "input_tokens": 3733,
+      "output_tokens": 498
+    },
+    {
+      "step": "Reading the application",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt3zvhpwQ4DiYx4HiTf",
+      "input_tokens": 4663,
+      "output_tokens": 639
+    },
+    {
+      "step": "Investigating, turn 1",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt4LyTcmEU5YuqYA6FN",
+      "input_tokens": 3663,
+      "output_tokens": 664
+    },
+    {
+      "step": "Investigating, turn 2",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt4j12TQvoW7QLTcsLU",
+      "input_tokens": 6809,
+      "output_tokens": 264
+    },
+    {
+      "step": "Investigating, turn 3",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt4uYHMMaBgUAgbUZpM",
+      "input_tokens": 7691,
+      "output_tokens": 743
+    },
+    {
+      "step": "Investigating, turn 4",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CiXt5U1QK5iRcQd68BmrW",
+      "input_tokens": 8531,
+      "output_tokens": 1455
+    }
+  ],
+  "guide_version": "4.2",
+  "authority_version": "2.0"
+}
