@@ -23,7 +23,7 @@ def application(business, **given):
 
 
 def note(contact, firm, quote, premium, premium_quote, no_open=BLANK):
-    return CoveringNote(broker_contact=q(contact, quote), broker_firm=q(firm, quote), target_premium=q(premium, premium_quote), says_no_open_claims=no_open)
+    return CoveringNote(expiring_terms=BLANK, broker_contact=q(contact, quote), broker_firm=q(firm, quote), target_premium=q(premium, premium_quote), says_no_open_claims=no_open)
 
 
 def losses(insured, valued, lines, premiums):

@@ -3,16 +3,15 @@ from datetime import UTC, datetime
 
 import psycopg
 
+from tarnfield.wording import millions as money
+
 from . import limits, record
 from .cases import Case, questions
 from .errors import need
 from .people import ASSISTANT, COMPLIANCE, UNDERWRITER, USERS, User, by_name
 
+EXCEPTION = "Exception to the guide"  # Also in REASONS in web/components/panels.tsx
 FIRST_UNDERWRITER = next(u for u in USERS.values() if u.role == UNDERWRITER)
-
-
-def money(n: int) -> str:
-    return f"${n / 1e6:.1f}M" if n >= 1e6 else f"${n:,}"
 
 
 def _editable(case: Case) -> None:
@@ -78,6 +77,8 @@ def mark_ready(conn: psycopg.Connection, case: Case, user: User) -> None:
 def acknowledge(conn: psycopg.Connection, case: Case, item_id: str, user: User) -> None:
     _editable(case)
     need(user.is_underwriter, 403, "Only an underwriter can accept an open item.")
+    _need_owner(case, user)
+    _need_authority(case, user)
     item = next((i for i in case.prepared.items if i.id == item_id), None)
     need(item, 404, "No such item.")
     if item.status == "acknowledged":
@@ -86,26 +87,35 @@ def acknowledge(conn: psycopg.Connection, case: Case, item_id: str, user: User) 
     _add_event(conn, case, user, "Acknowledged", f"Accepted as open: {item.title}")
 
 
-def _may_quote(case: Case, user: User) -> None:
+def _need_owner(case: Case, user: User) -> None:
+    need(case.stage in ("ready", "referred"), 409, "An assistant has not handed this file over yet.")
+    need(case.owner == user.name, 403, f"This file is with {case.owner}.")
+
+
+def _need_authority(case: Case, user: User) -> None:
     value, authority = case.prepared.tiv, case.prepared.authority
     need(value is not None, 409, "The total insured value is not known. Add it before quoting.")
     need(user.limit >= value, 403, f"{money(value)} is over your {money(user.limit)} limit. Refer it instead.")
     need(authority, 403, "The appetite guide does not allow anyone to quote this file.")
     need(limits.ROLES.index(user.role) >= limits.ROLES.index(authority), 403, f"This file needs a {authority.lower()}. Refer it instead.")
+
+
+def _may_quote(case: Case, user: User, reason: str) -> None:
+    _need_authority(case, user)
     need(all(i.status == "acknowledged" for i in case.prepared.items), 409, "Accept each open item before quoting.")
+    need(case.prepared.recommendation.action != "decline" or reason == EXCEPTION, 409, f"The appetite guide says to decline. To quote, give the reason \u201c{EXCEPTION}\u201d.")
 
 
 def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note: str, to: str | None, user: User, at: datetime | None = None) -> None:
     _editable(case)
     need(user.is_underwriter, 403, "Only an underwriter can record a decision.")
-    need(case.stage in ("ready", "referred"), 409, "An assistant has not handed this file over yet.")
-    need(case.owner == user.name, 403, f"This file is with {case.owner}.")
+    _need_owner(case, user)
     need(action in ("quote", "decline", "refer"), 400, "Choose quote, decline or refer.")
     reason, note = reason.strip(), note.strip()
     need(reason, 400, "Choose a reason.")
     need(len(note) >= 10, 400, "Say why, in at least 10 characters.")
     if action == "quote":
-        _may_quote(case, user)
+        _may_quote(case, user, reason)
     if action == "refer":
         senior = by_name(to)
         need(senior and senior.limit > user.limit, 400, "Refer to someone with higher authority.")
@@ -120,6 +130,8 @@ def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note:
     _move(conn, case, "referred" if action == "refer" else "decided", to or case.owner)
     text = {"quote": "Decided to quote", "decline": "Declined", "refer": f"Referred to {to}"}[action]
     _add_event(conn, case, user, "Decided", text, [
-        ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, up to {money(user.limit)}"), ("Recommendation shown", recommended.summary),
-        ("Same as recommendation", "Not compared. The referral was already made" if agreed is None else "Yes" if agreed else "No"),
+        ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, up to {money(user.limit)}"), 
+        ("Insured value used", money(case.prepared.tiv) if case.prepared.tiv is not None else "Not known"),
+        ("Recommendation shown", recommended.summary), *(("Reason shown", r.text) for r in recommended.because), *(("Finding shown", f.headline) for f in case.prepared.findings),
+        ("Same as recommendation", "Not compared, because the file was referred first" if agreed is None else "Yes" if agreed else "No"),
         ("Open items at the time", "; ".join(f"{i.title} ({i.status})" for i in case.prepared.items) or "None")], at)

@@ -6,7 +6,7 @@ import pytest
 
 from server import database, record
 
-from .sample import READY, SMALL
+from .sample import LARGE, READY, SMALL
 
 
 def test_hashes_follow_the_documented_recipe(api):
@@ -66,7 +66,17 @@ def test_reset_starts_again_and_keeps_the_old_record(api):
     api.ok("ines", "/reset")  # Nothing to undo yet
     api.correct(SMALL, "fein", "00-2")
     assert api.ok("ines", "/reset") == {"ok": True}
-    assert api.get(f"/submissions/{SMALL}").json() == before
+    after = api.get(f"/submissions/{SMALL}").json()
+    assert after | {"received": ""} == before | {"received": ""}  # Samples always arrived a set time before the visitor did
     with api.pool.connection() as conn:
         assert [e.kind for e in record.events(conn, 1, SMALL)] == ["Received", "Prepared", "Corrected"]
         assert conn.execute("SELECT count(*) AS n FROM workspaces").fetchone()["n"] == 2
+
+
+def test_the_record_holds_the_information_and_the_reasons(api):
+    p = api.get(f"/submissions/{LARGE}").json()["prepared"]
+    told = next(e for e in api.record(LARGE) if e["kind"] == "Prepared")["detail"]
+    text = "\n".join(v for _, v in told)
+    for words in (*(f"{f['label']}: {f['value']}" for f in p["facts"]), *(i["title"] for i in p["items"]), *(f["headline"] for f in p["findings"]), *(r["text"] for r in p["recommendation"]["because"])):
+        assert words in text
+    assert [k for k, _ in told].count("Rule") == len(p["rules"])

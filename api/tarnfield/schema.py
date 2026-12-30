@@ -26,6 +26,7 @@ class Application(BaseModel):
     named_insured: Quoted
     fein: Quoted
     operations: Quoted
+    cover_requested: Quoted = Field(description="The lines of cover asked for, in the document's own words, such as 'Property, General Liability'")
     effective_date: Quoted = Field(description="Value as YYYY-MM-DD")
     location_count: Quoted = Field(description="Value as digits only")
     total_insured_value: Quoted = Field(description="Value in dollars, digits only")
@@ -112,4 +113,5 @@ class CoveringNote(BaseModel):
     broker_contact: Quoted
     broker_firm: Quoted
     target_premium: Quoted = Field(description="Value in dollars, digits only")
+    expiring_terms: Quoted = Field(description="What the note says about the current insurer or its renewal price, in the note's own words. Null if it says nothing")
     says_no_open_claims: Quoted = Field(description="Value 'yes' if the broker states outright that there are no open claims, otherwise null")

@@ -1,6 +1,9 @@
 """One session and one workspace per browser. The session decides whose data you see; X-User only picks the persona inside it."""
 import secrets
+import time
+from collections import Counter
 from hashlib import sha256
+from threading import Lock
 
 import psycopg
 from psycopg_pool import ConnectionPool
@@ -12,6 +15,7 @@ from .errors import need
 from .settings import Settings
 
 NEW_PER_DAY = 3_000
+NEW_PER_ADDRESS = 30  # An hour. Otherwise one script could use up the whole day's allowance
 RESETS_PER_DAY = 50
 IDLE_DAYS = 7
 COOKIE_DAYS = 30
@@ -36,6 +40,19 @@ def find(conn: psycopg.Connection, token: str) -> int | None:
     if row and row["stale"]:
         conn.execute("UPDATE visitors SET last_seen_at = now() WHERE id = %s", (row["id"],))
     return row["id"] if row else None
+
+
+class Doorman:
+    """Counts new visitors by network address, in memory only: addresses are never stored."""
+    def __init__(self) -> None:
+        self.hour, self.seen, self.lock = 0, Counter(), Lock()
+
+    def admit(self, address: str) -> None:
+        with self.lock:
+            if (hour := int(time.time() // 3600)) != self.hour:
+                self.hour, self.seen = hour, Counter()
+            self.seen[address] += 1
+            need(self.seen[address] <= NEW_PER_ADDRESS, 429, "Too many new visitors from your network. Try again in an hour.")
 
 
 def welcome(pool: ConnectionPool, settings: Settings) -> tuple[int, str]:

@@ -1,12 +1,13 @@
 """The queue of files to prepare. Runs cost money, so each one is counted, limited and never tried more than twice."""
 from dataclasses import dataclass
+from hashlib import sha256
 from uuid import UUID
 
 import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from tarnfield.contract import Prepared, Step
+from tarnfield.contract import Prepared, Source, Step
 
 from . import cases, record
 from .cases import Case
@@ -122,10 +123,18 @@ def succeed(pool: ConnectionPool, claim: Claim, prepared: Prepared) -> None:
         log("run_done", run=claim.id, submission=claim.submission, attempt=claim.attempt, model_calls=len(prepared.calls))
 
 
+def _from(sources: list[Source]) -> str:
+    return "; ".join(dict.fromkeys(s.label for s in sources)) or "no source"
+
+
 def prepared_event(p: Prepared, extra: list[tuple[str, str]] = []) -> tuple[str, list[tuple[str, str]]]:
-    blank = sum(f.state == "missing" for f in p.facts)
+    """Everything the recommendation rests on, so the record can be read without the rest of the system."""
     summary = p.recommendation.summary
     return f"File prepared. Recommended: {summary[:1].lower()}{summary[1:]}", [
-        ("Facts", f"{len(p.facts)}, of which {blank} missing"), ("Open items", str(len(p.items))), ("Findings", str(len(p.findings))),
+        *(("Reason", f"{r.text}{f' (guide {r.rule})' if r.rule else ''}") for r in p.recommendation.because),
+        *(("Finding", f"{f.headline}. {f.detail} Link to this file: {f.link}. Quotes {'checked' if f.quotes_checked else 'not checked'}. From: {_from(f.sources)}") for f in p.findings),
+        *(("Open item", f"{i.title}. {i.detail} From: {_from(i.sources)}") for i in p.items),
+        *(("Information", f"{f.label}: {f.value} ({f.state}). From: {_from(f.sources)}") for f in p.facts),
+        *(("Rule", f"{r.id} {r.title}: {r.result}. {r.because}") for r in p.rules),
         ("Appetite guide", f"Version {p.guide_version}"), ("Authority table", f"Version {p.authority_version}"),
-        ("Model", ", ".join(sorted({c.model for c in p.calls})) or "None"), *extra]
+        ("Model", ", ".join(sorted({c.model for c in p.calls})) or "None"), ("SHA-256 of the full result", sha256(p.model_dump_json().encode()).hexdigest()), *extra]

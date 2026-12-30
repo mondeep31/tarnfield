@@ -25,8 +25,9 @@ def missing(id: str, group: str, label: str, sources: list[Source] = [], **more)
 
 def insured(case: Case) -> list[Fact]:
     f = case.facts
-    return [fact(f["named_insured"], "Insured", "Named insured"), fact(f["fein"], "Insured", "FEIN"), fact(f["operations"], "Insured", "Operations"),
-            fact(f["effective_date"], "Insured", "Effective date"), fact(f["target_premium"], "Insured", "Target premium", money(f["target_premium"]))]
+    told = [fact(f["expiring_terms"], "Insured", "Expiring terms")] if f["expiring_terms"].value else []  # Brokers often leave this out, so its absence isn't a gap
+    return [fact(f["named_insured"], "Insured", "Named insured"), fact(f["fein"], "Insured", "FEIN"), fact(f["operations"], "Insured", "Operations"), fact(f["cover_requested"], "Insured", "Cover requested"),
+            fact(f["effective_date"], "Insured", "Effective date"), fact(f["target_premium"], "Insured", "Target premium", money(f["target_premium"])), *told]
 
 
 def money(checked: Checked) -> str:

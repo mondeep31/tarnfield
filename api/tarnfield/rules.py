@@ -160,6 +160,7 @@ def settle(case: Case, rules: list[Rule]) -> Gate:
     results = {r.result for r in rules}
     action = "decline" if "decline" in results else "refer" if "refer" in results else "quote"
     role = role_for(case.value.value)
-    if action == "refer" or case.value.state != "verified":
+    over_every_limit = isinstance(case.value.value, int) and role is None
+    if not over_every_limit and (action != "quote" or case.value.state != "verified"):  # Going against the guide takes a senior too.
         role = SENIOR
     return Gate(rules, action, role)

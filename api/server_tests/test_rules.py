@@ -4,6 +4,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import pytest
+from fastapi.testclient import TestClient
+from psycopg.types.json import Jsonb
 
 from server import limits
 
@@ -105,15 +107,18 @@ def test_quote_closes_the_file(api):
 def test_over_the_limit_is_referred_then_quoted(api):
     path = f"/submissions/{LARGE}/decisions"
     api.ok("ines", f"/submissions/{LARGE}/ready")
-    api.accept_all(LARGE, "marcus")
     api.refused(403, "$48.2M is over your $25.0M limit", "marcus", path, QUOTE)
+    accept = f"/submissions/{LARGE}/items/{api.get(f'/submissions/{LARGE}').json()['prepared']['items'][0]['id']}/acknowledge"
+    api.refused(403, "over your $25.0M limit", "marcus", accept)
     s = api.ok("marcus", path, REFER)
     assert (s["status"], s["owner"], s["decisions"][0]["agreed"], s["decisions"][0]["to"]) == ("referred", "Helen Strand", True, "Helen Strand")
     api.refused(403, "with Helen Strand", "marcus", path, DECLINE)
     api.refused(400, "higher authority", "helen", path, REFER)
+    api.refused(403, "with Helen Strand", "marcus", accept)
+    api.accept_all(LARGE, "helen")
     s = api.ok("helen", path, QUOTE)
     assert (s["status"], s["decisions"][1]["agreed"]) == ("decided", None)
-    assert [e["text"] for e in api.record(LARGE)][-2:] == ["Referred to Helen Strand", "Decided to quote"]
+    assert [e["text"] for e in api.record(LARGE)][-1] == "Decided to quote" and "Referred to Helen Strand" in [e["text"] for e in api.record(LARGE)]
 
 
 def test_correction_is_recorded_with_old_and_new_values(api):
@@ -179,3 +184,24 @@ def test_the_database_itself_refuses_a_second_final_decision(api):
     with pytest.raises(psycopg.errors.UniqueViolation), api.pool.connection() as conn:
         conn.execute(insert, (SMALL,))
         conn.execute(insert, (SMALL,))
+
+
+def test_quoting_against_a_decline_takes_a_senior_and_says_so(api):
+    advised = prepared(REFERRED, 38_000_000, "Senior underwriter", "decline")
+    with api.pool.connection() as conn:
+        result = conn.execute("INSERT INTO results (prepared) VALUES (%s) RETURNING id", (Jsonb(advised.model_dump()),)).fetchone()["id"]
+        conn.execute("UPDATE submissions SET result = %s WHERE id = %s", (result, REFERRED))
+    path = f"/submissions/{REFERRED}/decisions"
+    api.accept_all(REFERRED, "helen")
+    api.refused(409, "Exception to the guide", "helen", path, QUOTE)
+    assert api.ok("helen", path, {**QUOTE, "reason": "Exception to the guide"})["status"] == "decided"
+
+
+def test_nobody_accepts_items_before_the_file_is_handed_over(api):
+    api.refused(409, "not handed this file over", "marcus", f"/submissions/{SMALL}/items/roof/acknowledge")
+
+
+def test_one_address_cannot_use_up_every_new_visit(api):
+    fresh = lambda address: TestClient(api.client.app).get("/api/submissions", headers={"X-Real-IP": address}).status_code  # noqa: E731
+    assert [fresh("203.0.113.9") for _ in range(31)] == [200] * 30 + [429]
+    assert fresh("203.0.113.10") == 200

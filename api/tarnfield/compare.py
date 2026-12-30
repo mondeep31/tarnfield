@@ -19,7 +19,7 @@ LABELS = {
     "total_insured_value": "total insured value", "ammonia_refrigeration": "refrigerant", "process_safety_plan": "ammonia safety plan",
     "commercial_cooking": "commercial cooking", "hood_suppression": "hood suppression", "hood_serviced": "hood service date", "combustible_dust": "combustible dust",
     "dust_hazard_analysis": "dust hazard analysis", "sells_alcohol": "alcohol sales", "alcohol_receipts_share": "alcohol share of receipts",
-    "broker_contact": "broker contact", "broker_firm": "broker firm", "target_premium": "target premium", "says_no_open_claims": "claims statement",
+    "broker_contact": "broker contact", "broker_firm": "broker firm", "target_premium": "target premium", "cover_requested": "cover requested", "expiring_terms": "expiring terms", "says_no_open_claims": "claims statement",
     "loss_runs_insured": "insured on the loss runs", "valued": "loss run date", "incurred": "loss figures", "schedule_total": "schedule of values",
 }
 

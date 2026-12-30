@@ -20,7 +20,7 @@
     "hood"
   ],
   "action": "decline",
-  "authority": "Underwriter",
+  "authority": "Senior underwriter",
   "must_find": [],
   "tests": "Seven of nine kitchens have hood suppression and the email says every kitchen has a hood, but the application says two have no suppression system"
 }

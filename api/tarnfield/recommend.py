@@ -54,6 +54,8 @@ def headline(case: Case, gate: Gate, items: list[Item], because: list[Reason]) -
     by_id = {i.id: i for i in items}
     if gate.action == "decline":
         return because[0].text
+    if earlier := next((r for r in because if r.rule == "U-05"), None):
+        return earlier.text
     if extra := case.not_on_application():
         many = len(extra) > 1
         number = SMALL[len(extra)] if len(extra) < len(SMALL) else str(len(extra))

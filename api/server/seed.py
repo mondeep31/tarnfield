@@ -1,7 +1,7 @@
 """The starting state: every sample submission, with the saved result of a real run where there is one."""
 import json
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
@@ -26,20 +26,20 @@ SETUP = ("Origin", "Part of the demo's starting state")
 class Start:
     stage: str
     assistant: str
-    arrived: time  # UTC. submission.json gives the date
+    age: timedelta  # How long ago it arrived when a visitor opens the demo, so the queue never looks abandoned
 
 
 STARTS = {
-    "TF-20418": Start("assistant", "Ines Varga", time(9, 11)),
-    "TF-20411": Start("assistant", "Ines Varga", time(10, 21)),
-    "TF-20421": Start("assistant", "Joel Amadi", time(11, 39)),
-    "TF-20409": Start("ready", "Ines Varga", time(7, 21)),
-    "TF-20414": Start("ready", "Ines Varga", time(5, 56)),
-    "TF-20402": Start("referred", "Ines Varga", time(11, 21)),
-    "TF-20406": Start("broker", "Joel Amadi", time(5, 21)),
-    "TF-20398": Start("broker", "Ines Varga", time(9, 21)),
+    "TF-20418": Start("assistant", "Ines Varga", timedelta(minutes=42)),
+    "TF-20411": Start("assistant", "Ines Varga", timedelta(hours=2, minutes=10)),
+    "TF-20421": Start("assistant", "Joel Amadi", timedelta(minutes=18)),
+    "TF-20409": Start("ready", "Ines Varga", timedelta(hours=5)),
+    "TF-20414": Start("ready", "Ines Varga", timedelta(hours=26)),
+    "TF-20402": Start("referred", "Ines Varga", timedelta(hours=20)),
+    "TF-20406": Start("broker", "Joel Amadi", timedelta(days=2, hours=3)),
+    "TF-20398": Start("broker", "Ines Varga", timedelta(days=1, hours=5)),
 }
-DEFAULT_START = Start("assistant", "Ines Varga", time(9, 0))
+DEFAULT_START = Start("assistant", "Ines Varga", timedelta(hours=1))
 
 
 def _saved_result(seed: Path, id: str) -> Prepared | None:
@@ -95,13 +95,14 @@ def _add_submission(conn: psycopg.Connection, workspace: int, folder: Path, seed
     meta = json.loads((folder / "submission.json").read_text())
     id, start = meta["id"], STARTS.get(meta["id"], DEFAULT_START)
     need(id == folder.name, 500, "A sample folder does not match its submission.")
-    received = datetime.combine(date.fromisoformat(meta["received"][:10]), start.arrived, UTC)
+    received = datetime.now(UTC) - start.age
     prepared, names = _saved_result(seed, id), files.names_in(folder)
     conn.execute("INSERT INTO submissions (workspace, id, received_at, stage, owner, files, result) VALUES (%s, %s, %s, 'assistant', %s, %s, %s)",
                  (workspace, id, received, start.assistant, names, _stored(conn, prepared) if prepared else None))
     record.add(conn, workspace, id, "Broker inbox", "Received", f"Submission received{' from ' + prepared.broker if prepared else ''}", [("Submission", id), ("Files", ", ".join(names))], received)
     if prepared:
-        prepared_at = max((datetime.fromisoformat(s.at) for s in prepared.steps), default=received + timedelta(minutes=2))
+        times = [datetime.fromisoformat(s.at) for s in prepared.steps]
+        prepared_at = received + (max(times) - min(times) if times else timedelta(minutes=1))  # As long as the real run took
         text, detail = runs.prepared_event(prepared, [SETUP])
         record.add(conn, workspace, id, "Agents", "Prepared", text, detail, prepared_at)
         _replay(conn, workspace, id, start, prepared, prepared_at)

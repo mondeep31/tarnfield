@@ -42,7 +42,7 @@ def test_the_main_finding_is_the_missing_locations():
 
 def test_a_decline_gives_its_reason_first():
     p = prepared("TF-20409")
-    assert p.authority == "Underwriter" and p.recommendation.because[0].rule == "P-08"
+    assert p.authority == "Senior underwriter" and p.recommendation.because[0].rule == "P-08"
 
 
 def test_the_other_broker_is_found_by_tax_id_and_not_named_to_this_one():

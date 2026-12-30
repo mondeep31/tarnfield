@@ -63,6 +63,8 @@ def visitor_of(request: Request) -> int:
         with pool.connection() as conn:
             if visitor := visitors.find(conn, token):
                 return visitor
+    if address := request.headers.get("X-Real-IP"):  # Set by nginx, which overwrites anything the browser sent
+        request.app.state.doorman.admit(address)
     visitor, request.state.new_token = visitors.welcome(pool, settings)
     return visitor
 
@@ -90,6 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = settings or Settings.from_env()
         app.state.opening = asyncio.Semaphore(UPLOADS_AT_ONCE)
         app.state.uploads_waiting = 0
+        app.state.doorman = visitors.Doorman()
         with open_pool(app.state.settings.database_url) as app.state.pool:
             check(app.state.pool)
             yield
