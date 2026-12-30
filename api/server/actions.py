@@ -1,0 +1,125 @@
+"""What people can do to a submission. Each function runs inside a transaction that holds the lock on the submission's row."""
+from datetime import UTC, datetime
+
+import psycopg
+
+from . import limits, record
+from .cases import Case, questions
+from .errors import need
+from .people import ASSISTANT, COMPLIANCE, UNDERWRITER, USERS, User, by_name
+
+FIRST_UNDERWRITER = next(u for u in USERS.values() if u.role == UNDERWRITER)
+
+
+def money(n: int) -> str:
+    return f"${n / 1e6:.1f}M" if n >= 1e6 else f"${n:,}"
+
+
+def _editable(case: Case) -> None:
+    need(case.stage != "decided", 409, "A decision is recorded. The file is closed to changes.")
+    need(case.status != "preparing", 409, "This file is still being prepared.")
+    need(case.status != "failed", 409, "This file could not be prepared. Prepare it again first.")
+
+
+def _add_event(conn: psycopg.Connection, case: Case, user: User, kind: str, text: str, detail: list[tuple[str, str]] = [], at: datetime | None = None) -> None:
+    record.add(conn, case.workspace, case.id, user.name, kind, text, detail, at)
+
+
+def _move(conn: psycopg.Connection, case: Case, stage: str, owner: str) -> None:
+    conn.execute("UPDATE submissions SET stage = %s, owner = %s WHERE workspace = %s AND id = %s", (stage, owner, case.workspace, case.id))
+
+
+def _set_item(conn: psycopg.Connection, case: Case, item: str, status: str, user: User) -> None:
+    conn.execute("""INSERT INTO item_statuses (workspace, submission, item, status, by) VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (workspace, submission, item) DO UPDATE SET status = excluded.status, by = excluded.by""", (case.workspace, case.id, item, status, user.name))
+
+
+def correct(conn: psycopg.Connection, case: Case, fact_id: str, value: str, user: User) -> None:
+    _editable(case)
+    need(user.role != COMPLIANCE, 403, "Compliance can read files but not change them.")
+    fact = next((f for f in case.prepared.facts if f.id == fact_id), None)
+    need(fact, 404, "No such field.")
+    value = value.strip()
+    need(value, 400, "Enter a value.")
+    if fact_id == limits.VALUE_FACT:
+        amount = limits.dollars(value)
+        need(amount, 400, "Enter a dollar amount, such as $48,200,000.")
+        value = f"${amount:,}"
+    conn.execute("INSERT INTO corrections (workspace, submission, fact, was, value, by) VALUES (%s, %s, %s, %s, %s, %s)", (case.workspace, case.id, fact_id, fact.value, value, user.name))
+    _add_event(conn, case, user, "Corrected", f"{fact.label} corrected", [("From", fact.value), ("To", value)])
+
+
+def send_email(conn: psycopg.Connection, case: Case, ids: list[str], body: str, user: User) -> None:
+    _editable(case)
+    need(user.role == ASSISTANT, 403, "An underwriting assistant sends broker emails.")
+    need(not case.prepared.email.sent_by, 409, "This email has already been sent.")
+    need(case.stage == "assistant", 409, "This file is already with an underwriter.")
+    ids = list(dict.fromkeys(ids))
+    need(ids, 400, "Choose at least one item to ask about.")
+    need(set(ids) <= set(questions(case.prepared)), 400, "One of these items is not a question for the broker.")
+    need(body.strip(), 400, "Write a message to the broker.")
+    conn.execute("INSERT INTO emails (workspace, submission, asked_about, body, sent_by) VALUES (%s, %s, %s, %s, %s)", (case.workspace, case.id, ids, body, user.name))
+    for item in case.prepared.items:
+        if item.id in ids:
+            _set_item(conn, case, item.id, "asked", user)
+    _move(conn, case, "broker", case.owner)
+    _add_event(conn, case, user, "Sent", "Email sent to the broker (simulated)", [("To", case.prepared.email.to), ("Message", body)])
+
+
+def mark_ready(conn: psycopg.Connection, case: Case, user: User) -> None:
+    _editable(case)
+    need(user.role == ASSISTANT, 403, "An underwriting assistant hands files over.")
+    need(case.stage in ("assistant", "broker"), 409, "This file is already with an underwriter.")
+    _move(conn, case, "ready", FIRST_UNDERWRITER.name)
+    still_open = sum(i.status != "acknowledged" for i in case.prepared.items)
+    _add_event(conn, case, user, "Handed over", f"Passed to {FIRST_UNDERWRITER.name} for a decision", [("Items still open", str(still_open))])
+
+
+def acknowledge(conn: psycopg.Connection, case: Case, item_id: str, user: User) -> None:
+    _editable(case)
+    need(user.is_underwriter, 403, "Only an underwriter can accept an open item.")
+    item = next((i for i in case.prepared.items if i.id == item_id), None)
+    need(item, 404, "No such item.")
+    if item.status == "acknowledged":
+        return
+    _set_item(conn, case, item_id, "acknowledged", user)
+    _add_event(conn, case, user, "Acknowledged", f"Accepted as open: {item.title}")
+
+
+def _may_quote(case: Case, user: User) -> None:
+    value, authority = case.prepared.tiv, case.prepared.authority
+    need(value is not None, 409, "The total insured value is not known. Add it before quoting.")
+    need(user.limit >= value, 403, f"{money(value)} is over your {money(user.limit)} limit. Refer it instead.")
+    need(authority, 403, "The appetite guide does not allow anyone to quote this file.")
+    need(limits.ROLES.index(user.role) >= limits.ROLES.index(authority), 403, f"This file needs a {authority.lower()}. Refer it instead.")
+    need(all(i.status == "acknowledged" for i in case.prepared.items), 409, "Accept each open item before quoting.")
+
+
+def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note: str, to: str | None, user: User, at: datetime | None = None) -> None:
+    _editable(case)
+    need(user.is_underwriter, 403, "Only an underwriter can record a decision.")
+    need(case.stage in ("ready", "referred"), 409, "An assistant has not handed this file over yet.")
+    need(case.owner == user.name, 403, f"This file is with {case.owner}.")
+    need(action in ("quote", "decline", "refer"), 400, "Choose quote, decline or refer.")
+    reason, note = reason.strip(), note.strip()
+    need(reason, 400, "Choose a reason.")
+    need(len(note) >= 10, 400, "Say why, in at least 10 characters.")
+    if action == "quote":
+        _may_quote(case, user)
+    if action == "refer":
+        senior = by_name(to)
+        need(senior and senior.limit > user.limit, 400, "Refer to someone with higher authority.")
+    else:
+        to = None
+    recommended = case.prepared.recommendation
+    # A referral means the recommendation has been followed, so later decisions are not compared with it.
+    agreed = None if any(d.action == "refer" for d in case.decisions) else action == recommended.action
+    at = at or datetime.now(UTC)
+    conn.execute("INSERT INTO decisions (workspace, submission, action, by, role, reason, note, referred_to, agreed, at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                 (case.workspace, case.id, action, user.name, user.role, reason, note, to, agreed, at))
+    _move(conn, case, "referred" if action == "refer" else "decided", to or case.owner)
+    text = {"quote": "Decided to quote", "decline": "Declined", "refer": f"Referred to {to}"}[action]
+    _add_event(conn, case, user, "Decided", text, [
+        ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, up to {money(user.limit)}"), ("Recommendation shown", recommended.summary),
+        ("Same as recommendation", "Not compared. The referral was already made" if agreed is None else "Yes" if agreed else "No"),
+        ("Open items at the time", "; ".join(f"{i.title} ({i.status})" for i in case.prepared.items) or "None")], at)

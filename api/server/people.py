@@ -1,0 +1,28 @@
+"""The four people in the demo. The same list is in web/lib/users.ts."""
+from dataclasses import dataclass
+
+ASSISTANT, UNDERWRITER, SENIOR, COMPLIANCE = "Underwriting assistant", "Underwriter", "Senior underwriter", "Compliance"
+
+
+@dataclass(frozen=True)
+class User:
+    id: str
+    name: str
+    role: str
+    limit: int
+
+    @property
+    def is_underwriter(self) -> bool:
+        return self.limit > 0
+
+
+USERS = {u.id: u for u in (
+    User("ines", "Ines Varga", ASSISTANT, 0),
+    User("marcus", "Marcus Oyelaran", UNDERWRITER, 25_000_000),
+    User("helen", "Helen Strand", SENIOR, 50_000_000),
+    User("tomasz", "Tomasz Reid", COMPLIANCE, 0),
+)}
+
+
+def by_name(name: str | None) -> User | None:
+    return next((u for u in USERS.values() if u.name == name), None)

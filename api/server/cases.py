@@ -1,0 +1,145 @@
+"""Loads a submission and works out what to show. What the pipeline prepared is never edited: corrections and statuses are laid over it."""
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+import psycopg
+
+from tarnfield.contract import Decision, Prepared, Row, Run, Step, Submission
+
+from . import limits
+from .errors import Refused
+from .record import iso
+
+LATE_AFTER = timedelta(hours=24)
+
+LOAD = """
+SELECT s.*,
+  (SELECT jsonb_object_agg(c.fact, jsonb_build_object('value', c.value, 'by', c.by))
+     FROM (SELECT DISTINCT ON (fact) fact, value, by FROM corrections WHERE workspace = s.workspace AND submission = s.id ORDER BY fact, id DESC) c) AS corrections,
+  (SELECT jsonb_object_agg(i.item, jsonb_build_object('status', i.status, 'by', i.by))
+     FROM item_statuses i WHERE i.workspace = s.workspace AND i.submission = s.id) AS statuses,
+  (SELECT to_jsonb(e) FROM emails e WHERE e.workspace = s.workspace AND e.submission = s.id) AS email,
+  (SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM decisions d WHERE d.workspace = s.workspace AND d.submission = s.id) AS decisions,
+  (SELECT jsonb_build_object('id', r.id, 'state', r.state, 'attempts', r.attempts, 'error', r.error)
+     FROM runs r WHERE r.workspace = s.workspace AND r.submission = s.id ORDER BY r.id DESC LIMIT 1) AS run
+FROM submissions s WHERE s.workspace = %(workspace)s
+"""
+
+
+@dataclass
+class Case:
+    workspace: int
+    id: str
+    received_at: datetime
+    stage: str
+    owner: str
+    files: list[str]
+    prepared: Prepared | None  # With corrections and statuses applied
+    decisions: list[Decision]
+    asked_about: list[str]
+    run: dict | None
+
+    @property
+    def status(self) -> str:
+        if self.run and self.run["state"] in ("queued", "running"):
+            return "preparing"
+        if self.run and self.run["state"] == "failed":
+            return "failed"
+        return self.stage if self.prepared else "preparing"
+
+
+def _apply(prepared: Prepared, corrections: dict, statuses: dict, email: dict | None) -> Prepared:
+    changed = set()
+    for fact in prepared.facts:
+        if fix := corrections.get(fact.id):
+            if fix["value"] != fact.value:
+                changed.add(fact.id)
+            fact.was, fact.value, fact.by, fact.state = fact.value, fix["value"], fix["by"], "corrected"
+            if fact.headline is not None:
+                fact.headline = fact.value
+            if fact.id == "named_insured":
+                prepared.insured = fact.value
+            if fact.id == "effective_date":
+                prepared.effective = fact.value
+    for item in prepared.items:
+        if set_by := statuses.get(item.id):
+            item.status, item.by = set_by["status"], set_by["by"]
+    if email:
+        prepared.email.sent_by, prepared.email.body = email["sent_by"], email["body"]
+    prepared.tiv = limits.value_to_use(prepared, corrections.get(limits.VALUE_FACT, {}).get("value"))
+    prepared.authority = limits.authority_needed(prepared, prepared.tiv, changed)
+    return prepared
+
+
+def _case(row: dict) -> Case:
+    prepared = Prepared.model_validate(row["prepared"]) if row["prepared"] else None
+    if prepared:
+        prepared = _apply(prepared, row["corrections"] or {}, row["statuses"] or {}, row["email"])
+    decisions = [Decision(**{**d, "to": d["referred_to"], "at": iso(datetime.fromisoformat(d["at"]))}) for d in row["decisions"] or []]
+    return Case(row["workspace"], row["id"], row["received_at"], row["stage"], row["owner"], row["files"], prepared, decisions,
+                row["email"]["asked_about"] if row["email"] else [], row["run"])
+
+
+def current_workspace(conn: psycopg.Connection) -> int:
+    return conn.execute("SELECT coalesce(max(id), 0) AS id FROM workspaces").fetchone()["id"]
+
+
+def load(conn: psycopg.Connection, id: str, workspace: int | None = None) -> Case:
+    row = conn.execute(LOAD + "AND s.id = %(id)s", {"workspace": workspace or current_workspace(conn), "id": id}).fetchone()
+    if not row:
+        raise Refused(404, "There is no submission with this number.")
+    return _case(row)
+
+
+def lock(conn: psycopg.Connection, id: str, workspace: int | None = None) -> Case:
+    """Waits for anyone else changing this submission, then loads what they left."""
+    workspace = workspace or current_workspace(conn)
+    conn.execute("SELECT 1 FROM submissions WHERE workspace = %s AND id = %s FOR UPDATE", (workspace, id))
+    return load(conn, id, workspace)
+
+
+def load_all(conn: psycopg.Connection) -> list[Case]:
+    return [_case(r) for r in conn.execute(LOAD + "ORDER BY s.received_at, s.id", {"workspace": current_workspace(conn)})]
+
+
+def questions(prepared: Prepared) -> list[str]:
+    """Items and findings the broker could be asked about."""
+    return [x.id for x in (*prepared.items, *prepared.findings) if x.ask]
+
+
+def _count(n: int) -> str:
+    return f"{n} item{'' if n == 1 else 's'}"
+
+
+def next_step(case: Case) -> str:
+    match case.status:
+        case "preparing":
+            return "Being prepared" if case.run and case.run["state"] == "running" else "Waiting to be prepared"
+        case "failed":
+            return "Could not be prepared"
+        case "assistant":
+            n = len(questions(case.prepared))
+            return f"Ask the broker about {_count(n)}" if n else "Pass to an underwriter"
+        case "broker":
+            return f"Asked about {_count(len(case.asked_about))}"
+        case "ready":
+            return f"Recommended: {case.prepared.recommendation.action}"
+        case "referred":
+            return f"Referred by {case.decisions[-1].by}"
+    return "Decided to quote" if case.decisions[-1].action == "quote" else "Declined"
+
+
+def to_row(case: Case) -> Row:
+    p, status = case.prepared, case.status
+    late = status not in ("broker", "decided") and datetime.now(UTC) - case.received_at > LATE_AFTER
+    return Row(id=case.id, insured=p.insured if p else "", business=p.business if p else "", broker=p.broker if p else "", tiv=p.tiv if p else None,
+               effective=p.effective if p else "", received=iso(case.received_at), late=late, status=status, next=next_step(case), owner=case.owner)
+
+
+def to_submission(conn: psycopg.Connection, case: Case) -> Submission:
+    if case.run:
+        rows = conn.execute("SELECT step FROM run_steps WHERE run = %s AND attempt = %s ORDER BY id", (case.run["id"], case.run["attempts"]))
+        run = Run(state=case.run["state"], steps=[Step(**r["step"]) for r in rows], error=case.run["error"])
+    else:
+        run = Run(state="done" if case.prepared else "queued", steps=case.prepared.steps if case.prepared else [])
+    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run)
