@@ -7,7 +7,7 @@ import pytest
 from readings import BLANK, SAMPLES, bowling, case, dental, millwork, q, restaurants
 from tarnfield.compare import open_items
 from tarnfield.documents import Document, open_folder
-from tarnfield.evidence import dates, numbers, supports, ticked
+from tarnfield.evidence import amounts, dates, numbers, supports, ticked
 from tarnfield.rules import apply_rules, settle
 from tarnfield.schedule import read_schedule
 from tarnfield.schema import Quoted, ScheduleLayout, Workbook
@@ -52,6 +52,12 @@ def test_date_formats(text):
 def test_numbers_in_words_and_numbered_questions():
     assert 41_500_000 in numbers("around $41.5M in values") and 265_000 in numbers("about 265k")
     assert numbers("11. Number of locations 4") == {4}
+
+
+def test_an_amount_followed_by_a_comma():
+    text = "Target premium $27,000, start date 15 February."
+    assert numbers(text) == {27_000, 15} and amounts(text) == {27_000}
+    assert numbers("Broken 1,2,3 and 1,000,00") == set()
 
 
 @pytest.mark.parametrize("quote", ["Dust hazard analysis completed", "Commercial cooking [ ] Yes   [X] No"])

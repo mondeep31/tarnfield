@@ -26,7 +26,7 @@ DONE = r"\b(y|yes|installed|serviced|completed|done|dated|in place|on file|attac
 def numbers(text: str) -> set[int]:
     text = re.sub(r"(?<=\d) ?, ?(?=\d{3}(?!\d))", ",", CELL.sub(" ", text))
     text = re.sub(NUMBERING, "", text)  # "11. Number of locations 4" does not say 11.
-    found = {int(n.replace(",", "")) for n in re.findall(r"(?<![\d.])\d{1,3}(?:,\d{3})+(?![\d,])|(?<![\d.,])\d+(?![\d,])", text)}
+    found = {int(n.replace(",", "")) for n in re.findall(r"(?<![\d.])\d{1,3}(?:,\d{3})+(?!,?\d)|(?<![\d.,])\d+(?!,?\d)", text)}
     for amount, unit in re.findall(r"(?<![\d.,])(\d+(?:\.\d+)?)\s?(m|mm|million|k|thousand)\b", text, re.I):
         found.add(round(float(amount) * (1_000 if unit.lower() in ("k", "thousand") else 1_000_000)))
     return found
@@ -34,7 +34,7 @@ def numbers(text: str) -> set[int]:
 
 def amounts(text: str) -> set[int]:
     """Numbers printed as money, which leaves out claim numbers and years."""
-    return {int(n.replace(",", "")) for n in re.findall(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?![\d,])", text)} | {int(n) for n in re.findall(r"\$\s?(\d+)(?![\d,])", text)}
+    return {int(n.replace(",", "")) for n in re.findall(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?!,?\d)", text)} | {int(n) for n in re.findall(r"\$\s?(\d+)(?!,?\d)", text)}
 
 
 def dates(text: str) -> set[date]:
