@@ -19,10 +19,11 @@ export type Draft = { action?: Action; reason: string; note: string; to: string 
 export const EMPTY_DRAFT: Draft = { reason: "", note: "", to: "" };
 const Wrong = ({ text }: { text: string }) => (text ? <p className="error" role="alert">{text}</p> : null);
 
-export function DecisionForm({ s, send, draft, setDraft }: { s: Ready; send: Send; draft: Draft; setDraft: (d: Draft) => void }) {
+export function DecisionForm({ s, send, draft, setDraft: save }: { s: Ready; send: Send; draft: Draft; setDraft: (d: Draft) => void }) {
   const user = useUser();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const setDraft = (d: Draft) => { setProblem(""); save(d); };  // An old error says nothing about a new answer
   const block = quoteBlock(s.tiv, s.prepared.authority, user);
   const higher = USERS.filter((u) => u.limit > user.limit);
   const left = s.prepared.items.filter((i) => i.status !== "acknowledged").length;
@@ -61,9 +62,10 @@ const EMPTY_LETTER: Letter = { picked: null, text: null };
 export function Email({ s, send }: { s: Ready; send: Send }) {
   const user = useUser();
   const p = s.prepared, mail = p.email;
-  const [draft, setDraft] = useDraft<Letter>(`email:${s.id}:${user.id}`, EMPTY_LETTER);
+  const [draft, save] = useDraft<Letter>(`email:${s.id}:${user.id}`, EMPTY_LETTER);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const setDraft = (d: Letter) => { setProblem(""); save(d); };
   if (mail.sent_by) return <div className="side-pad"><p className="meta">Sent by {mail.sent_by}. This is a simulation, so no email left the system.</p><pre className="letter-text">{mail.body}</pre></div>;
   const items = p.items.filter((i) => i.ask).map((i) => ({ id: i.id, title: i.title, ask: i.ask! }));
   const found = p.findings.filter((f) => f.ask).map((f) => ({ id: f.id, title: f.headline, ask: f.ask! }));
@@ -115,7 +117,7 @@ export function RunAgain({ s, send, label = "Run again", strong }: { s: Submissi
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   if (s.decisions.length || user.role === "Compliance" || !(user.role === "Underwriting assistant" || isUnderwriter(user))) return null;
-  return <><button className={strong ? "button primary" : "link"} disabled={busy || s.run.state === "running"} onClick={async () => { setBusy(true); setProblem(await send("/runs")); setBusy(false); }}>{busy ? "Starting…" : label}</button><Wrong text={problem} /></>;
+  return <><button className={strong ? "button primary" : "link"} disabled={busy || s.run.state === "running"} onClick={async () => { setBusy(true); setProblem(""); setProblem(await send("/runs")); setBusy(false); }}>{busy ? "Starting…" : label}</button><Wrong text={problem} /></>;
 }
 
 export function RunLog({ s, send }: { s: Ready; send: Send }) {

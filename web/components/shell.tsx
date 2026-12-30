@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { Toast } from "@/components/toast";
 import { api } from "@/lib/api";
 import { clearDrafts } from "@/lib/draft";
 import type { User } from "@/lib/types";
@@ -15,8 +16,8 @@ export function useMedia(query: string) {
 }
 
 function Reset({ user }: { user: string }) {
-  const [state, setState] = useState("Reset sample data");
-  return <button className="link" onClick={async () => { setState("Resetting…"); try { await api("/reset", user, "POST"); clearDrafts(); location.reload(); } catch (e) { setState((e as Error).message); } }}>{state}</button>;
+  const [busy, setBusy] = useState(false), [problem, setProblem] = useState("");
+  return <><button className="link" disabled={busy} onClick={async () => { setBusy(true); setProblem(""); try { await api("/reset", user, "POST"); clearDrafts(); location.reload(); } catch (e) { setProblem((e as Error).message); setBusy(false); } }}>{busy ? "Resetting…" : "Reset sample data"}</button><Toast text={problem} close={() => setProblem("")} /></>;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {

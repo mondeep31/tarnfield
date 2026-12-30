@@ -41,8 +41,11 @@ export default function NewSubmission() {
       await mutate(`/submissions/${encodeURIComponent(s.id)}`, s, { revalidate: false }); mutate("/submissions");
       router.push(`/submissions/${s.id}`);
     } catch (e) {
-      if (e instanceof Refused) { const bad = new Map(e.files.map((f) => [f.name, f.problem])); setPicks((now) => now.map((p) => (bad.has(p.file.name) ? { ...p, problem: bad.get(p.file.name)! } : p))); }
-      setProblem((e as Error).message); setSent(null); stop.current = null;
+      // Each problem is shown once: beside its file, or under the button when it is about all of them.
+      const files = e instanceof Refused ? e.files : [], shared = files.length > 1 && files.length === good.length && files.every((f) => f.problem === files[0].problem);
+      const bad = new Map(shared ? [] : files.map((f) => [f.name, f.problem]));
+      if (bad.size) setPicks((now) => now.map((p) => (bad.has(p.file.name) ? { ...p, problem: bad.get(p.file.name)! } : p)));
+      setProblem(shared ? files[0].problem.replace(/^This file is/, "Each of these files is").replace(/^This file/, "Each of these files") : bad.size ? "" : (e as Error).message); setSent(null); stop.current = null;
     }
   };
   return (
@@ -59,15 +62,14 @@ export default function NewSubmission() {
       <p className="meta" id="limits">PDF, Excel, CSV, Word, images, emails or text. Up to 10 files, 10 MB each, 25 MB and 60 pages together.</p>
 
       {picks.length > 0 && <ul className="picked" aria-label="Chosen files">{picks.map((p) => (
-        <li key={p.file.name + p.file.lastModified}><div><span className={p.problem ? "muted" : undefined}>{p.file.name}</span>{p.problem && <p className="error">{p.problem}</p>}</div>
+        <li key={p.file.name + p.file.lastModified}><div><span className={p.problem ? "muted" : undefined}>{p.file.name}</span>{p.problem && <p className="error" role="alert">{p.problem}</p>}</div>
           <span className="meta">{p.problem ? "Left out" : size(p.file.size)}</span>
-          <button className="link" disabled={busy} aria-label={`Remove ${p.file.name}`} onClick={() => { setPicks(picks.filter((x) => x !== p)); input.current?.focus(); }}>Remove</button></li>
+          <button className="link" disabled={busy} aria-label={`Remove ${p.file.name}`} onClick={() => { setPicks(picks.filter((x) => x !== p)); setProblem(""); input.current?.focus(); }}>Remove</button></li>
       ))}</ul>}
       <div className="submit">
         {busy ? <><progress value={sent < 1 ? sent : undefined} aria-label="Upload" /><span className="meta" role="status">{sent < 1 ? `Sending, ${Math.round(sent * 100)}%` : "Checking the files…"}</span><button className="link" onClick={() => stop.current?.()}>Stop</button></>
-          : <><button className="button primary" disabled={!good.length || !!wrong} onClick={send}>Prepare submission</button>{wrong && <span className="error" role="alert">{wrong}</span>}</>}
+          : <><button className="button primary" disabled={!good.length || !!wrong} onClick={send}>Prepare submission</button>{(wrong || problem) ? <span className="error" role="alert">{wrong || problem}</span> : good.length > 0 && good.length < picks.length && <span className="meta">{good.length === 1 ? "1 file" : `${good.length} files`} will be sent, without the ones left out</span>}</>}
       </div>
-      {problem && <p className="error after" role="alert">{problem}</p>}
     </div>
   );
 }

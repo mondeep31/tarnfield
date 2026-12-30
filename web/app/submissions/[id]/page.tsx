@@ -1,4 +1,5 @@
 "use client";
+import { Toast } from "@/components/toast";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -146,7 +147,7 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
   const told = (id: string) => p.facts.find((f) => f.id === id && f.state !== "missing")?.value;
   const cover = told("cover_requested"), expiring = told("expiring_terms"), target = Number(told("target_premium")?.replace(/[$,]/g, ""));
   const rate = s.tiv && target ? `$${((target / s.tiv) * 100).toFixed(2)}` : "";
-  const act = async (at: string) => { setBusy(true); const wrong = await send(at); setProblem(wrong); setBusy(false); return !wrong; };
+  const act = async (at: string) => { setBusy(true); setProblem(""); const wrong = await send(at); setProblem(wrong); setBusy(false); return !wrong; };
   const go = async (t: Todo) => {
     if (t === "email" || t === "log") return reveal(t);
     if (t === "again") { await act("/runs"); return; }
@@ -157,6 +158,7 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
   const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How agents prepared this" : "Documents";
   return (
     <div className={side ? "work open" : "work"}>
+      <Toast text={problem} close={() => setProblem("")} />
       <div className="page file" inert={covered}>
         {nav(source && <button className="link" aria-expanded={side === "document"} onClick={() => (side === "document" ? close() : reveal("document"))}>Documents</button>)}
 
@@ -170,8 +172,6 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
             {v.main && (v.main[1] === "record" ? <Link className="button primary" href={`/submissions/${s.id}/record`}>{v.main[0]}</Link> : <button className={side === "email" && v.main[1] === "email" ? "button" : "button primary"} disabled={busy} onClick={() => go(v.main![1])}>{v.main[0]}</button>)}
           </div>
         </header>
-        {problem && <p className="error" role="alert">{problem}</p>}
-
         {strip.length > 0 && <dl className="strip" style={{ "--n": strip.length } as React.CSSProperties}>{strip.map((f) => {
           const text = f.state === "corrected" ? f.value : (f.headline ?? f.value);
           return <div key={f.id}><dt>{f.label}</dt><dd>{f.sources[0] ? <button className="fig" onClick={() => show(f.sources[0])}>{text}</button> : <b>{text}</b>}</dd></div>;
@@ -245,7 +245,7 @@ function FactRow({ id, f, can, send, src }: { id: string; f: Fact; can: boolean;
         {can && <button className="link edit" aria-label={`Correct ${f.label}`} onClick={() => setValue(before)}>Correct</button>}
         {f.state === "unverified" && <p className="meta">Not confirmed. {f.problem}</p>}
         {f.was !== null && <p className="meta">Was {f.was}. Corrected by {f.by}</p>}
-      </> : <form onSubmit={async (e) => { e.preventDefault(); const wrong = await send(`/facts/${encodeURIComponent(f.id)}`, { value }, "PATCH"); if (wrong) setProblem(wrong); else stop(); }}>
+      </> : <form onSubmit={async (e) => { e.preventDefault(); setProblem(""); const wrong = await send(`/facts/${encodeURIComponent(f.id)}`, { value }, "PATCH"); if (wrong) setProblem(wrong); else stop(); }}>
         <input aria-label={f.label} autoFocus value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Escape" && value === before && stop()} /><button className="link" disabled={!value.trim() || value === before}>Save</button><button type="button" className="link" onClick={stop}>Cancel</button>
         {problem && <p className="error" role="alert">{problem}</p>}
       </form>}</dd>{src}</div>
