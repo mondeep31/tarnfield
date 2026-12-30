@@ -1,0 +1,10 @@
+const fmt = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeFormat("en-GB", o); return (iso: string) => f.format(new Date(iso)); };
+export const day = fmt({ day: "numeric", month: "short", year: "numeric" });
+export const clock = fmt({ hour: "2-digit", minute: "2-digit" });
+const short = fmt({ day: "numeric", month: "short" });
+/** The time today, or the date and time before that. */
+export const when = (iso: string) => day(iso) === day(new Date().toISOString()) ? clock(iso) : `${short(iso)}, ${clock(iso)}`;
+export function age(iso: string) {
+  const min = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60_000)), h = Math.floor(min / 60), d = Math.floor(h / 24);
+  return d ? `${d}d ${h % 24}h` : h ? `${h}h ${min % 60}m` : `${min}m`;
+}

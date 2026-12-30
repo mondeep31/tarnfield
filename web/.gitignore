@@ -5,3 +5,5 @@ next-env.d.ts
 .env*
 # Licensed fonts must never be committed
 public/fonts/licensed
+# Copied from pdfjs-dist by copy-pdfjs.mjs
+public/pdfjs

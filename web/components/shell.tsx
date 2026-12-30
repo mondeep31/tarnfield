@@ -1,12 +1,23 @@
 "use client";
 import Link from "next/link";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
+import { clearDrafts } from "@/lib/draft";
 import type { User } from "@/lib/types";
 import { USERS } from "@/lib/users";
 
 const Ctx = createContext<User>(USERS[0]);
 export const useUser = () => useContext(Ctx);
+
+export function useMedia(query: string) {
+  const watch = useCallback((f: () => void) => { const m = matchMedia(query); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [query]);
+  return useSyncExternalStore(watch, () => matchMedia(query).matches, () => false);
+}
+
+function Reset({ user }: { user: string }) {
+  const [state, setState] = useState("Reset sample data");
+  return <button className="link" onClick={async () => { setState("Resetting…"); try { await api("/reset", user, "POST"); clearDrafts(); location.reload(); } catch (e) { setState((e as Error).message); } }}>{state}</button>;
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [id, setId] = useState(USERS[0].id);
@@ -18,7 +29,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="bar">
         <Link href="/" className="brand"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 4h16M4 9h10M7 14h4" stroke="currentColor" strokeWidth="2.4" /></svg>Tarnfield</Link>
         <nav aria-label="Main"><Link href="/">Submissions</Link></nav>
-        
         <div className="bar-end">
           <label className="who"><span>Viewing as</span>
             <select value={id} onChange={(e) => { setId(e.target.value); localStorage.setItem("tarnfield-user", e.target.value); }}>
@@ -28,7 +38,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="main">{children}</main>
-      <footer className="foot">Prototype with invented data. <button className="link" onClick={async () => { await api("/reset", id, "POST"); location.reload(); }}>Reset sample data</button></footer>
+      <footer className="foot"><span>Sample data, all invented</span><Link href="/accuracy">Accuracy</Link><Reset user={id} /></footer>
     </Ctx.Provider>
   );
 }

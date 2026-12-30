@@ -1,0 +1,73 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useSWRConfig } from "swr";
+import { useUser } from "@/components/shell";
+import { markStarted } from "@/lib/draft";
+import { ACCEPT, MAX_ALL, MAX_FILES, Refused, check, size, upload } from "@/lib/upload";
+
+type Pick = { file: File; problem: string };
+
+export default function NewSubmission() {
+  const user = useUser(), router = useRouter(), { mutate } = useSWRConfig();
+  const [picks, setPicks] = useState<Pick[]>([]);
+  const [over, setOver] = useState(false);
+  const [sent, setSent] = useState<number | null>(null);
+  const [problem, setProblem] = useState("");
+  const stop = useRef<(() => void) | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => stop.current?.(), []);
+  if (user.role !== "Underwriting assistant") return <div className="page record"><h1>New submission</h1><p className="after">An underwriting assistant adds new submissions. <Link href="/">Go back to submissions</Link></p></div>;
+
+  const good = picks.filter((p) => !p.problem).map((p) => p.file), total = good.reduce((n, f) => n + f.size, 0);
+  const wrong = good.length > MAX_FILES ? `Choose up to ${MAX_FILES} files` : total > MAX_ALL ? "These files are over 25 MB together" : "";
+  const busy = sent !== null;
+  const add = (list: FileList | null) => {
+    if (!list?.length || busy) return;
+    const next = [...picks];
+    for (const file of list) {
+      if (next.some((p) => p.file.name === file.name && p.file.size === file.size && p.file.lastModified === file.lastModified)) continue;
+      next.push({ file, problem: check(file) || (next.some((p) => p.file.name === file.name) ? "Another file has the same name." : "") });
+    }
+    setPicks(next); setProblem("");
+  };
+  const send = async () => {
+    setSent(0); setProblem("");
+    const going = upload(good, user.id, setSent); stop.current = going.stop;
+    try {
+      const s = await going.done;
+      stop.current = null; markStarted(s.id);
+      await mutate(`/submissions/${encodeURIComponent(s.id)}`, s, { revalidate: false }); mutate("/submissions");
+      router.push(`/submissions/${s.id}`);
+    } catch (e) {
+      if (e instanceof Refused) { const bad = new Map(e.files.map((f) => [f.name, f.problem])); setPicks((now) => now.map((p) => (bad.has(p.file.name) ? { ...p, problem: bad.get(p.file.name)! } : p))); }
+      setProblem((e as Error).message); setSent(null); stop.current = null;
+    }
+  };
+  return (
+    <div className="page record">
+      <nav className="top" aria-label="File"><Link href="/">Submissions</Link></nav>
+      <h1>New submission</h1>
+      <p className="title-note">Add everything the broker sent. Use invented data, not a real customer’s: Claude reads the files, and they are stored for 7 days.</p>
+
+      <label className={over ? "drop over" : "drop"} aria-disabled={busy}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
+        <input ref={input} className="sr" type="file" multiple accept={ACCEPT.join(",")} disabled={busy} aria-describedby="limits" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <span><b>Choose files</b> or drop them here</span>
+      </label>
+      <p className="meta" id="limits">PDF, Excel, CSV, Word, images, emails or text. Up to 10 files, 10 MB each, 25 MB and 60 pages together.</p>
+
+      {picks.length > 0 && <ul className="picked" aria-label="Chosen files">{picks.map((p) => (
+        <li key={p.file.name + p.file.lastModified}><div><span className={p.problem ? "muted" : undefined}>{p.file.name}</span>{p.problem && <p className="error">{p.problem}</p>}</div>
+          <span className="meta">{p.problem ? "Left out" : size(p.file.size)}</span>
+          <button className="link" disabled={busy} aria-label={`Remove ${p.file.name}`} onClick={() => { setPicks(picks.filter((x) => x !== p)); input.current?.focus(); }}>Remove</button></li>
+      ))}</ul>}
+      <div className="submit">
+        {busy ? <><progress value={sent < 1 ? sent : undefined} aria-label="Upload" /><span className="meta" role="status">{sent < 1 ? `Sending, ${Math.round(sent * 100)}%` : "Checking the files…"}</span><button className="link" onClick={() => stop.current?.()}>Stop</button></>
+          : <><button className="button primary" disabled={!good.length || !!wrong} onClick={send}>Prepare submission</button>{wrong && <span className="error" role="alert">{wrong}</span>}</>}
+      </div>
+      {problem && <p className="error after" role="alert">{problem}</p>}
+    </div>
+  );
+}

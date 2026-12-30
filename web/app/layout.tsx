@@ -5,5 +5,5 @@ import "./globals.css";
 import { Shell } from "@/components/shell";
 export const metadata: Metadata = { title: "Tarnfield submissions", description: "Submission intake and underwriting triage" };
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><Shell>{children}</Shell></body></html>;
+  return <html lang="en"><body suppressHydrationWarning><Shell>{children}</Shell></body></html>;
 }
