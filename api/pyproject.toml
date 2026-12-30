@@ -1,0 +1,15 @@
+[project]
+name = "tarnfield"
+version = "0.1.0"
+description = "Prepares commercial insurance submissions for an underwriter's decision"
+requires-python = ">=3.12"
+dependencies = ["anthropic>=2.25,<3", "pydantic>=2", "openpyxl", "pypdf"]
+
+[dependency-groups]
+dev = ["pytest", "reportlab"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
