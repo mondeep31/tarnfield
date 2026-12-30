@@ -11,7 +11,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from .contract import Source
-from .documents import CELL, Document
+from .documents import CELL, Document, squash
 from .evidence import SCAN, SCAN_DIFFERS, amounts, dates, find, numbers, same_text, supports
 from .schema import Loss, LossRuns, Quoted
 from .wording import dollars, join, show
@@ -75,6 +75,13 @@ def typed(value: str, kind: Kind) -> tuple[str | int | date, str]:
     return value, ""
 
 
+def runs_on(value: str, quote: str, wrapped: str) -> bool:
+    """An answer that starts inside the quote and finishes on the next printed line."""
+    value, quote, wrapped = (squash(t).lower() for t in (value, quote, wrapped))
+    start, at = wrapped.find(quote), wrapped.find(value)
+    return 0 <= start <= at < start + len(quote)
+
+
 def check(id: str, q: Quoted, doc: Document) -> Fact:
     """`claim` is for a reading of a sentence. Code can prove the sentence is there, not what it means."""
     kind = KINDS.get(id, "text")
@@ -89,7 +96,7 @@ def check(id: str, q: Quoted, doc: Document) -> Fact:
         return fact
     scanned = q.page in doc.scans
     inside = {
-        "text": lambda: same_text(str(fact.value), printed, scanned),
+        "text": lambda: same_text(str(fact.value), printed, scanned) or (not scanned and runs_on(str(fact.value), printed, doc.wrapped(q.quote, q.page))),
         "number": lambda: fact.value in numbers(printed),
         "date": lambda: fact.value in dates(printed),
         "yes_no": lambda: supports(id, fact.value, printed if scanned else doc.line(q.quote, q.page)),

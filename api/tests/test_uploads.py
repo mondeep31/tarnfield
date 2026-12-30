@@ -74,9 +74,10 @@ def test_locations_on_two_sheets_are_added_together(tmp_path):
     assert "2 Pine St" in only(Reading("schedule", doc, Workbook(tables=tables[:1]))).facts["schedule_total"].problem
 
 
-def test_figures_in_thousands_are_not_taken_at_face_value(tmp_path):
+def test_figures_in_thousands_are_multiplied(tmp_path):
     doc = sheet(tmp_path, "v.xlsx", S=[["Values ($000s)"], ["1 Oak St, Rome GA", "Office", 2010, 2010, "Y", 5, 5, 0, 10], ["Total", *[None] * 7, 10]])
-    assert "thousands" in only(Reading("schedule", doc, table("S", "A B C D E F G H I", [2], 3))).facts["schedule_total"].problem
+    total = only(Reading("schedule", doc, table("S", "A B C D E F G H I", [2], 3))).facts["schedule_total"]
+    assert (total.value, total.state) == (10_000, "verified")
 
 
 def test_two_schedules_are_not_chosen_between_quietly(tmp_path):

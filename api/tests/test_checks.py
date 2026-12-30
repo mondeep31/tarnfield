@@ -1,12 +1,17 @@
 """An unchecked value can't meet a rule, and missing documents don't stop the file."""
 from datetime import date
+from pathlib import Path
 
 import pytest
 
-from readings import BLANK, bowling, case, dental, millwork, q, restaurants
+from readings import BLANK, SAMPLES, bowling, case, dental, millwork, q, restaurants
 from tarnfield.compare import open_items
+from tarnfield.documents import Document, open_folder
 from tarnfield.evidence import dates, numbers, supports, ticked
 from tarnfield.rules import apply_rules, settle
+from tarnfield.schedule import read_schedule
+from tarnfield.schema import Quoted, ScheduleLayout, Workbook
+from tarnfield.verify import check
 
 
 def ids(c):
@@ -90,3 +95,20 @@ def test_missing_documents_do_not_stop_the_file():
     c = case("TF-20418", {})
     assert {"values", "loss_runs", "check_application"} <= set(ids(c))
     assert "met" not in results(c).values()
+
+
+@pytest.mark.parametrize(("value", "state"), [("Property, General Liability, Liquor Liability", "verified"), ("Property, General Liability, Auto Liability", "unverified"), ("Calder Ridge Indemnity", "unverified")])
+def test_an_answer_that_runs_on_to_the_next_line(value, state):
+    doc, page = next((d, n) for d in open_folder(SAMPLES / "TF-20409") for n, text in enumerate(d.pages, 1) if "LINES REQUESTED" in text)
+    assert check("cover_requested", Quoted(value=value, quote="LINES REQUESTED Property, General Liability, Liquor", page=page), doc).state == state
+
+
+@pytest.mark.parametrize(("note", "times", "state"), [
+    ({"A1": "Values ($000)"}, 1000, "verified"), ({"A1": "All figures in thousands"}, 1000, "verified"), ({"A1": "USD 000s"}, 1000, "verified"), ({"C2": "Building (000)", "D2": "Total (000)"}, 1000, "verified"),
+    ({"C2": "Building ($000)"}, 1, "unverified"), ({"A1": "Values over $2,000,000 need a survey"}, 1, "verified"), ({"A1": "Deductible $1,000"}, 1, "verified"),
+])
+def test_figures_in_thousands(note, times, state):
+    cells = {"A1": "Values", "A2": "Where", "B2": "Use", "C2": "Building", "D2": "Total", "A3": "1 Elm St", "B3": "Shop", "C3": 3900, "D3": 3900, "D4": 3900} | note
+    layout = ScheduleLayout(sheet="S", address="A", city=None, state=None, occupancy="B", year_built=None, roof_year=None, sprinklered=None, building="C", contents=None, business_income=None, total="D", location_rows=[3], total_row=4, cold_storage_rows=[])
+    total = read_schedule(Workbook(tables=[layout]), Document("v.xlsx", Path("v.xlsx"), sheets={"S": cells})).total
+    assert (total.value, total.state) == (3900 * times, state)

@@ -50,6 +50,10 @@ class Document:
         """The whole printed line around a quote, so that a clipped quote can't hide the rest of an answer."""
         return next((w for t in self.texts(page) for w in windows(t, 1) if squash(quote) in w), quote)
 
+    def wrapped(self, quote: str, page: int) -> str:
+        """The quote and the printed line after it, for an answer that runs on to a second line."""
+        return next((w for t in self.texts(page) for w in reversed(windows(t, 2)) if squash(quote) in w), quote)
+
     @property
     def scans(self) -> list[int]:
         """Pages with little or no text of their own."""

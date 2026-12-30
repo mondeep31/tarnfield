@@ -12,6 +12,7 @@ from .schema import PrintedSchedule, ScheduleLayout, Workbook
 from .verify import Fact, check
 from .wording import dollars, join
 
+THOUSANDS = r"\bthousands?\b|(?<![\d,.])0?00'?s\b|[$(]\s?0?00\)?(?![\d,.])"  # "in thousands", "000s", "($000)"
 BLANK = {"", "-", "n/a", "na", "tbd", "unknown", "?"}
 COLUMNS = ("address", "occupancy", "year_built", "roof_year", "sprinklered", "total")
 STREET = r"\d+[A-Z]?\s+(\S+\s+){1,5}(st|street|rd|road|ave|avenue|blvd|boulevard|dr|drive|hwy|highway|pkwy|parkway|ln|lane|way|cir|circle|ct|court|pike|pl|place)\b"
@@ -77,6 +78,19 @@ def _year(value: object) -> int | None:
     raise ValueError
 
 
+def _unit(layout: ScheduleLayout, doc: Document, problems: list[str]) -> int:
+    """1,000 when the sheet says its figures are in thousands. When it is unclear which figures that covers, a person has to look."""
+    said = lambda sheet: {re.sub(r"\d", "", ref) for ref, v in doc.sheets[sheet].items() if isinstance(v, str) and re.search(THOUSANDS, v, re.I)}  # noqa: E731
+    here, columns = said(layout.sheet), {c for c in (layout.building, layout.contents, layout.business_income, layout.total) if c}
+    if here - columns or here == columns:
+        return 1000
+    if here:
+        problems.append("Only some columns say they are in thousands")
+    elif any(said(sheet) for sheet in doc.sheets if sheet != layout.sheet):
+        problems.append("Another sheet says figures are in thousands, but this one doesn't")
+    return 1
+
+
 def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
     out, cells = Schedule(doc), doc.sheets.get(layout.sheet)
     if cells is None:
@@ -86,11 +100,13 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
     def cell(column: str | None, row: int) -> object:
         return cells.get(f"{column}{row}") if column else None
 
+    unit = _unit(layout, doc, out.problems)
+
     def money(column: str | None, row: int) -> int:
         value = _amount(cell(column, row))
         if value is None:
             out.problems.append(f"{column}{row} should be an amount but says {cell(column, row)!r}")
-        return value or 0
+        return (value or 0) * unit
 
     def year(column: str | None, row: int) -> int | None:
         try:
@@ -114,8 +130,6 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
         r = int(re.sub(r"\D", "", ref))
         if ref == f"{layout.address}{r}" and r not in layout.location_rows and re.match(r"\d+ ", str(value)):
             out.problems.append(f"Row {r} looks like a location but was left out: {value}")
-    if any(re.search(r"\$?\(?0?00'?s\b|\bin thousands\b", str(v), re.I) for v in cells.values() if isinstance(v, str)):
-        out.problems.append("The sheet says its figures are in thousands")
     added = sum(x.total for x in out.places)
     printed = money(layout.total, layout.total_row) if layout.total and layout.total_row else None
     if printed is None:
@@ -158,6 +172,8 @@ def _printed(answer: PrintedSchedule, doc: Document) -> Schedule:
         if problem:
             out.problems.append(problem if row.page in doc.scans else f"Location {n}: {problem}")
         out.places.append(Location(row.address, row.occupancy, row.year_built, row.roof_year, sprinklered(row.sprinklers), total, row.cold_storage, doc, row.page, row.quote if printed else ""))
+    if any(re.search(THOUSANDS, t, re.I) for n in range(1, len(doc.pages) + 1) for t in (doc.second_readings.get(n, []) if n in doc.scans else doc.texts(n))):
+        out.problems.append("The document mentions thousands, so its figures may need multiplying")
     printed_total = check("total_insured_value", answer.total, doc)
     out.total.sources = printed_total.sources
     added = sum(x.total for x in out.places)
