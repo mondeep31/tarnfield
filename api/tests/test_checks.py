@@ -1,0 +1,92 @@
+"""An unchecked value can't meet a rule, and missing documents don't stop the file."""
+from datetime import date
+
+import pytest
+
+from readings import BLANK, bowling, case, dental, millwork, q, restaurants
+from tarnfield.compare import open_items
+from tarnfield.evidence import dates, numbers, supports, ticked
+from tarnfield.rules import apply_rules, settle
+
+
+def ids(c):
+    return [i.id for i in open_items(c)]
+
+
+def results(c):
+    return {r.id: r.result for r in apply_rules(c)}
+
+
+@pytest.mark.parametrize(("line", "answer"), [
+    ("Alcohol sold [X] Yes   [ ] No", "yes"), ("Alcohol sold [ ] Yes   [X] No", "no"), ("Alcohol sold Yes [ ] No [x]", "no"), ("Alcohol sold Yes [X] No [ ]", "yes"),
+    ("Alcohol sold ☒ Yes ☐ No", "yes"), ("Alcohol sold ( ) Yes (X) No", "no"), ("Alcohol sold _X_ Yes ___ No", "yes"),
+    ("Alcohol sold [ ] Yes [ ] No", None), ("Alcohol sold [X] Yes [X] No", None), ("Alcohol sold [X] Yes", None), ("Alcohol sold Yes No", None),
+])
+def test_which_box_is_ticked(line, answer):
+    assert ticked(line) == answer
+    assert [supports("sells_alcohol", a, line) for a in ("yes", "no")] == [answer == "yes", answer == "no"]
+
+
+def test_a_tick_box_read_the_wrong_way_round_is_caught():
+    answers = bowling()
+    answers["application"].sells_alcohol = q("no", "Alcohol sold or served [X] Yes   [ ] No")
+    assert "check_sells_alcohol" in ids(case("TF-20398", answers))
+
+
+def test_a_clipped_quote_cannot_hide_the_boxes():
+    answers = millwork()
+    answers["application"].commercial_cooking = q("yes", "Commercial cooking")
+    assert "check_commercial_cooking" in ids(case("TF-20414", answers))
+
+
+@pytest.mark.parametrize("text", ["18-Jun-2025", "06/18/25", "6/18/2025", "June 18, 2025", "18 June 2025", "JUN 18, 2025", "June 18th, 2025", "2025-06-18", "18-JUN-25"])
+def test_date_formats(text):
+    assert dates(f"Date of loss {text} Closed") == {date(2025, 6, 18)}
+
+
+def test_numbers_in_words_and_numbered_questions():
+    assert 41_500_000 in numbers("around $41.5M in values") and 265_000 in numbers("about 265k")
+    assert numbers("11. Number of locations 4") == {4}
+
+
+@pytest.mark.parametrize("quote", ["Dust hazard analysis completed", "Commercial cooking [ ] Yes   [X] No"])
+def test_a_yes_the_page_does_not_give_cannot_meet_a_rule(quote):
+    answers = millwork()
+    answers["application"].dust_hazard_analysis = q("yes", quote)
+    c = case("TF-20414", answers)
+    met = quote == "Dust hazard analysis completed"  # Clipped, but the printed line behind it has the box ticked
+    assert results(c)["P-05"] == ("met" if met else "not met")
+
+
+def test_a_no_read_as_yes_cannot_avoid_the_decline_quietly():
+    answers = restaurants()
+    answers["application"].hood_suppression = q("yes", "HOOD SUPPRESSION SYSTEM AT EVERY COOKING LOCATION? No", 2)
+    c = case("TF-20409", answers)
+    assert "check_hood_suppression" in ids(c) and results(c)["P-08"] == "not met"
+
+
+def test_restaurants_need_hoods_even_if_the_cooking_answer_was_missed():
+    answers = restaurants()
+    answers["application"].commercial_cooking = answers["application"].hood_suppression = BLANK
+    assert results(case("TF-20409", answers))["P-08"] == "refer"
+
+
+def test_a_high_alcohol_share_is_referred():
+    c = case("TF-20409")
+    assert results(c)["G-04"] == "met"
+    c.facts["alcohol_receipts_share"].value = 31
+    assert results(c)["G-04"] == "refer"
+
+
+def test_a_value_known_only_from_a_scan_cannot_meet_a_rule():
+    answers = dental()
+    del answers["schedule"]
+    c = case("TF-20421", answers, scans_read_twice=False)
+    assert results(c)["P-11"] == "not met" and "values" in ids(c)
+    assert settle(c, apply_rules(c)).authority == "Senior underwriter"
+
+
+def test_missing_documents_do_not_stop_the_file():
+    c = case("TF-20418", {})
+    assert {"values", "loss_runs", "check_application"} <= set(ids(c))
+    assert "met" not in results(c).values()

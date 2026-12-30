@@ -4,8 +4,12 @@ VERSION, AUTHORITY_VERSION = "4.2", "2.0"
 
 MAX_VALUE = 50_000_000  # P-11
 ROOF_MAX_YEARS = 20  # P-07
+SPRINKLER_VALUE = 5_000_000  # P-09
 LOSS_RUN_MAX_DAYS = 90  # L-04
 LARGE_LOSS = 250_000  # L-06
+HOOD_SERVICE_DAYS = 183  # P-08
+MAX_ALCOHOL_SHARE = 30  # G-04, percent
+DECLINE_MONTHS = 36  # U-05
 COASTAL = ("Savannah GA", "Brunswick GA", "Charleston SC", "Myrtle Beach SC", "Wilmington NC")  # C-02
 AUTHORITY = (("Underwriter", 25_000_000), ("Senior underwriter", 50_000_000))  # A-1
 
@@ -18,6 +22,7 @@ SECTIONS: dict[str, tuple[str, str]] = {
     "P-11": ("Total insured value", "Tarnfield writes up to $50,000,000 total insured value on one account. Above that, decline."),
     "C-02": ("Named storm", "Locations in coastal counties carry a separate named-storm deductible of at least 2 percent. Set it at quote."),
     "G-02": ("Truck terminals", "General liability for truck terminals excludes auto. Confirm that a commercial auto policy is in force with another insurer."),
+    "G-04": ("Liquor", "Refer when alcohol is over 30 percent of receipts. The share of receipts must be given."),
     "L-04": ("Loss run age", "Loss runs must be valued within 90 days of the submission date."),
     "L-06": ("Large losses", "Any single loss over $250,000 incurred is referred to a senior underwriter, with the cause and what was done to prevent a repeat."),
     "U-02": ("Current business", "If the insured or an affiliate is already on the books, tell the underwriter on that account before quoting."),

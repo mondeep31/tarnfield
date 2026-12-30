@@ -1,194 +1,215 @@
 """Code that checks what the model read. No model runs here.
 
-A value is only `verified` if its quote is on the page the model named AND the quote contains the value.
+A value is only `verified` if the printed words behind it are on the page the model named AND they contain the value.
+On a scan, "printed words" means what a second, separate reading found there.
 """
 import re
-from dataclasses import dataclass
-from datetime import date, datetime
+from dataclasses import dataclass, field
+from datetime import date
 from typing import Literal
 
-from .documents import Document, squash
-from .schema import Application, CoveringNote, LossRuns, Quoted, ScheduleLayout
+from pydantic import BaseModel
+
+from .contract import Source
+from .documents import CELL, Document
+from .evidence import SCAN, SCAN_DIFFERS, amounts, dates, find, numbers, same_text, supports
+from .schema import Loss, LossRuns, Quoted
+from .wording import dollars, join, show
 
 State = Literal["verified", "unverified", "missing"]
+Kind = Literal["text", "number", "date", "yes_no", "claim"]
+
+KINDS: dict[str, Kind] = {
+    "effective_date": "date", "valued": "date", "hood_serviced": "date",
+    "location_count": "number", "total_insured_value": "number", "target_premium": "number", "alcohol_receipts_share": "number",
+    "hood_suppression": "yes_no", "dust_hazard_analysis": "yes_no", "commercial_cooking": "yes_no", "combustible_dust": "yes_no", "sells_alcohol": "yes_no",
+    "operations": "claim", "ammonia_refrigeration": "claim", "says_no_open_claims": "claim",
+}
+NOTHING_REPORTED = r"\bno (known |reported |prior )?(losses|claims)\b"
 
 
 @dataclass
 class Fact:
     id: str
-    value: str | int | date | None
-    state: State
-    file: str
-    where: str  # "p. 2" or "K13"
-    quote: str = ""
+    value: str | int | date | None = None
+    state: State = "missing"
     problem: str = ""
+    sources: list[Source] = field(default_factory=list)
+    ask: str | None = None  # For the broker, when only they can settle it
 
-
-@dataclass
-class Location:
-    row: int
-    address: str
-    occupancy: str
-    year_built: int | None
-    roof_year: int | None
-    sprinklered: bool | None
-    total: int
-    cold_storage: bool
+    @property
+    def on_scan(self) -> bool:
+        return self.problem in (SCAN, SCAN_DIFFERS)
 
 
 @dataclass
 class LossLine:
     date: date
     description: str
-    paid: int
+    incurred: int
     reserved: int
     open: bool
     fact: Fact
 
-    @property
-    def incurred(self) -> int:
-        return self.paid + self.reserved
+
+@dataclass
+class Losses:
+    lines: list[LossLine]
+    premiums: dict[int, int]
+    incurred: Fact
+    premium_problem: str = ""
 
 
-def numbers(text: str) -> set[int]:
-    return {int(n.replace(",", "")) for n in re.findall(r"(?<![\d.])\d{1,3}(?:,\d{3})+(?![\d,])|(?<![\d.,])\d+(?![\d,])", text)}
-
-
-def dates(text: str) -> set[date]:
-    found = set()
-    for pattern, fmt in [(r"\d{1,2}/\d{1,2}/\d{4}", "%m/%d/%Y"), (r"\d{4}-\d{2}-\d{2}", "%Y-%m-%d"), (r"\d{1,2} [A-Z][a-z]{2} \d{4}", "%d %b %Y"), (r"[A-Z][a-z]+ \d{1,2}, \d{4}", "%B %d, %Y")]:
-        for hit in re.findall(pattern, text):
-            try:
-                found.add(datetime.strptime(hit, fmt).date())
-            except ValueError:
-                pass
-    return found
-
-
-def check(id: str, q: Quoted, doc: Document, kind: Literal["text", "number", "date", "claim"] = "text") -> Fact:
-    """`claim` is for a yes/no reading of a sentence. Code can prove the sentence is there, not what it means."""
-    fact = Fact(id, None, "missing", doc.name, f"p. {q.page}", q.quote or "")
-    if q.value is None or not q.value.strip():
-        return fact
-    fact.value, fact.state = q.value.strip(), "unverified"
+def typed(value: str, kind: Kind) -> tuple[str | int | date, str]:
+    """The value in its own type, and what is wrong with it if it can't be read as one."""
     if kind == "number":
-        digits = re.sub(r"[$,\s]", "", fact.value)
-        if not digits.isdigit():
-            fact.problem = "Not a whole number"
-            return fact
-        fact.value = int(digits)
+        digits = re.sub(r"[$%,\s]", "", value)
+        return (int(digits), "") if digits.isdecimal() else (value, "Not a whole number")
     if kind == "date":
         try:
-            fact.value = date.fromisoformat(fact.value)
+            return date.fromisoformat(value), ""
         except ValueError:
-            fact.problem = "Not a date"
-            return fact
-    if not q.quote or not doc.says(q.quote, q.page):
-        fact.problem = "These words are not on that page"
+            return value, "Not a date"
+    if kind == "yes_no":
+        return value.lower(), "" if value.lower() in ("yes", "no") else "Not a yes or no"
+    return value, ""
+
+
+def check(id: str, q: Quoted, doc: Document) -> Fact:
+    """`claim` is for a reading of a sentence. Code can prove the sentence is there, not what it means."""
+    kind = KINDS.get(id, "text")
+    printed, trouble = find(q.quote, q.page, doc)
+    fact = Fact(id, sources=[doc.at(q.page, q.quote if printed else "")])
+    if q.value is None or not q.value.strip():
         return fact
+    fact.state = "unverified"
+    fact.value, fact.problem = typed(q.value.strip(), kind)
+    fact.problem = fact.problem or trouble
+    if fact.problem:
+        return fact
+    scanned = q.page in doc.scans
     inside = {
-        "text": lambda: squash(str(fact.value)).lower() in squash(q.quote).lower(),
-        "number": lambda: fact.value in numbers(q.quote),
-        "date": lambda: fact.value in dates(q.quote),
+        "text": lambda: same_text(str(fact.value), printed, scanned),
+        "number": lambda: fact.value in numbers(printed),
+        "date": lambda: fact.value in dates(printed),
+        "yes_no": lambda: supports(id, fact.value, printed if scanned else doc.line(q.quote, q.page)),
         "claim": lambda: True,
     }[kind]()
     if inside:
         fact.state = "verified"
     else:
-        fact.problem = "The quote is real but does not contain this value"
+        fact.problem = SCAN_DIFFERS if scanned else "The quoted words don't clearly say this"
     return fact
 
 
-def application(a: Application, doc: Document) -> dict[str, Fact]:
-    kinds = {"effective_date": "date", "location_count": "number", "total_insured_value": "number", "ammonia_refrigeration": "claim", "operations": "claim"}
-    return {name: check(name, getattr(a, name), doc, kinds.get(name, "text")) for name in Application.model_fields}
+def each(shape: type[BaseModel], answer: BaseModel, doc: Document) -> dict[str, Fact]:
+    return {name: check(name, getattr(answer, name), doc) for name in quoted(shape)}
 
 
-def note(n: CoveringNote, doc: Document) -> dict[str, Fact]:
-    kinds = {"target_premium": "number", "says_no_open_claims": "claim"}
-    return {name: check(name, getattr(n, name), doc, kinds.get(name, "text")) for name in CoveringNote.model_fields}
+def quoted(shape: type[BaseModel]) -> list[str]:
+    return [name for name, f in shape.model_fields.items() if f.annotation is Quoted]
 
 
-def loss_runs(l: LossRuns, doc: Document) -> tuple[dict[str, Fact], list[LossLine], dict[int, int], list[str]]:
-    facts = {"loss_runs_insured": check("loss_runs_insured", l.insured, doc), "valued": check("valued", l.valued, doc, "date")}
-    lines, premiums, problems = [], {}, []
-    for i, x in enumerate(l.losses, 1):
-        fact = Fact(f"loss_{i}", x.paid + x.reserved, "unverified", doc.name, f"p. {x.page}", x.quote)
+def merge(facts: list[Fact], first_wins: bool = False) -> Fact:
+    """The same fact from two documents of one kind. When they disagree, neither is used quietly."""
+    given = [f for f in facts if f.value is not None]
+    if not given:
+        return facts[0]
+    best = next((f for f in given if f.state == "verified"), given[0])
+    if first_wins or len({str(f.value).lower() for f in given}) == 1:
+        return best
+    said = join([f"{f.sources[0].file} says {show(f.value)}" for f in given])
+    return Fact(best.id, best.value, "unverified", f"Two documents disagree: {said}", [s for f in given for s in f.sources], ask=f"We have two versions that disagree: {said}. Please tell us which is right.")
+
+
+def loss_line(id: str, x: Loss, doc: Document) -> LossLine:
+    """Raises ValueError when the date is not a date."""
+    day, incurred = date.fromisoformat(x.date), x.paid + x.expenses + x.reserved
+    printed, problem = find(x.quote, x.page, doc)
+    fact = Fact(id, incurred, "unverified", problem, [doc.at(x.page, x.quote if printed else "")])
+    says_open = bool(re.search(r"\b(re-?)?open(ed)?\b", printed, re.I))
+    if problem:
+        pass
+    elif not {x.paid, x.expenses, x.reserved} - {0} <= numbers(printed) or day not in dates(printed):
+        fact.problem = "The line does not contain these amounts and date"
+    elif max(amounts(printed), default=0) > incurred:
+        fact.problem = f"The line shows a larger amount than the {dollars(incurred)} read from it"
+    elif x.open != says_open or (x.reserved and not x.open):
+        fact.problem = "The line's open or closed status does not match"
+    else:
+        fact.state = "verified"
+    if fact.problem and x.page in doc.scans and not problem:
+        fact.problem = SCAN_DIFFERS
+    return LossLine(day, x.description, incurred, x.reserved, x.open, fact)
+
+
+def printed_total(answer: LossRuns, doc: Document) -> str:
+    """What is wrong with the total, or "". A dropped or invented loss shows up here, where checking each line alone would miss it."""
+    columns = {sum(x.paid for x in answer.losses), sum(x.expenses for x in answer.losses), sum(x.reserved for x in answer.losses)} - {0}
+    incurred = sum(x.paid + x.expenses + x.reserved for x in answer.losses)
+    readings = [t for n in range(1, len(doc.pages) + 1) for t in (doc.second_readings.get(n, []) if n in doc.scans else doc.texts(n))]
+    if not answer.losses:
+        return "" if any(re.search(NOTHING_REPORTED, t, re.I) for t in readings) else "No losses were read, and the document does not say there were none"
+    rows = [numbers(row) for t in readings for row in t.splitlines() if re.search(r"\btotals?\b", CELL.sub("", row), re.I)]
+    rows = [r for r in rows if r - {0}]
+    if not rows:
+        return "No printed total to check the losses against"
+    return "" if any(columns <= r or incurred in r for r in rows) else "The losses do not add up to the printed total"
+
+
+def loss_runs(answer: LossRuns, doc: Document) -> tuple[dict[str, Fact], Losses]:
+    facts = {"loss_runs_insured": check("loss_runs_insured", answer.insured, doc), "valued": check("valued", answer.valued, doc)}
+    lines, premiums, problems, premium_problems = [], {}, [], []
+    for i, x in enumerate(answer.losses, 1):
         try:
-            day = date.fromisoformat(x.date)
+            lines.append(loss_line(f"loss_{i}", x, doc))
         except ValueError:
             problems.append(f"Loss {i}: {x.date} is not a date")
-            continue
-        if not doc.says(x.quote, x.page):
-            fact.problem = "These words are not on that page"
-        elif not {x.paid, x.reserved} <= numbers(x.quote) or day not in dates(x.quote):
-            fact.problem = "The line does not contain these amounts and date"
-        elif x.open != bool(re.search(r"\bopen\b", x.quote, re.I)):
-            fact.problem = "The line's open or closed status does not match"
-        else:
-            fact.state = "verified"
-        if fact.problem:
-            problems.append(f"Loss {i}: {fact.problem}")
-        lines.append(LossLine(day, x.description, x.paid, x.reserved, x.open, fact))
-    # A dropped or invented loss shows up here, where checking each line alone would miss it.
-    printed = next((numbers(row) for page in doc.pages for row in page.splitlines() if re.match(r"\s*total\b", row, re.I)), None)
-    if printed is None:
-        problems.append("No printed total to check the losses against")
-    elif not {sum(x.paid for x in lines), sum(x.reserved for x in lines)} <= printed:
-        problems.append("The losses do not add up to the printed total")
-    for p in l.premiums:
-        if doc.says(p.quote, p.page) and {p.year, p.premium} <= numbers(p.quote):
+    problems += [f"Loss {n}: {x.fact.problem}" for n, x in enumerate(lines, 1) if x.fact.problem and not x.fact.on_scan]
+    total_problem = printed_total(answer, doc)
+    problems += [total_problem] if total_problem else []
+    for p in answer.premiums:
+        printed, trouble = find(p.quote, p.page, doc)
+        if not trouble and {p.year, p.premium} <= numbers(printed):
             premiums[p.year] = p.premium
         else:
-            problems.append(f"Premium for {p.year}: not found on the page")
-    return facts, lines, premiums, problems
+            premium_problems.append(f"The premium for {p.year} was not found on the page")
+    if scanned := next((x.fact.problem for x in lines if x.fact.on_scan), None):
+        problems = [scanned]
+    elif total_problem and doc.scans and not doc.second_readings:
+        problems = [SCAN]
+    where = lines[0].fact.sources[0].page if lines and lines[0].fact.sources[0].page else 1
+    incurred = Fact("incurred", sum(x.incurred for x in lines), "unverified" if problems else "verified", ". ".join(problems), [total_row(doc) or doc.at(where)])
+    return facts, Losses(lines, premiums, incurred, ". ".join(premium_problems))
 
 
-def schedule(s: ScheduleLayout, doc: Document) -> tuple[list[Location], Fact, list[str]]:
-    """Reads the cells the model pointed at, then checks the arithmetic."""
-    cells, problems, out = doc.sheets.get(s.sheet), [], []
-    empty = Fact("schedule_total", None, "missing", doc.name, "")
-    if cells is None:
-        return [], empty, [f'There is no sheet called "{s.sheet}"']
+def total_row(doc: Document) -> Source | None:
+    return next((doc.at(n, row.strip()) for n, page in enumerate(doc.pages, 1) for row in page.splitlines() if re.match(r"\s*(grand )?totals?\b", CELL.sub("", row), re.I)), None)
 
-    def money(ref: str) -> int:
-        value = cells.get(ref)
-        if value is None:
-            return 0
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            problems.append(f"{ref} should be an amount but says {value!r}")
-            return 0
-        return round(value)
 
-    def year(ref: str) -> int | None:
-        value = cells.get(ref)
-        if value is None:
-            return None
-        if isinstance(value, (int, float)) and 1800 <= value <= 2100:
-            return int(value)
-        problems.append(f"{ref} should be a year but says {value!r}")
-        return None
-
-    for r in sorted(set(s.location_rows)):
-        parts, total = sum(money(f"{c}{r}") for c in (s.building, s.contents, s.business_income)), money(f"{s.total}{r}")
-        if not cells.get(f"{s.address}{r}"):
-            problems.append(f"Row {r} has no address")
-        if parts != total:
-            problems.append(f"Row {r}: the parts add up to {parts:,}, but {s.total}{r} says {total:,}")
-        spk = str(cells.get(f"{s.sprinklered}{r}", "")).strip().upper()[:1]
-        out.append(Location(r, str(cells.get(f"{s.address}{r}", "")), str(cells.get(f"{s.occupancy}{r}", "")), year(f"{s.year_built}{r}"), year(f"{s.roof_year}{r}"),
-                            {"Y": True, "N": False}.get(spk), total, r in s.cold_storage_rows))
-    # An address outside the chosen rows means the model may have skipped a location.
-    for ref, value in cells.items():
-        r = int(re.sub(r"\D", "", ref))
-        if ref == f"{s.address}{r}" and r not in s.location_rows and re.match(r"\d+ ", str(value)):
-            problems.append(f"Row {r} looks like a location but was left out: {value}")
-    added = sum(x.total for x in out)
-    if s.total_row is None:
-        return out, Fact("schedule_total", added, "unverified", doc.name, f"{s.total}, added up", problem="No printed total"), problems
-    ref = f"{s.total}{s.total_row}"
-    fact = Fact("schedule_total", added, "verified", doc.name, ref)
-    if added != money(ref):
-        fact.state, fact.problem = "unverified", f"The locations add up to {added:,}, but {ref} says {money(ref):,}"
-        problems.append(fact.problem)
-    return out, fact, problems
+def combine_losses(runs: list[tuple[dict[str, Fact], Losses]]) -> tuple[dict[str, Fact], Losses]:
+    """Loss runs from several insurers, or two editions from one. A loss that is in both is counted once."""
+    if len(runs) == 1:
+        return runs[0]
+    lines, problems, premium_problems, premiums = {}, [], [], {}
+    for _, run in runs:
+        for x in run.lines:
+            before = lines.get(x.date)
+            if before and before.incurred != x.incurred:
+                problems.append(f"The loss on {show(x.date)} has two different amounts")
+            if before is None or x.incurred > before.incurred:
+                lines[x.date] = x
+        for year, premium in run.premiums.items():
+            if premiums.get(year, premium) != premium:
+                premium_problems.append(f"Two different premiums are given for {year}")
+            premiums[year] = max(premium, premiums.get(year, 0))
+        problems += [run.incurred.problem] if run.incurred.problem else []
+        premium_problems += [run.premium_problem] if run.premium_problem else []
+    # Two losses on one day in one run are real, so counting by date would drop one.
+    if any(len({x.date for x in run.lines}) < len(run.lines) for _, run in runs):
+        problems.append("Two losses share a date, so the loss runs could not be combined with certainty")
+    kept = sorted(lines.values(), key=lambda x: x.date)
+    incurred = Fact("incurred", sum(x.incurred for x in kept), "unverified" if problems else "verified", ". ".join(dict.fromkeys(problems)), [s for _, run in runs for s in run.incurred.sources])
+    # The oldest valuation decides whether the loss runs are recent enough.
+    valued = min((f["valued"] for f, _ in runs), key=lambda v: (v.state == "verified", v.value if isinstance(v.value, date) else date.min))
+    return {"valued": valued, "loss_runs_insured": runs[0][0]["loss_runs_insured"]}, Losses(kept, premiums, incurred, ". ".join(dict.fromkeys(premium_problems)))

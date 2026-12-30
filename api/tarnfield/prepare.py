@@ -1,77 +1,86 @@
-"""Prepares one submission and prints the result.
+"""Prepares one submission for an underwriter: read, check, apply the rules, investigate, present.
 
-Run: uv run --env-file .env python -m tarnfield.prepare samples/TF-20418
+Run: uv run --env-file .env python -m tarnfield.prepare samples/TF-20418 [file to save the result in]
 """
 import asyncio
 import json
+import os
 import sys
-import time
-from dataclasses import asdict, dataclass
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
 import anthropic
-from pydantic import BaseModel
 
-from . import verify
-from .compare import OpenItem, open_items
+from . import findings, guide, ocr
+from .case import Case, assemble
+from .compare import open_items
+from .contract import File, Item, ModelCall, Prepared, Step
 from .documents import Document, open_folder
-from .gate import Gate, gate
-from .investigate import Investigation, investigate
-from .read import Call, Reader, ReadError
-from .verify import Fact, Location, LossLine
-
-NEEDED = ("application", "schedule", "loss_runs", "covering_note")
-
-
-@dataclass
-class Prepared:
-    id: str
-    facts: dict[str, Fact]
-    locations: list[Location]
-    losses: list[LossLine]
-    loss_ratio: float | None
-    items: list[OpenItem]
-    gate: Gate
-
-    def known(self) -> str:
-        """What the agent is told before it starts."""
-        facts = "\n".join(f"{f.id}: {f.value if f.value is not None else 'not given'} ({f.state})" for f in self.facts.values())
-        places = "\n".join(f"{x.address}: {x.occupancy}, ${x.total:,}" for x in self.locations)
-        losses = "\n".join(f"{x.date}: {x.description}, ${x.incurred:,}, {'open' if x.open else 'closed'}" for x in self.losses)
-        items = "\n".join(f"{i.title}. {i.detail}" for i in self.items)
-        rules = "\n".join(f"{r.id} {r.title}: {r.result}. {r.because}" for r in self.gate.rules)
-        return f"<facts>\n{facts}\n</facts>\n\n<locations>\n{places}\n</locations>\n\n<losses>\n{losses}\n</losses>\n\n<open_items>\n{items}\n</open_items>\n\n<rules_already_applied>\n{rules}\n</rules_already_applied>"
+from .investigate import Investigation, brief, investigate
+from .present import present
+from .read import Reader, ReadError
+from .report import print_report
+from .rules import apply_rules, settle
+from .steps import OnStep, StepLog
+from .wording import count
 
 
-def assemble(id: str, received: date, docs: dict[str, Document], reading: dict[str, BaseModel]) -> Prepared:
-    """Everything after the model has read the files. Pure code."""
-    app = verify.application(reading["application"], docs["application"])
-    note = verify.note(reading["covering_note"], docs["covering_note"])
-    loss_facts, lines, premiums, loss_problems = verify.loss_runs(reading["loss_runs"], docs["loss_runs"])
-    places, total, sov_problems = verify.schedule(reading["schedule"], docs["schedule"])
-    ratio = sum(x.incurred for x in lines) / sum(premiums.values()) if premiums else None
-    items = open_items(app, note, loss_facts, lines, places, total, sov_problems + loss_problems, received)
-    facts = {**app, **note, **loss_facts, "schedule_total": total}
-    return Prepared(id, facts, places, lines, ratio, items, gate(facts, places, lines, received))
+async def prepare(folder: Path, client: anthropic.AsyncAnthropic, on_step: OnStep | None = None, second_reader: Callable[[], ocr.ReadPage | None] = ocr.installed) -> Prepared:
+    meta, files, log = json.loads((folder / "submission.json").read_text()), open_folder(folder), StepLog(on_step)
+    reader = Reader(client, log)
+    if not files:
+        raise ReadError("There are no files to read.")
+    readings = await reader.read_all(await reader.sort(files))
+    await ocr.read_scans([r.doc for r in {r.doc.name: r for r in readings}.values()], second_reader(), log)
+    case = assemble(meta["id"], date.fromisoformat(meta["received"][:10]), readings)
+    items, rules = open_items(case), apply_rules(case)
+    await describe_checks(case, items, log)
+    found = await investigate(client, brief(case, items, rules), files, log)
+    return await finish(case, files, found, reader.calls + found.calls, log)
 
 
-async def prepare(folder: Path, client: anthropic.AsyncAnthropic) -> tuple[Prepared, Investigation, list[Call]]:
-    meta, files, reader = json.loads((folder / "submission.json").read_text()), open_folder(folder), Reader(client)
-    if scans := [d.name for d in files if not d.readable]:
-        raise ReadError(f"No text to check quotes against, so a person needs to read: {', '.join(scans)}")
-    docs = await reader.sort(files)
-    if absent := [k.replace("_", " ") for k in NEEDED if k not in docs]:
-        raise ReadError(f"Not in the submission: {', '.join(absent)}")
-    result = assemble(meta["id"], date.fromisoformat(meta["received"]), docs, await reader.read_all(docs))
-    found = await investigate(client, result.known(), files)
-    return result, found, reader.calls + found.calls
+async def describe_checks(case: Case, items: list[Item], log: StepLog) -> None:
+    given = [f for f in case.facts.values() if f.state != "missing"]
+    unsure = [f for f in given if f.state == "unverified"]
+    await log.add("Code", "Checked each value against its source", f"{len(given) - len(unsure)} of {len(given)} matched", "flag" if unsure else "done")
+    if case.schedule:
+        await log.add("Code", "Added up the schedule", case.schedule.total.problem or f"${case.schedule.total.value:,} across {count(len(case.places), 'location')}", "flag" if case.schedule.total.problem else "done")
+    await log.add("Code", "Compared the documents", count(len(items), "open item") if items else "No open items", "flag" if items else "done")
+    await log.add("Code", "Applied the appetite guide", f"Version {guide.VERSION}, authority table {guide.AUTHORITY_VERSION}")
+
+
+async def finish(case: Case, files: list[Document], found: Investigation, calls: list[ModelCall], log: StepLog) -> Prepared:
+    """Everything after the agent has stopped. Pure code."""
+    items, rules, reported = open_items(case), apply_rules(case), findings.present(found.findings, files)
+    unchecked = [f for f in reported if not f.quotes_checked]
+    await log.add("Code", "Checked the agent's quotes", f"{count(len(reported), 'finding')}, {len(unchecked) or 'none'} with a quote that doesn't match", "flag" if unchecked else "done")
+    if earlier := findings.earlier_decline(reported, case):
+        rules.append(earlier)
+    gate = settle(case, rules)
+    await log.add("Code", "Worked out the recommendation", f"{gate.action.capitalize()}. " + (f"Can be quoted by: {gate.authority.lower()}" if gate.authority else "Nobody can quote it"))
+    await log.add("Code", "Drafted the broker email", f"{count(sum(bool(x.ask) for x in (*items, *reported)), 'question')}")
+    await log.add("Code", "Stopped before sending the email", "A person has to send it", "stop")
+    await log.add("Code", "Stopped before the decision", "An underwriter has to decide", "stop")
+    return present(case, gate, items, reported, [File(name=d.name, kind=d.kind) for d in files], log.steps, calls)
+
+
+def save(result: Prepared, path: Path) -> None:
+    """Swaps the file in whole, so that a reader never sees half of it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    draft = path.with_suffix(".tmp")
+    draft.write_text(result.model_dump_json(indent=2) + "\n")
+    os.replace(draft, path)
+
+
+async def show_step(step: Step) -> None:
+    print(f"  {step.actor:<6}{step.text}. {step.detail}", flush=True)
 
 
 def main() -> None:
-    folder, started = Path(sys.argv[1]), time.monotonic()
+    folder = Path(sys.argv[1])
     try:
-        result, found, calls = asyncio.run(prepare(folder, anthropic.AsyncAnthropic()))
+        result = asyncio.run(prepare(folder, anthropic.AsyncAnthropic(), show_step))
     except ReadError as e:
         sys.exit(f"Stopped: {e}")
     except anthropic.AuthenticationError:
@@ -80,30 +89,8 @@ def main() -> None:
         sys.exit(f"The API returned {e.status_code}: {e.message}")
     except anthropic.APIConnectionError:
         sys.exit("Could not reach the API. Check the connection")
-    print(f"{result.id}\n\nFacts")
-    for f in result.facts.values():
-        print(f"  {f.state:<11}{f.id:<24}{str(f.value):<36}{f.file}, {f.where}{'  (' + f.problem + ')' if f.problem else ''}")
-    print("\nOpen items")
-    for i in result.items:
-        print(f"  {i.kind:<11}{i.title}. {i.detail}")
-    print("\nInvestigation")
-    for n, s in enumerate(found.steps, 1):
-        print(f"  {n}. {s.tool} {json.dumps(s.input)}")
-    for c in found.findings:
-        f = c.finding
-        print(f"\n  {'VERIFIED' if c.verified else 'UNVERIFIED: ' + c.problem} | link {f.link} | rules {', '.join(f.rules) or 'none'}\n  {f.headline}\n  {f.detail}")
-        for e in f.evidence:
-            print(f'    [{e.ref}] "{e.quote}"')
-        print(f"    Ask: {f.ask_broker}")
-    print("\nRules")
-    for r in result.gate.rules:
-        print(f"  {r.result:<9}{r.id:<6}{r.title}: {r.because}")
-    print(f"  Recommendation: {result.gate.action}. Can be quoted by: {result.gate.authority}")
-    if result.loss_ratio is not None:
-        print(f"\nFive-year loss ratio {result.loss_ratio:.1%}")
-    print(f"{len(calls)} model calls, {sum(c.input_tokens for c in calls):,} tokens in, {sum(c.output_tokens for c in calls):,} out, {time.monotonic() - started:.0f}s")
-    out = Path("out"); out.mkdir(exist_ok=True)
-    (out / f"{result.id}.json").write_text(json.dumps({**asdict(result), "investigation": {"findings": [{"verified": c.verified, "problem": c.problem, **c.finding.model_dump()} for c in found.findings], "steps": [asdict(s) for s in found.steps], "hit_limit": found.hit_limit}, "calls": [asdict(c) for c in calls]}, default=str, indent=2))
+    print_report(result)
+    save(result, Path(sys.argv[2]) if len(sys.argv) > 2 else Path("out") / f"{result.id}.json")
 
 
 if __name__ == "__main__":
