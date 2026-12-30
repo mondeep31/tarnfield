@@ -24,6 +24,11 @@ compose() {
 }
 
 start() {
+  # Tables first, as their owner. The app's own role can't change them.
+  if compose "$1" --profile setup config --services | grep -qx migrate; then
+    compose "$1" up --detach --no-build --wait --wait-timeout 120 db || return 1
+    compose "$1" --profile setup run --rm --no-deps migrate || return 1
+  fi
   compose "$1" up --detach --no-build --remove-orphans --wait --wait-timeout 240 || return 1
   # Through the web server to the API and the database.
   curl --fail --silent --show-error --max-time 10 --retry 5 --retry-all-errors "$url/api/health" >/dev/null || return 1

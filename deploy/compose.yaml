@@ -46,15 +46,37 @@ services:
       start_period: 60s
       start_interval: 1s
 
+  # Run once by deploy.sh before the others start. The only one that signs in as the owner of the tables.
+  migrate:
+    <<: *api
+    profiles: [setup]
+    restart: "no"
+    command: ["python", "-m", "server.migrate"]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://tarnfield:${POSTGRES_PASSWORD}@db:5432/tarnfield
+      DATABASE_URL: &database_url postgresql://tarnfield_app:${APP_DB_PASSWORD:?missing from the env file}@db:5432/tarnfield
+    networks: [data]
+    depends_on: { db: { condition: service_healthy } }
+    mem_limit: 256m
+
   api:
     <<: *api
     build: ../api
     environment:
-      DATABASE_URL: &database_url postgresql://tarnfield:${POSTGRES_PASSWORD}@db:5432/tarnfield
+      DATABASE_URL: *database_url
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://tarnfield.mondeep.xyz}
+      UPLOADS: /uploads
       RUNS_PER_DAY: ${RUNS_PER_DAY:-40}
+      RUNS_PER_VISITOR: ${RUNS_PER_VISITOR:-8}
+      UPLOADS_PER_DAY: ${UPLOADS_PER_DAY:-60}
+      UPLOADS_PER_VISITOR: ${UPLOADS_PER_VISITOR:-8}
+      UPLOAD_SPACE_MB: ${UPLOAD_SPACE_MB:-2000}
+    volumes: ["uploads:/uploads"]
+    tmpfs: ["/tmp:size=160m"]  # Uploads wait here while they arrive. It counts towards mem_limit
     networks: [app, data]
     depends_on: { db: { condition: service_healthy } }
-    mem_limit: 512m
+    # Uploaded files are opened in this container, in a separate process with a 1 GB limit of its own.
+    mem_limit: 1536m
     cpus: 1
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8100/api/health', timeout=4)"]
@@ -70,8 +92,9 @@ services:
     environment:
       DATABASE_URL: *database_url
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?missing from the env file}
+      UPLOADS: /uploads
+    volumes: ["uploads:/uploads"]  # Reads submissions, and deletes those of visitors who left
     networks: [data, edge]
-    # The API creates the tables, so wait for it.
     depends_on: { api: { condition: service_healthy } }
     mem_limit: 1g
     cpus: 1
@@ -104,3 +127,4 @@ networks:
 
 volumes:
   db: {}
+  uploads: {}

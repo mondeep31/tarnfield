@@ -14,8 +14,8 @@ As the user who will deploy (a member of the `docker` group):
 
     sudo install -d -o "$USER" -g "$USER" -m 700 /etc/tarnfield /var/lib/tarnfield /var/backups/tarnfield
     install -m 600 deploy/.env.example /etc/tarnfield/tarnfield.env
-    openssl rand -hex 24                 # for POSTGRES_PASSWORD
-    nano /etc/tarnfield/tarnfield.env    # fill in both values
+    openssl rand -hex 24                 # for POSTGRES_PASSWORD, and again for APP_DB_PASSWORD
+    nano /etc/tarnfield/tarnfield.env    # fill in the key and both passwords
     ss -ltn | grep -E ':(3200|3280)\b'   # must print nothing
     deploy/deploy.sh
 
@@ -70,12 +70,23 @@ The code goes back; the database does not. If the newer version changed the tabl
     ls -lt /var/backups/tarnfield | head -3      # the newest should be under a day old
     journalctl -t tarnfield-backup -n 5
 
+## Check the record
+
+    deploy/deploy.sh compose logs --no-log-prefix api worker > /tmp/tarnfield.log
+    deploy/deploy.sh compose --profile setup run --rm --no-deps -T migrate python -m server.record --log - < /tmp/tarnfield.log
+
+This recomputes every chain, and compares the newest hashes written to the log with the database. The second part finds
+entries that were cut off the end. Docker keeps about 30 MB of log per service, on the same server: copy it away with the backups.
+
 ## Backups and restore
 
 `backup.sh` keeps 14 nightly dumps, and 5 taken before deploys. **They are on the same disk as the database, so losing
 the server loses both. Nothing here copies them away: arrange that**, for example a nightly pull from another machine:
 
     rsync -a SERVER:/var/backups/tarnfield/ ~/tarnfield-backups/
+
+Uploaded files are not in the backup. They are deleted anyway once a visitor has been away for a week.
+On a new server, run `deploy/deploy.sh` once before restoring: the dump refers to a role that it creates.
 
 To restore, load the dump next to the live database, then swap the names. The old data stays until you drop it.
 
@@ -94,5 +105,5 @@ To restore, load the dump next to the live database, then swap the names. The ol
 2. `deploy/deploy.sh compose up -d --no-build worker` replaces the worker.
 3. Prepare one submission again to prove the new key works, then delete the old key in the Console.
 
-For the database password, run `ALTER ROLE tarnfield PASSWORD '...'` with `psql` in the `db` container first, then change
+`APP_DB_PASSWORD` changes with the next deploy. For the owner's `POSTGRES_PASSWORD`, run `ALTER ROLE tarnfield PASSWORD '...'` with `psql` in the `db` container first, then change
 the env file and run `deploy/deploy.sh compose up -d --no-build`.
