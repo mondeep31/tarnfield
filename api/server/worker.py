@@ -5,6 +5,7 @@ Run: python -m server.worker
 import asyncio
 import signal
 import time
+import traceback
 from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from pathlib import Path
@@ -63,8 +64,13 @@ async def carry_out(pool: ConnectionPool, claim: Claim, folder: Path, prepare: P
     except ReadError as e:
         await asyncio.to_thread(runs.fail, pool, claim, str(e))
     except Exception as e:
-        log("run_error", run=claim.id, error=type(e).__name__)  # The message could quote a document.
-        await asyncio.to_thread(runs.fail, pool, claim, TECHNICAL_PROBLEM)
+        # The message could quote a document, so log only where it happened.
+        where = traceback.extract_tb(e.__traceback__)[-1]
+        log("run_error", run=claim.id, attempt=claim.attempt, error=type(e).__name__, status=getattr(e, "status_code", None), at_line=f"{Path(where.filename).name}:{where.lineno}")
+        if claim.attempt < runs.MAX_ATTEMPTS:
+            await asyncio.to_thread(runs.put_back, pool, claim)
+        else:
+            await asyncio.to_thread(runs.fail, pool, claim, TECHNICAL_PROBLEM)
     finally:
         alive.cancel()
 

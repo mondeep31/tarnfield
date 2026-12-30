@@ -86,9 +86,21 @@ def test_unexpected_errors_keep_their_text_to_themselves(api, work, capsys):
         raise RuntimeError("FEIN 00-4418207")
 
     ask(api)
-    work(prepare)
+    assert work(prepare) and work(prepare) and not work(prepare)
     assert api.get(f"/submissions/{WAITING}").json()["run"]["error"] == TECHNICAL_PROBLEM
     assert "4418207" not in capsys.readouterr().out
+
+
+def test_an_unexpected_error_is_tried_once_more(api, work):
+    async def prepare(folder, client, on_step):
+        raise ConnectionError
+
+    ask(api)
+    work(prepare)
+    assert api.get(f"/submissions/{WAITING}").json()["status"] == "preparing"
+    work(good)
+    assert api.get(f"/submissions/{WAITING}").json()["status"] == "assistant"
+    assert [e["kind"] for e in api.record(WAITING)] == ["Received", "Prepared"]
 
 
 def test_a_crashed_run_is_tried_once_more_then_failed(api, work):

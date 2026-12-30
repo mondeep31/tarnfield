@@ -89,7 +89,7 @@ def add_step(pool: ConnectionPool, claim: Claim, step: Step) -> bool:
 
 
 def put_back(pool: ConnectionPool, claim: Claim) -> None:
-    """For a worker told to stop, so the next one needn't wait for the heartbeat to go stale."""
+    """Frees the run for its next attempt without waiting for the heartbeat to go stale."""
     with pool.connection() as conn:
         conn.execute("UPDATE runs SET state = 'queued' WHERE id = %s AND attempts = %s AND state = 'running'", (claim.id, claim.attempt))
 
