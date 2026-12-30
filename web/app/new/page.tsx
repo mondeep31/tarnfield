@@ -49,7 +49,7 @@ export default function NewSubmission() {
     <div className="page record">
       <nav className="top" aria-label="File"><Link href="/">Submissions</Link></nav>
       <h1>New submission</h1>
-      <p className="title-note">Add everything the broker sent. Use invented data, not a real customer’s: Claude reads the files, and they are stored for 7 days.</p>
+      <p className="title-note">Add everything the broker sent. Use invented data, not a real customer’s: Claude reads the files, and they are deleted after 7 days. The record of what was read and decided is kept.</p>
 
       <label className={over ? "drop over" : "drop"} aria-disabled={busy}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>

@@ -2,16 +2,17 @@
 import { useState } from "react";
 import { useUser } from "./shell";
 import { useDraft } from "@/lib/draft";
-import { clock } from "@/lib/time";
+import { since } from "@/lib/time";
 import type { Action, Prepared, Run, Submission } from "@/lib/types";
 import { USERS, isUnderwriter, money, quoteBlock } from "@/lib/users";
 
 /** Resolves to "" when it worked, or the message to show beside the control that was used. */
 export type Send = (path: string, body?: unknown, method?: string) => Promise<string>;
 type Ready = Submission & { prepared: Prepared };
+const EXCEPTION = "Exception to the guide"; // The API requires this to quote against a decline
 const REASONS: Record<Action, string[]> = {
-  quote: ["Within appetite", "Within appetite with conditions", "Exception to the guide"],
-  decline: ["Outside appetite", "Loss history", "Property condition", "Information not provided"],
+  quote: ["Within appetite", "Within appetite with conditions", EXCEPTION],
+  decline: ["Outside appetite", "Earlier decline not resolved", "Loss history", "Property condition", "Information not provided"],
   refer: ["Over my authority", "Large or open loss", "Earlier decline", "Outside my experience"],
 };
 export type Draft = { action?: Action; reason: string; note: string; to: string };
@@ -44,7 +45,7 @@ export function DecisionForm({ s, send, draft, setDraft }: { s: Ready; send: Sen
       {draft.action && <>
         <div className="pair">
           {draft.action === "refer" && <label className="field">Refer to<select value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })}><option value="">Choose a person</option>{higher.map((u) => <option key={u.id} value={u.name}>{u.name}</option>)}</select></label>}
-          <label className="field">Reason<select value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Choose a reason</option>{REASONS[draft.action].map((r) => <option key={r}>{r}</option>)}</select></label>
+          <label className="field">Reason<select value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Choose a reason</option>{REASONS[draft.action].filter((r) => draft.action !== "quote" || s.prepared.recommendation.action !== "decline" || r === EXCEPTION).map((r) => <option key={r}>{r}</option>)}</select></label>
         </div>
         <label className="field">Why, in your words<textarea id="why" rows={3} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} /></label>
         <div className="submit"><button className="button primary" disabled={!!missing || busy}>{busy ? "Recording…" : label}</button>{missing && <span className="meta">{missing}</span>}</div>
@@ -102,7 +103,7 @@ export function Steps({ run, fallback = [] }: { run: Run; fallback?: Run["steps"
   return (
     <ol className="log" aria-live={running(run) ? "polite" : undefined}>
       {steps.map((x, i) => (
-        <li key={i} className={x.outcome}><time dateTime={x.at}>{clock(x.at)}</time><div><b>{x.text}</b>{x.detail && <p>{x.detail}</p>}</div><span>{x.outcome === "stop" ? "Needs a person" : x.actor}</span></li>
+        <li key={i} className={x.outcome}><time dateTime={x.at}>{since(steps[0].at, x.at)}</time><div><b>{x.text}</b>{x.detail && <p>{x.detail}</p>}</div><span>{x.outcome === "stop" ? "Needs a person" : x.actor}</span></li>
       ))}
       {running(run) && <li className="now"><time /><div><b>{run.state === "queued" ? "Waiting to start" : "Working on the next step…"}</b></div></li>}
     </ol>

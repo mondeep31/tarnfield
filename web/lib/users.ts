@@ -15,4 +15,4 @@ export function quoteBlock(tiv: number | null, authority: string | null, u: User
   if (RANK.indexOf(u.role) < RANK.findIndex((r) => r === authority)) return `You can’t quote this. It needs a ${authority.toLowerCase()}.`;
   return "";
 }
-export const money = (n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+export const money = (n: number) => n >= 1e6 ? `$${(Math.round(n / 1e5) / 10).toFixed(1)}M` : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);

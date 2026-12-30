@@ -5,8 +5,16 @@ import useSWR from "swr";
 import { useUser } from "@/components/shell";
 import { api, fetchRecord } from "@/lib/api";
 import { nameOf } from "@/lib/queue";
-import { clock, day } from "@/lib/time";
+import { clockUtc as clock, dayUtc as day } from "@/lib/time";
 import type { Submission } from "@/lib/types";
+
+const Lines = ({ lines }: { lines: [string, string][] }) => <dl>{lines.map(([k, v], i) => <div key={i}><dt>{lines[i - 1]?.[0] === k ? <span className="sr">{k}</span> : k}</dt><dd>{v}</dd></div>)}</dl>;
+/** A prepared file has dozens of lines. The reasons stay in view and the rest opens. Printing opens everything. */
+function Detail({ lines }: { lines: [string, string][] }) {
+  if (lines.length <= 14) return lines.length ? <Lines lines={lines} /> : null;
+  const first = lines.filter(([k]) => k === "Reason"), rest = lines.filter(([k]) => k !== "Reason");
+  return <><Lines lines={first} /><details><summary>All information used<span>{rest.length} entries</span></summary><Lines lines={rest} /></details></>;
+}
 
 export default function RecordPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,10 +33,10 @@ export default function RecordPage() {
       <header><h2>{nameOf(s)}</h2><p className="meta">{s.id}{record.intact && " · Record checked: no entry has been changed"}</p>{record.intact === false && <p className="error" role="alert">This record does not add up. An entry was changed after it was written.</p>}</header>
       <section className="verdict"><h1>{!d ? "No decision yet." : d.action === "refer" ? `${d.by} referred this to ${d.to}.` : d.action === "quote" ? `${d.by} decided to quote.` : `${d.by} declined this.`}</h1>
         {d && <><p>{d.note}</p><p className="meta">{d.reason}. {d.agreed === null ? "Decided after a referral." : `${d.agreed ? "Same as" : "Different from"} the agents’ recommendation.`}</p></>}
-        <div className="act"><button className="button" onClick={() => window.print()}>Print or save as PDF</button></div></section>
-      {days.map((x) => <section key={x}><h2>{x}</h2><ol className="events">{events.filter((e) => day(e.at) === x).map((e) => (
+        <div className="act"><button className="button" onClick={() => { document.querySelectorAll("details").forEach((x) => { x.open = true; }); window.print(); }}>Print or save as PDF</button></div></section>
+      {days.map((x) => <section key={x}><h2>{x} <small className="meta">UTC</small></h2><ol className="events">{events.filter((e) => day(e.at) === x).map((e) => (
         <li key={e.seq}><time className="meta" dateTime={e.at}>{clock(e.at)}</time>
-          <div><b>{e.text}</b><p className="meta">{e.actor}</p>{e.detail.length > 0 && <dl>{e.detail.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}</div>
+          <div><b>{e.text}</b><p className="meta">{e.actor}</p><Detail lines={e.detail} /></div>
           <span className="meta mono" title={`Computed from this entry and the one before it: ${e.hash}`}>{e.hash.slice(0, 8)}</span></li>
       ))}</ol></section>)}
     </div>

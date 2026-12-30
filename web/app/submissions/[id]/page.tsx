@@ -18,8 +18,8 @@ type Side = null | "document" | "email" | "log";
 type Todo = "again" | "email" | "ready" | "refer" | "decide" | "record" | "log";
 const TAG: Record<Item["kind"], string> = { conflict: "Conflict", missing: "Missing", old: "Old", unverified: "Check" };
 const LINK: Record<Finding["link"], [string, string]> = {
-  certain: ["Certain", "The agent is sure this is about this file."],
-  likely: ["Likely", "The agent thinks this is probably connected. Nothing proves it yet."],
+  certain: ["Direct", "The same company, place or person is in this file. What it means is for you to judge."],
+  likely: ["Likely", "This is probably connected. Nothing proves it yet."],
   possible: ["Possible", "This could be a coincidence. Check before you use it."],
 };
 const RESULT: Record<Rule["result"], string> = { met: "Met", refer: "Refer", "not met": "Not met", decline: "Decline" };
@@ -143,6 +143,9 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
   const tally = (["met", "refer", "not met", "decline"] as const).map((r) => [p.rules.filter((x) => x.result === r).length, r] as const).filter(([n]) => n).map(([n, r]) => `${n} ${r}`).join(" · ");
   // The total is already the headline of the page, so the target premium takes its place.
   const strip = [...p.facts.filter((f) => f.headline && f.id !== "schedule_total"), ...p.facts.filter((f) => f.id === "target_premium" && !f.headline)];
+  const told = (id: string) => p.facts.find((f) => f.id === id && f.state !== "missing")?.value;
+  const cover = told("cover_requested"), expiring = told("expiring_terms"), target = Number(told("target_premium")?.replace(/[$,]/g, ""));
+  const rate = s.tiv && target ? `$${((target / s.tiv) * 100).toFixed(2)}` : "";
   const act = async (at: string) => { setBusy(true); const wrong = await send(at); setProblem(wrong); setBusy(false); return !wrong; };
   const go = async (t: Todo) => {
     if (t === "email" || t === "log") return reveal(t);
@@ -186,7 +189,7 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
                 </li>;
               })}</ul> : <p className="empty small">Nothing beyond the open items.</p>}</section>
 
-            <section><h2>{p.items.length && !left ? "Open items, all accepted" : "Open items"}</h2>
+            <section><h2>{s.status === "decided" ? "Open items when decided" : p.items.length && !left ? "Open items, all accepted" : "Open items"}</h2>
               {p.items.length ? <ul className="items">{p.items.map((i) => {
                 const on = open === "i:" + i.id;
                 return <li key={i.id}>
@@ -209,11 +212,11 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
           </div>
 
           <div className="rail">
-            <section><h2>Recommendation</h2><p><b>{p.recommendation.summary}</b></p>
+            <section><h2>{deciding && s.status === "referred" ? "Why it was referred" : "Recommendation"}</h2>{!(deciding && s.status === "referred") && <p><b>{p.recommendation.summary}</b></p>}
               <ul className="why">{p.recommendation.because.map((b, i) => <li key={i}>{b.sources[0] ? <button className="fig" title={`${b.text} ${b.rule ?? ""}`} onClick={() => show(b.sources[0])}>{b.short[0]?.toUpperCase() + b.short.slice(1)}</button> : <span title={b.text}>{b.short}</span>}</li>)}</ul>
               <button className="link" onClick={() => reveal("log")}>How agents prepared this</button></section>
             {events.length > 0 && <section><h2>Activity</h2><ol className="activity">{activity(events).map(({ e, n }) => { const auto = e.kind === "Prepared" || e.kind === "Received"; return <li key={e.seq}><p>{e.kind === "Prepared" ? "Agents prepared the file" : e.kind === "Received" ? `Received from ${s.broker}` : n > 1 ? `Accepted ${n} open items` : e.text}</p><p className="meta">{auto ? "" : `${e.actor}, `}{when(e.at)}</p></li>; })}</ol></section>}
-            <section><h2>Details</h2><dl className="details"><dt>Broker</dt><dd>{p.broker}</dd><dt>Business</dt><dd>{p.business}</dd><dt>Effective</dt><dd>{p.effective}</dd><dt>Can quote</dt><dd>{p.authority ?? "Nobody"}</dd><dt>With</dt><dd>{s.owner}</dd><dt>File</dt><dd>{s.id}</dd></dl></section>
+            <section><h2>Details</h2><dl className="details"><dt>Broker</dt><dd>{p.broker}</dd><dt>Business</dt><dd>{p.business}</dd>{cover && <><dt>Cover</dt><dd>{cover}</dd></>}{rate && <><dt>Target rate</dt><dd>{rate} per $100</dd></>}{expiring && <><dt>Expiring</dt><dd>{expiring}</dd></>}<dt>Effective</dt><dd>{p.effective}</dd>{s.status !== "decided" && <><dt>Can quote</dt><dd>{p.authority ?? "Nobody"}</dd></>}<dt>With</dt><dd>{s.owner}</dd><dt>File</dt><dd>{s.id}</dd></dl></section>
           </div>
         </div>
       </div>
