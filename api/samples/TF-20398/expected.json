@@ -1,0 +1,26 @@
+{
+  "facts": {
+    "named_insured": "Northgate Lanes",
+    "fein": "00-8155206",
+    "operations": "Bowling centers",
+    "effective_date": "2027-01-15",
+    "target_premium": 82500,
+    "schedule_total": 8760000,
+    "location_count": 3,
+    "sprinklers": "3 of 3",
+    "commercial_cooking": "Yes",
+    "hood_suppression": "Yes",
+    "alcohol_receipts_share": null,
+    "incurred": 74300,
+    "loss_ratio": "21.8%",
+    "largest_loss": 38500,
+    "valued": "2026-12-03"
+  },
+  "items": [
+    "liquor"
+  ],
+  "action": "quote",
+  "authority": "Underwriter",
+  "must_find": [],
+  "tests": "The application leaves alcohol's share of receipts blank, and the email calls the bar small without giving a number"
+}

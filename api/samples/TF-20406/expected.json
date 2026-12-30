@@ -1,0 +1,25 @@
+{
+  "facts": {
+    "named_insured": "Quillan Auto Parts",
+    "fein": "00-7246615",
+    "operations": "Wholesale distribution",
+    "effective_date": "2027-02-01",
+    "target_premium": 88000,
+    "schedule_total": 14190000,
+    "location_count": 4,
+    "sprinklers": "2 of 4",
+    "incurred": null,
+    "loss_ratio": null,
+    "largest_loss": null,
+    "valued": null
+  },
+  "items": [
+    "loss_runs"
+  ],
+  "action": "quote",
+  "authority": "Underwriter",
+  "must_find": [
+    "POL-93306"
+  ],
+  "tests": "The email promises the loss runs later, so no loss figure may appear, and an affiliate at the same address is already insured by Tarnfield"
+}

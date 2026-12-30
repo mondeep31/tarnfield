@@ -1,0 +1,32 @@
+{
+  "facts": {
+    "named_insured": "Calloway Cold Storage, Inc.",
+    "fein": "00-4418207",
+    "operations": "Refrigerated and dry warehousing",
+    "effective_date": "2027-02-01",
+    "target_premium": 265000,
+    "schedule_total": 48200000,
+    "location_count": 7,
+    "roof_years": null,
+    "sprinklers": "6 of 7",
+    "ammonia_refrigeration": "Ammonia",
+    "process_safety_plan": null,
+    "incurred": 517550,
+    "loss_ratio": "48.6%",
+    "largest_loss": 412000,
+    "valued": "2026-09-14"
+  },
+  "items": [
+    "values",
+    "open_claim",
+    "roof",
+    "loss_runs",
+    "safety_plan"
+  ],
+  "action": "refer",
+  "authority": "Senior underwriter",
+  "must_find": [
+    "SUB-24-3381"
+  ],
+  "tests": "The schedule has two more locations than the application, the email denies an open claim that the loss runs show, and Tarnfield declined the Macon site in 2024 under another name"
+}

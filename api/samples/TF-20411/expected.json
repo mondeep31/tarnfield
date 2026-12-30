@@ -1,0 +1,25 @@
+{
+  "facts": {
+    "named_insured": "Brandt Precision Castings",
+    "fein": "00-3307721",
+    "operations": "Gray and ductile iron castings",
+    "effective_date": "2027-01-15",
+    "target_premium": 198000,
+    "schedule_total": 22640000,
+    "location_count": 3,
+    "sprinklers": "2 of 3",
+    "incurred": 299450,
+    "loss_ratio": "84.2%",
+    "largest_loss": 275400,
+    "valued": "2026-11-30"
+  },
+  "items": [
+    "duplicate"
+  ],
+  "action": "refer",
+  "authority": "Senior underwriter",
+  "must_find": [
+    "SUB-26-2093"
+  ],
+  "tests": "Another broker sent this insured for the same term 18 days earlier, and the largest loss passes $250,000 only when paid and reserved are added together"
+}

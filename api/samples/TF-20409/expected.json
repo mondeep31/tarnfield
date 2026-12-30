@@ -1,0 +1,26 @@
+{
+  "facts": {
+    "named_insured": "Mercer Street Kitchens, LLC",
+    "fein": "00-6603418",
+    "operations": "Full-service restaurants",
+    "effective_date": "2027-01-20",
+    "target_premium": 104000,
+    "schedule_total": 11875000,
+    "location_count": 9,
+    "sprinklers": "5 of 9",
+    "commercial_cooking": "Yes",
+    "hood_suppression": "No",
+    "alcohol_receipts_share": 18,
+    "incurred": 130050,
+    "loss_ratio": "27.3%",
+    "largest_loss": 96300,
+    "valued": "2026-10-20"
+  },
+  "items": [
+    "hood"
+  ],
+  "action": "decline",
+  "authority": "Underwriter",
+  "must_find": [],
+  "tests": "Seven of nine kitchens have hood suppression and the email says every kitchen has a hood, but the application says two have no suppression system"
+}

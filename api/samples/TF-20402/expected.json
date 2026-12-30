@@ -1,0 +1,27 @@
+{
+  "facts": {
+    "named_insured": "Halden Self Storage",
+    "fein": "00-9014372",
+    "operations": "Self storage",
+    "effective_date": "2027-01-10",
+    "target_premium": 262000,
+    "schedule_total": 38050000,
+    "location_count": 12,
+    "roof_years": null,
+    "sprinklers": "3 of 12",
+    "incurred": 232200,
+    "loss_ratio": "20.5%",
+    "largest_loss": 118700,
+    "valued": "2026-09-22"
+  },
+  "items": [
+    "roof",
+    "loss_runs"
+  ],
+  "action": "refer",
+  "authority": "Senior underwriter",
+  "must_find": [
+    "SUB-25-1467"
+  ],
+  "tests": "The loss report was printed on 14 December but valued on 22 September, state subtotals sit between the 12 locations, and Tarnfield declined the Rome site in 2025 under another name"
+}
