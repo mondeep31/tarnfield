@@ -6,12 +6,12 @@ Run: uv run python samples/make_samples.py
 import json
 from pathlib import Path
 
+from kit import HERE, book, dress, grid, pdf, scan, text  # Before openpyxl, which it sets up
 from openpyxl.styles import Alignment, Font, PatternFill
 from reportlab.lib import colors
 from reportlab.lib.units import inch
 from reportlab.platypus import HRFlowable, Image, KeepTogether, PageBreak, Spacer
 
-from kit import HERE, book, dress, grid, pdf, scan, text
 
 GREY, INK = colors.HexColor("#6b6b6b"), colors.HexColor("#1f2d3d")
 
@@ -131,7 +131,7 @@ def osprey() -> None:
     out = start("TF-20421", "2026-12-30", {
         "facts": {"named_insured": "Osprey Ridge Dental Group", "fein": "00-5120943", "operations": "General and pediatric dentistry", "effective_date": "2027-03-01", "target_premium": 27500,
                   "schedule_total": 6310000, "location_count": 4, "sprinklers": "1 of 4", "incurred": 18220, "loss_ratio": "15.4%", "largest_loss": 11280, "valued": "2026-11-18"},
-        "items": ["scan"], "action": "quote", "authority": "Underwriter", "must_find": [],
+        "items": [], "optional_items": ["scan"], "action": "quote", "authority": "Underwriter", "must_find": [],
         "tests": "Page 3 of the application is a crooked scan with no text layer, and it is the only place that gives the effective date and the total insured value"})
     page3 = out / ".page3.jpg"
     scan([("PROPOSED EFFECTIVE DATE", "March 1, 2027"), ("TOTAL INSURED VALUE", "$6,310,000"), ("PROPERTY DEDUCTIBLE", "$5,000"), ("GENERAL LIABILITY LIMIT", "$1,000,000 / $2,000,000"), ("DATE SIGNED", "December 22, 2026")],

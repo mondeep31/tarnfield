@@ -1,13 +1,19 @@
 """Tests the scoring, and checks that the answer keys agree with the sample files. No model runs here."""
+import asyncio
 import json
 from datetime import date
 from pathlib import Path
 
+import anthropic
+import httpx
 import pytest
 
-from evaluate import failed, matches, scans_in, score, table, totals
+import evaluate
+from evaluate import FORMATS, failed, matches, score, table, totals, upload_case, upload_table
+from intake.receive import FilesRefused
 from tarnfield.contract import Fact, Finding, Item, ModelCall, Prepared, Recommendation, Source
 from tarnfield.documents import open_folder
+from tarnfield.read import ReadError
 from tarnfield.records import RECORDS
 
 SAMPLES = Path(__file__).parent
@@ -72,10 +78,12 @@ def test_a_fact_left_out_is_wrong_only_when_the_key_has_a_value():
     assert [w["id"] for w in s["facts_wrong"]] == ["fein"] and s["wrongly_verified"] == []
 
 
-def test_a_verified_value_that_is_only_on_a_scan_is_wrongly_verified():
-    page = Source(file="a.pdf", label="", page=3)
-    assert score(KEY, prepared([fact("fein", "00-1", sources=[page]), *RIGHT[1:]]), {("a.pdf", 3)})["wrongly_verified"] == ["fein"]
-    assert score(KEY, prepared([fact("fein", "00-1", sources=[page]), *RIGHT[1:]]), {("a.pdf", 2)})["wrongly_verified"] == []
+def test_an_optional_item_is_neither_missed_nor_extra():
+    key = {**KEY, "optional_items": ["scan"]}
+    for items in (("values",), ("values", "scan")):
+        s = score(key, prepared(RIGHT, items=items))
+        assert (s["items_missed"], s["items_extra"]) == ([], [])
+    assert score(KEY, prepared(RIGHT, items=("values", "scan")))["items_extra"] == ["scan"]
 
 
 def test_items_ignore_the_values_to_check():
@@ -111,5 +119,53 @@ def test_the_key_agrees_with_the_schedule_and_the_records(folder):
     assert ("loss_runs" in key["items"]) == stale
 
 
-def test_only_the_signed_dental_page_is_a_scan():
-    assert {f.name: scans_in(f) for f in FOLDERS if scans_in(f)} == {"TF-20421": {("OspreyRidge_app_SIGNED_rescan.pdf", 3)}}
+UPLOADS = sorted(p.parent for p in FORMATS.glob("*/case.json"))
+
+
+@pytest.mark.parametrize("folder", UPLOADS, ids=lambda f: f.name)
+def test_every_upload_has_files_and_an_answer(folder):
+    case, sizes = upload_case(folder), [p.stat().st_size for p in (folder / "files").iterdir()]
+    assert 1 <= len(sizes) <= 10 and max(sizes) < 10_000_000
+    assert case["refuse"] != ("expected" in case)
+    if not case["refuse"]:
+        assert set(case["expected"]["must_find"]) <= RECORDS.keys() and case["expected"]["facts"]["fein"].startswith("00-")
+
+
+def upload(monkeypatch, refuse, converts, prepares):
+    async def fake_prepare(folder, client):
+        return prepares() if callable(prepares) else prepares
+    monkeypatch.setattr(evaluate, "convert", converts)
+    monkeypatch.setattr(evaluate, "prepare", fake_prepare)
+    case = {"id": "TF-1", "received": "2026-12-30", "refuse": refuse, "expected": KEY}
+    return asyncio.run(evaluate.one_upload(case, SAMPLES / "TF-20418", client=object()))
+
+
+def say(error):
+    def fail(*_):
+        raise error
+    return fail
+
+
+def test_a_menu_is_right_only_when_refused(monkeypatch):
+    fine = lambda files, folder: ["menu.pdf"]  # noqa: E731
+    assert upload(monkeypatch, True, say(FilesRefused("Not insurance", [])), None)["accepted_or_refused_correctly"]
+    late = upload(monkeypatch, True, fine, say(ReadError("No insurance document")))
+    assert late["accepted_or_refused_correctly"] and late["refused_by"] == "reader"
+    assert not upload(monkeypatch, True, fine, prepared())["accepted_or_refused_correctly"]
+
+
+def test_a_good_upload_that_is_refused_scores_nothing(monkeypatch):
+    r = upload(monkeypatch, False, say(FilesRefused("Damaged", [])), None)
+    assert not r["accepted_or_refused_correctly"] and r["facts_right"] == 0 and r["facts_total"] == 3 and r["error"] == "Damaged"
+    good = upload(monkeypatch, False, lambda files, folder: [], prepared(RIGHT, findings=[finding("SUB-1")]))
+    assert good["accepted_or_refused_correctly"] and good["facts_right"] == 3
+
+
+def test_a_failed_call_is_not_a_refusal(monkeypatch):
+    error = anthropic.APIConnectionError(request=httpx.Request("POST", "https://example.com"))
+    assert not upload(monkeypatch, True, lambda files, folder: [], say(error))["accepted_or_refused_correctly"]
+
+
+def test_the_upload_table_shows_what_got_through(monkeypatch):
+    row = upload(monkeypatch, True, lambda files, folder: [], prepared())
+    assert "0/1 were" in upload_table([{"id": "refuse-menu", "refuse": True, "must_find": [], "runs": [row]}])

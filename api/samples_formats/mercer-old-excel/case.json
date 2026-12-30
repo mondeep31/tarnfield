@@ -1,0 +1,4 @@
+{
+  "key": "TF-20409",
+  "tests": "The schedule is an Excel 97 file with street, city and state in separate columns"
+}

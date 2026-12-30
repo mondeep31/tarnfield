@@ -13,7 +13,8 @@
     "largest_loss": 11280,
     "valued": "2026-11-18"
   },
-  "items": [
+  "items": [],
+  "optional_items": [
     "scan"
   ],
   "action": "quote",

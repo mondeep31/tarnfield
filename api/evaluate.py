@@ -2,25 +2,29 @@
 
 Run: uv run --env-file .env python evaluate.py [--runs 3] [--only TF-20411] [--save]
      uv run python evaluate.py --saved    scores the results already in seed/, with no model calls
+     uv run --env-file .env python evaluate.py --formats [--only calloway-scans]    the same for uploads in many formats
+     uv run python evaluate.py --formats --intake-only    only converts the uploads, with no model calls
 """
 import argparse
 import asyncio
 import json
 import re
+import shutil
+import tempfile
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import anthropic
 
-from tarnfield.contract import Fact, Prepared
-from tarnfield.documents import open_folder
+from intake.receive import FilesRefused, received
+from tarnfield.contract import Prepared
 from tarnfield.prepare import prepare
 from tarnfield.read import ReadError
 
 HERE = Path(__file__).parent
-SAMPLES, SEED = HERE / "samples", HERE / "seed"
-Scans = set[tuple[str, int]]
+SAMPLES, FORMATS, SEED = HERE / "samples", HERE / "samples_formats", HERE / "seed"
+ACCURACY = SEED / "accuracy.json"
 
 
 def plain(text: str) -> str:
@@ -55,17 +59,12 @@ def matches(expected: str | int | None, shown: str | None) -> bool:
     return f" {plain(expected)} " in f" {plain(shown)} "
 
 
-def on_scan(fact: Fact, scans: Scans) -> bool:
-    """True when the only support for a value is a page that code can't read."""
-    return bool(fact.sources) and all(s.kind == "file" and s.page is not None and (s.file, s.page) in scans for s in fact.sources)
-
-
-def score(expected: dict, result: Prepared, scans: Scans = frozenset()) -> dict:
+def score(expected: dict, result: Prepared) -> dict:
+    """`optional_items` in a key are items that may or may not appear, such as a scan the second reader could confirm."""
     facts = {f.id: f for f in result.facts}
     shown = {id: None if f.state == "missing" or f.value == "Not given" else f.value for id, f in facts.items()}
     wrong = [id for id, value in expected["facts"].items() if not matches(value, shown.get(id))]
     false_verified = [id for id in wrong if id in facts and facts[id].state == "verified"]
-    false_verified += [id for id, f in facts.items() if f.state == "verified" and on_scan(f, scans) and id not in false_verified]
     unverified = [id for id, f in facts.items() if f.state == "unverified"]
     items = {i.id for i in result.items if not i.id.startswith("check_")}
     in_findings = {s.file for f in result.findings if f.quotes_checked for s in f.sources if s.kind == "record"}
@@ -74,7 +73,7 @@ def score(expected: dict, result: Prepared, scans: Scans = frozenset()) -> dict:
         "facts_right": len(expected["facts"]) - len(wrong), "facts_total": len(expected["facts"]),
         "facts_wrong": [{"id": id, "expected": expected["facts"][id], "got": shown.get(id), "state": facts[id].state if id in facts else "missing"} for id in wrong],
         "wrongly_verified": false_verified, "needs_a_person": unverified,
-        "items_missed": sorted(set(expected["items"]) - items), "items_extra": sorted(items - set(expected["items"])),
+        "items_missed": sorted(set(expected["items"]) - items), "items_extra": sorted(items - set(expected["items"]) - set(expected.get("optional_items", []))),
         "action": result.recommendation.action, "action_right": result.recommendation.action == expected["action"], "authority_right": result.authority == expected["authority"],
         "must_find_missed": [id for id in expected["must_find"] if id not in cited], "other_records_cited": sorted(in_findings - set(expected["must_find"])),
         "tokens_in": sum(c.input_tokens for c in result.calls), "tokens_out": sum(c.output_tokens for c in result.calls),
@@ -115,10 +114,6 @@ def table(submissions: list[dict]) -> str:
     return "\n".join([lines[0], "-" * len(lines[0]), *lines[1:], "", summary, *(["", "Wrong facts and failures", *notes] if notes else [])])
 
 
-def scans_in(folder: Path) -> Scans:
-    return {(d.name, n) for d in open_folder(folder) for n, text in enumerate(d.pages, 1) if not text.strip()}
-
-
 def saved(folder: Path) -> Prepared | None:
     path = SEED / f"{folder.name}.json"
     return Prepared.model_validate_json(path.read_text()) if path.exists() else None
@@ -138,7 +133,68 @@ async def one_run(folder: Path, expected: dict, client: anthropic.AsyncAnthropic
         return {**failed(expected, f"{type(e).__name__}: {e}"), "seconds": round(time.monotonic() - started, 1)}
     if save:
         write(SEED / f"{folder.name}.json", result.model_dump(mode="json"))
-    return {**score(expected, result, scans_in(folder)), "seconds": round(time.monotonic() - started, 1)}
+    return {**score(expected, result), "seconds": round(time.monotonic() - started, 1)}
+
+
+def convert(files: list[Path], folder: Path) -> list[str]:
+    """Sends the originals through the same door as the API and leaves the converted files in `folder`."""
+    opened = [f.open("rb") for f in files]
+    try:
+        with received(folder.parent / "uploads", [(f.name, o) for f, o in zip(files, opened)]) as arrived:
+            for path in arrived.folder.iterdir():
+                shutil.copy2(path, folder)
+    except FilesRefused as e:
+        raise FilesRefused("; ".join(f"{x['name']}: {x['problem']}" for x in e.files) or e.message, e.files) from None
+    finally:
+        for o in opened:
+            o.close()
+    return sorted(p.name for p in folder.iterdir())
+
+
+async def one_upload(case: dict, files: Path, client: anthropic.AsyncAnthropic | None) -> dict:
+    """What happens when someone uploads these files. With no client it stops after intake."""
+    started, by = time.monotonic(), "intake"
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp) / case["id"]
+        folder.mkdir()
+        try:
+            names = convert(sorted(files.iterdir()), folder)
+            by = "reader"
+            if client is None:
+                return {"refused_by": None, "converted_to": names}
+            (folder / "submission.json").write_text(json.dumps({"id": case["id"], "received": case["received"]}))
+            result = await prepare(folder, client)
+        except anthropic.AuthenticationError:
+            raise SystemExit("The API key was not accepted. Check ANTHROPIC_API_KEY in api/.env") from None
+        except (FilesRefused, ReadError) as e:
+            outcome = {"refused_by": by, "error": f"{e}"}
+            scored = {} if case["refuse"] else failed(case["expected"], outcome["error"])
+        except anthropic.APIError as e:
+            outcome = {"refused_by": None, "error": f"{type(e).__name__}: {e}"}
+            scored = {} if case["refuse"] else failed(case["expected"], outcome["error"])
+        else:
+            outcome, scored = {"refused_by": None}, {} if case["refuse"] else score(case["expected"], result)
+    # A call that failed is neither a refusal nor an answer, so it never counts as right.
+    right = bool(outcome["refused_by"]) if case["refuse"] else not outcome["refused_by"] and "error" not in outcome
+    return {**scored, **outcome, "accepted_or_refused_correctly": right, "seconds": round(time.monotonic() - started, 1)}
+
+
+def upload_case(folder: Path) -> dict:
+    """The answer key of an upload: its own, or that of the sample it repeats."""
+    case = {"refuse": False, "id": "TF-39999", "received": "2026-12-30", **json.loads((folder / "case.json").read_text())}
+    if key := case.get("key"):
+        case |= json.loads((SAMPLES / key / "submission.json").read_text())
+        case["expected"] = json.loads((SAMPLES / key / "expected.json").read_text())
+    if not case["refuse"]:
+        case["expected"]["optional_items"] = [*case["expected"].get("optional_items", []), *case.get("optional_items", [])]
+    return case
+
+
+def upload_table(uploads: list[dict]) -> str:
+    wanted = [r for u in uploads if u["refuse"] for r in u["runs"]]
+    lines = [f"  {u['id']} run {n}: {'refused by the ' + r['refused_by'] if r['refused_by'] else 'NOT REFUSED'}. {r.get('error', '')}" for u in uploads if u["refuse"] for n, r in enumerate(u["runs"], 1)]
+    real = [u for u in uploads if not u["refuse"]]
+    return "\n".join(([table(real)] if real else []) + (["", f"Uploads that should be refused: {sum(r['accepted_or_refused_correctly'] for r in wanted)}/{len(wanted)} were", *lines] if wanted else []))
 
 
 def write(path: Path, data: object) -> None:
@@ -146,13 +202,47 @@ def write(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
+def measured(runs_each: int, runs: list[dict]) -> dict:
+    return {"measured_at": datetime.now(UTC).isoformat(timespec="seconds"), "runs_each": runs_each, "totals": totals(runs)}
+
+
+async def formats(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    folders = [p.parent for p in sorted(FORMATS.glob("*/case.json")) if not args.only or p.parent.name in args.only]
+    if args.only and (unknown := set(args.only) - {f.name for f in folders}):
+        parser.error(f"no upload called {', '.join(sorted(unknown))}")
+    client, uploads = None if args.intake_only else anthropic.AsyncAnthropic(), []
+    for folder in folders:
+        case = upload_case(folder)
+        runs = []
+        for _ in range(1 if args.intake_only else args.runs):
+            print(folder.name, flush=True)
+            runs.append(await one_upload(case, folder / "files", client))
+            if args.intake_only:
+                print(f"  {runs[-1].get('error') or 'became ' + ', '.join(runs[-1]['converted_to'])}")
+        uploads.append({"id": folder.name, "tests": case["tests"], "refuse": case["refuse"], "must_find": [] if case["refuse"] else case["expected"]["must_find"], "runs": runs})
+    if args.intake_only:
+        return
+    print("\n" + upload_table(uploads))
+    if not args.only:
+        scored, every = [r for u in uploads if not u["refuse"] for r in u["runs"]], [r for u in uploads for r in u["runs"]]
+        right = sum(r["accepted_or_refused_correctly"] for r in every)
+        section = {**measured(args.runs, scored), "accepted_or_refused_correctly": right, "uploads_measured": len(every), "uploads": uploads}
+        write(ACCURACY, {**(json.loads(ACCURACY.read_text()) if ACCURACY.exists() else {}), "formats": section})
+
+
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--runs", type=int, default=1, help="times to prepare each sample")
     parser.add_argument("--only", nargs="+", metavar="ID", help="just these samples. accuracy.json is left alone")
+    parser.add_argument("--formats", action="store_true", help="use samples_formats/ and send the files through intake first")
+    parser.add_argument("--intake-only", action="store_true", help="with --formats: stop after intake, so no model is called")
     parser.add_argument("--save", action="store_true", help="keep the last good run of each sample as seed/<id>.json")
     parser.add_argument("--saved", action="store_true", help="score seed/<id>.json without calling the model. accuracy.json is left alone")
     args = parser.parse_args()
+    if args.formats and (args.save or args.saved) or args.intake_only and not args.formats:
+        parser.error("--formats works without --save and --saved, and --intake-only needs --formats")
+    if args.formats:
+        return await formats(parser, args)
     folders = [p.parent for p in sorted(SAMPLES.glob("*/expected.json")) if not args.only or p.parent.name in args.only]
     if args.only and (unknown := set(args.only) - {f.name for f in folders}):
         parser.error(f"no sample called {', '.join(sorted(unknown))}")
@@ -161,7 +251,7 @@ async def main() -> None:
         expected = json.loads((folder / "expected.json").read_text())
         if args.saved:
             result = saved(folder)
-            runs = [score(expected, result, scans_in(folder))] if result else []
+            runs = [score(expected, result)] if result else []
         else:
             print(folder.name, end=" ", flush=True)
             runs = [await one_run(folder, expected, client, args.save) for _ in range(args.runs)]
@@ -170,7 +260,8 @@ async def main() -> None:
     print("\n" + table(submissions))
     if not args.saved and not args.only:
         runs = [r for s in submissions for r in s["runs"]]
-        write(SEED / "accuracy.json", {"measured_at": datetime.now(UTC).isoformat(timespec="seconds"), "runs_each": args.runs, "totals": totals(runs), "submissions": submissions})
+        earlier = json.loads(ACCURACY.read_text()) if ACCURACY.exists() else {}
+        write(ACCURACY, {**measured(args.runs, runs), "submissions": submissions, **({"formats": earlier["formats"]} if "formats" in earlier else {})})
 
 
 if __name__ == "__main__":

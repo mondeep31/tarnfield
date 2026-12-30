@@ -1,0 +1,28 @@
+{
+  "id": "TF-30101",
+  "received": "2026-12-30",
+  "expected": {
+    "facts": {
+      "named_insured": "Cape Lantern Marine, LLC",
+      "fein": "00-6248173",
+      "operations": "Fiberglass hull repair",
+      "effective_date": "2027-03-15",
+      "target_premium": 72000,
+      "schedule_total": 7140000,
+      "location_count": 2,
+      "sprinklers": "1 of 2",
+      "incurred": 93350,
+      "loss_ratio": "29.0%",
+      "largest_loss": 41800,
+      "valued": "2026-12-09"
+    },
+    "items": [],
+    "action": "refer",
+    "authority": "Senior underwriter",
+    "must_find": [
+      "SUB-24-2718"
+    ],
+    "tests": ""
+  },
+  "tests": "New layout and wording: answers in sentences, claims as paragraphs, 'settled' and 'ongoing' for closed and open. Tarnfield declined the previous operator of the same yard in 2024"
+}

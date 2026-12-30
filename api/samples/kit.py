@@ -1,13 +1,16 @@
 """Drawing helpers shared by the sample generators. Output is the same bytes on every run."""
 import io
 import math
+import os
 import random
 import re
 import zipfile
 from datetime import datetime
 from pathlib import Path
 
-import reportlab
+os.environ["OPENPYXL_LXML"] = "False"  # One XML writer, whatever else is installed, so the bytes never change
+
+import reportlab  # noqa: E402
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -51,6 +54,11 @@ def book(path: Path, fill) -> None:
     wb.properties.creator, wb.properties.created = "", WHEN
     raw = io.BytesIO()
     wb.save(raw)
+    rezip(raw, path)
+
+
+def rezip(raw: io.BytesIO, path: Path) -> None:
+    """Writes an Office file again with fixed dates inside."""
     with zipfile.ZipFile(raw) as old, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as new:
         for name in old.namelist():
             data = old.read(name)

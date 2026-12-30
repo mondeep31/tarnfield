@@ -1,0 +1,7 @@
+{
+  "key": "TF-20418",
+  "optional_items": [
+    "scan"
+  ],
+  "tests": "Every page is a 300 dpi scan, a little crooked and grainy, with no text layer"
+}

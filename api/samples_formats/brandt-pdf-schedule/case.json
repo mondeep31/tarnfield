@@ -1,0 +1,4 @@
+{
+  "key": "TF-20411",
+  "tests": "The schedule of values is a table in a PDF, so there are no cells to read"
+}

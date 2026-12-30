@@ -1,0 +1,7 @@
+{
+  "key": "TF-20418",
+  "optional_items": [
+    "scan"
+  ],
+  "tests": "Every page is a phone photo taken at an angle, with a shadow across it"
+}

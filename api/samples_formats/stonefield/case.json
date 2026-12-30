@@ -1,0 +1,33 @@
+{
+  "id": "TF-30102",
+  "received": "2026-12-30",
+  "expected": {
+    "facts": {
+      "named_insured": "Stonefield Cellars, Inc.",
+      "fein": "00-7719034",
+      "operations": "Winery",
+      "effective_date": "2027-02-15",
+      "target_premium": 118000,
+      "schedule_total": 14900000,
+      "location_count": 5,
+      "sprinklers": "2 of 5",
+      "commercial_cooking": "Yes",
+      "hood_suppression": "Yes",
+      "alcohol_receipts_share": 71,
+      "incurred": 127200,
+      "loss_ratio": "25.3%",
+      "largest_loss": 88400,
+      "valued": "2026-08-31"
+    },
+    "items": [
+      "values",
+      "open_claim",
+      "loss_runs"
+    ],
+    "action": "refer",
+    "authority": "Senior underwriter",
+    "must_find": [],
+    "tests": ""
+  },
+  "tests": "New layout and wording: the schedule is in thousands of dollars, and claims are 'finalised' or 'live'. Alcohol is 71 percent of sales"
+}
