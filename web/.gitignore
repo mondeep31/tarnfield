@@ -1,0 +1,7 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*
+# Licensed fonts must never be committed
+public/fonts/licensed
