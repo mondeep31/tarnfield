@@ -70,9 +70,9 @@ A push to `main` by the repository's owner runs the tests on GitHub's machines. 
 A runner on a public repository is a risk: a pull request can rewrite the workflow and ask to run here, and the runner's
 user can use Docker, which amounts to control of the host. So the server checks for itself before any job starts:
 
-    sudo install -m 755 -o root -g root deploy/runner-guard.sh /usr/local/bin/tarnfield-runner-guard
+    sudo install -m 755 -o root -g root deploy/runner-guard.sh /usr/local/bin/tarnfield-runner-guard.sh
     # in the runner's folder, after config.sh --labels tarnfield-deploy --no-default-labels
-    echo "ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/bin/tarnfield-runner-guard" >> .env
+    echo "ACTIONS_RUNNER_HOOK_JOB_STARTED=/usr/local/bin/tarnfield-runner-guard.sh" >> .env
 
 The installed copy is the one that counts, so a change to `runner-guard.sh` has to be installed by hand. On a public
 repository, also set Actions to require approval for all outside contributors.
