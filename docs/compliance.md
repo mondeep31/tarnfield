@@ -14,6 +14,10 @@ This makes quiet changes detectable, not impossible. Someone with full control o
 
 The app's own database account can add entries but can't change or delete them, and the database refuses edits to the record. The chain is checked each time someone opens a record.
 
+"Check it yourself" on the record page repeats that check in the reader's own browser. "Download" gives the entries and the method, so an auditor can repeat it with their own tools. Neither can show that entries were cut off the end; the server's log is for that.
+
+When a broker replies, the record adds the new files, who added them, and what the reply changed. The earlier recommendation stays in the record.
+
 ## How a person stays in charge
 
 - The agent can only read. It has no tool to send, change or decide.

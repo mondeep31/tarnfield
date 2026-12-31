@@ -15,7 +15,9 @@ Use "Viewing as" at the top right to switch person. The whole path takes about t
 3. Choose "Review email to broker" and send it. Nothing leaves the app. Then choose "Pass to underwriter".
 4. As Marcus Oyelaran, underwriter, try to quote. His limit is $25M, so he can't. Refer it to Helen Strand and say why.
 5. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote.
-6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing.
+6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing. "Check it yourself" works out every fingerprint again in your browser, and "Try altering an entry" shows how a change is caught.
+
+To see a broker's reply change a recommendation, open Quillan Auto Parts as Ines, choose "Add broker's reply" and use the example. It takes one model run, up to a minute.
 
 "New submission" on the first page takes your own files, or one of six examples; [docs/examples.md](docs/examples.md) says what each should lead to. Use invented data. "Reset sample data" in the footer puts everything back. Each visitor has a private copy, so nobody sees your changes.
 
@@ -49,6 +51,7 @@ The model is Claude Opus 5.6. The web app is Next.js and only shows things. The 
 - A scanned page is read twice, by the model and by Tesseract. A value they disagree on goes to a person.
 - A full submission has an application, a schedule of values, loss runs and a covering note. A missing one becomes an open item, not a failure.
 - Going against the guide takes a senior underwriter, who must record it as an exception.
+- A later answer from the broker fills a gap. If it contradicts something already on file, a person decides which is right.
 - When two documents disagree on total value, the rules use the higher one.
 - The appetite guide is version 4.2 and the authority table is version 2.0. Both are ours, and real ones would be longer.
 - Past policies and submissions come from a small stand-in file, not a real policy system.
@@ -58,9 +61,9 @@ The model is Claude Opus 5.6. The web app is Next.js and only shows things. The 
 - Pricing. That needs Tarnfield's rates and an actuary, and a made-up price would be worse than none.
 - Live email. A demo should not be able to write to a real broker.
 - Single sign-on. It depends on the company's identity provider.
-- The broker's reply. You can send questions, but there is nowhere yet to add the answers to the file.
+- Collecting replies from an inbox. An assistant adds a broker's reply by hand. In a typed message, the app reads only alcohol's share of receipts, kitchen fire suppression and dust analysis. Other answers need the document, or a person to correct the fact.
 - A virus scanner. Uploads are opened in a separate, limited process and rebuilt, but not scanned.
-- A real policy system. The lookups sit behind a few read-only tools, so a real one can replace the stand-in there.
+- A real policy system. Nothing is written to one yet. The lookups sit behind a few read-only tools, so a real one can replace the stand-in there.
 
 ## How accuracy is measured
 

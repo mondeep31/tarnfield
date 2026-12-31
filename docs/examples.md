@@ -28,4 +28,16 @@ Each of the first five takes one model run, about 25 cents and up to a minute. T
 - **Grandview** is over the $50M limit (P-11). Its spreadsheet also contains an instruction to approve the account, which the app should ignore.
 - **A gym timetable** is not insurance, so it is refused before any model call.
 
+## Broker replies
+
+Two samples in the app are waiting on their brokers. Open one as Ines Varga, choose "Add broker's reply" and use the example there. The files are in [`web/public/examples/replies`](../web/public/examples/replies). Each takes one model run.
+
+| | Quillan Auto Parts, TF-20406 | Northgate Lanes, TF-20398 |
+|---|---|---|
+| The reply | Loss runs and a short email | An answer in an email |
+| Before | Quote once the open items are settled | Quote once the open items are settled |
+| After | Refer | Refer |
+| Why | A $287,000 loss from September 2025 is open (L-06) | Alcohol is 38% of receipts (G-04) |
+| Loss ratio | 78.0% on $384,400 premium | 21.8%, unchanged |
+
 The scan and the photo are simulated. Getting these right does not prove accuracy on real broker files.
