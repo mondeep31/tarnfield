@@ -6,17 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { Documents, fileSource } from "@/components/documents";
 import { ValueGap } from "@/components/gap";
-import { DecisionForm, EMPTY_DRAFT, Email, RunAgain, RunLog, Steps, running, type Draft, type Send } from "@/components/panels";
+import { BrokerReply, DecisionForm, EMPTY_DRAFT, Email, RunAgain, RunLog, Steps, running, type Draft, type Send } from "@/components/panels";
 import { useMedia, useUser } from "@/components/shell";
 import { ApiError, api, fetchRecord } from "@/lib/api";
 import { startedKey, useDraft } from "@/lib/draft";
 import { nameOf, nextFile } from "@/lib/queue";
 import { when } from "@/lib/time";
-import type { Fact, Finding, Item, Prepared, RecordEvent, Row, Rule, Source, Submission, User } from "@/lib/types";
+import type { Change, Fact, Finding, Item, Prepared, RecordEvent, Row, Rule, Source, Submission, User } from "@/lib/types";
 import { USERS, isUnderwriter, money, quoteBlock } from "@/lib/users";
 
-type Side = null | "document" | "email" | "log";
-type Todo = "again" | "email" | "ready" | "refer" | "decide" | "record" | "log";
+type Side = null | "document" | "email" | "log" | "reply";
+type Todo = "again" | "email" | "reply" | "ready" | "refer" | "decide" | "record" | "log";
 const TAG: Record<Item["kind"], string> = { conflict: "Conflict", missing: "Missing", old: "Old", unverified: "Check" };
 const LINK: Record<Finding["link"], [string, string]> = {
   certain: ["Direct", "The same company, place or person is in this file. What it means is for you to judge."],
@@ -56,7 +56,7 @@ function verdict(s: Submission, p: Prepared, user: User): View {
   if (mine && s.status === "ready") return quoteBlock(s.tiv, p.authority, user) && s.tiv !== null && p.recommendation.action !== "decline" && higher(user)
     ? { badge, note: s.tiv > user.limit ? `This is over your ${money(user.limit)} limit.` : `This needs a ${p.authority?.toLowerCase() ?? "senior underwriter"}.`, main: [`Refer to ${higher(user)!.name}`, "refer"] } : { badge, main: ["Decide", "decide"] };
   if (user.role === "Underwriting assistant" && s.status === "assistant") return asks ? { badge, main: ["Review email to broker", "email"], other: ["Pass to underwriter", "ready"] } : { badge, main: ["Pass to underwriter", "ready"] };
-  if (user.role === "Underwriting assistant" && s.status === "broker") return { badge, note: `Waiting for ${s.broker} to reply.`, main: ["Pass to underwriter", "ready"], other: ["See the email", "email"] };
+  if (user.role === "Underwriting assistant" && s.status === "broker") return { badge, note: `Waiting for ${s.broker} to reply.`, main: ["Add broker’s reply", "reply"], other: ["Pass to underwriter", "ready"] };
   return { badge, note: `With ${s.owner}.` };
 }
 
@@ -83,8 +83,9 @@ export default function FilePage() {
       <ol className="steps" aria-label="Progress">{STEPS.map((x, i) => <li key={x} className={i < AT[s.status] || s.status === "decided" ? "done" : i === AT[s.status] ? "now" : ""} aria-current={i === AT[s.status] ? "step" : undefined}>{x}</li>)}</ol>
       <span>{documents}<Link href={`/submissions/${s.id}/record`}>Record</Link>{next && <Link href={`/submissions/${next.id}`} title={nameOf(next)}>Next file</Link>}</span></nav>
   );
+  const replied = (x: Submission) => { setAsked(true); mutate(x, { revalidate: false }); refreshEvents(); refreshRows(); };
   if (!s.prepared) return <Unprepared s={s} asked={asked} nav={nav()} send={send} />;
-  return <File key={s.id} s={{ ...s, prepared: s.prepared }} nav={nav} send={send} events={record?.events ?? []} />;
+  return <File key={s.id} s={{ ...s, prepared: s.prepared }} nav={nav} send={send} replied={replied} events={record?.events ?? []} />;
 }
 
 /** A file the agents are still reading, or could not read. */
@@ -102,7 +103,7 @@ function Unprepared({ s, asked, nav, send }: { s: Submission; asked: boolean; na
   );
 }
 
-function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }; nav: (documents: React.ReactNode) => React.ReactNode; send: Send; events: RecordEvent[] }) {
+function File({ s, nav, send, replied, events }: { s: Submission & { prepared: Prepared }; nav: (documents: React.ReactNode) => React.ReactNode; send: Send; replied: (s: Submission) => void; events: RecordEvent[] }) {
   const p = s.prepared;
   const user = useUser();
   const narrow = useMedia("(max-width: 1100px)");
@@ -149,13 +150,14 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
   const rate = s.tiv && target ? `$${((target / s.tiv) * 100).toFixed(2)}` : "";
   const act = async (at: string) => { setBusy(true); setProblem(""); const wrong = await send(at); setProblem(wrong); setBusy(false); return !wrong; };
   const go = async (t: Todo) => {
-    if (t === "email" || t === "log") return reveal(t);
+    if (t === "email" || t === "log" || t === "reply") return reveal(t);
     if (t === "again") { await act("/runs"); return; }
     if (t === "ready") { if (await act("/ready")) setSide(null); return; }
     if (t === "refer" && draft.action !== "refer") setDraft({ ...draft, action: "refer", reason: "Over my authority", to: higher(user)!.name });
     setTimeout(() => { document.getElementById("decision")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); (document.getElementById("why") ?? document.querySelector<HTMLElement>("#decision input:enabled"))?.focus({ preventScroll: true }); }, 30);
   };
-  const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How agents prepared this" : "Documents";
+  const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How agents prepared this" : side === "reply" ? `Reply from ${p.broker_contact || p.broker}` : "Documents";
+  const mayReply = user.role === "Underwriting assistant" && !s.decisions.length && s.status !== "failed" && !running(s.run);
   return (
     <div className={side ? "work open" : "work"}>
       <Toast text={problem} close={() => setProblem("")} />
@@ -169,7 +171,7 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
             {v.note && <p className={v.calm ? "title-note" : "title-note muted"}>{v.note}</p>}</div>
           <div className="act">
             {v.other && <button className="button" disabled={busy} onClick={() => go(v.other![1])}>{v.other[0]}</button>}
-            {v.main && (v.main[1] === "record" ? <Link className="button primary" href={`/submissions/${s.id}/record`}>{v.main[0]}</Link> : <button className={side === "email" && v.main[1] === "email" ? "button" : "button primary"} disabled={busy} onClick={() => go(v.main![1])}>{v.main[0]}</button>)}
+            {v.main && (v.main[1] === "record" ? <Link className="button primary" href={`/submissions/${s.id}/record`}>{v.main[0]}</Link> : <button className={side === v.main[1] ? "button" : "button primary"} disabled={busy} onClick={() => go(v.main![1])}>{v.main[0]}</button>)}
           </div>
         </header>
         {strip.length > 0 && <dl className="strip" style={{ "--n": strip.length } as React.CSSProperties}>{strip.map((f) => {
@@ -179,6 +181,7 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
 
         <div className="two">
           <div>
+            {s.reply && !running(s.run) && <section className="changed"><h2 className="split">What the broker’s reply changed<small>{when(s.reply.at)}</small></h2><Changes list={s.reply.changes} now={p.recommendation.summary} links={links} /></section>}
             <section><h2 className="split">Found by the agent{p.findings.length > 0 && <small>{p.findings.every((f) => f.quotes_checked) ? "Quotes are checked. Conclusions are not." : "Conclusions are not checked."}</small>}</h2>
               {p.findings.length ? <ul className="items">{p.findings.map((f) => {
                 const on = open === "f:" + f.id, extra = f.rules.filter((r) => !f.sources.some((x) => x.file === r)).map(guide);
@@ -214,8 +217,10 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
           <div className="rail">
             <section><h2>{deciding && s.status === "referred" ? "Why it was referred" : "Recommendation"}</h2>{!(deciding && s.status === "referred") && <p><b>{p.recommendation.summary}</b></p>}
               <ul className="why">{p.recommendation.because.map((b, i) => <li key={i}>{b.sources[0] ? <button className="fig" title={`${b.text} ${b.rule ?? ""}`} onClick={() => show(b.sources[0])}>{b.short[0]?.toUpperCase() + b.short.slice(1)}</button> : <span title={b.text}>{b.short}</span>}</li>)}</ul>
-              <button className="link" onClick={() => reveal("log")}>How agents prepared this</button></section>
-            {events.length > 0 && <section><h2>Activity</h2><ol className="activity">{activity(events).map(({ e, n }) => { const auto = e.kind === "Prepared" || e.kind === "Received"; return <li key={e.seq}><p>{e.kind === "Prepared" ? "Agents prepared the file" : e.kind === "Received" ? `Received from ${s.broker}` : n > 1 ? `Accepted ${n} open items` : e.text}</p><p className="meta">{auto ? "" : `${e.actor}, `}{when(e.at)}</p></li>; })}</ol></section>}
+              <button className="link" onClick={() => reveal("log")}>How agents prepared this</button>
+              {mayReply && s.status !== "broker" && <p><button className="link" onClick={() => reveal("reply")}>Add a reply from the broker</button></p>}
+              {s.status === "broker" && <p><button className="link" onClick={() => reveal("email")}>See the email to the broker</button></p>}</section>
+            {events.length > 0 && <section><h2>Activity</h2><ol className="activity">{activity(events).map(({ e, n }) => { const auto = e.kind === "Prepared" || e.seq === 1; return <li key={e.seq}><p>{e.kind === "Prepared" ? "Agents prepared the file" : e.kind === "Received" && e.seq === 1 ? `Received from ${s.broker}` : n > 1 ? `Accepted ${n} open items` : e.text}</p><p className="meta">{auto ? "" : `${e.actor}, `}{when(e.at)}</p></li>; })}</ol></section>}
             <section><h2>Details</h2><dl className="details"><dt>Broker</dt><dd>{p.broker}</dd><dt>Business</dt><dd>{p.business}</dd>{cover && <><dt>Cover</dt><dd>{cover}</dd></>}{rate && <><dt>Target rate</dt><dd>{rate} per $100</dd></>}{expiring && <><dt>Expiring</dt><dd>{expiring}</dd></>}<dt>Effective</dt><dd>{p.effective}</dd>{s.status !== "decided" && <><dt>Can quote</dt><dd>{p.authority ?? "Nobody"}</dd></>}<dt>With</dt><dd>{s.owner}</dd><dt>File</dt><dd>{s.id}</dd></dl></section>
           </div>
         </div>
@@ -226,11 +231,22 @@ function File({ s, nav, send, events }: { s: Submission & { prepared: Prepared }
         <div className="side-body">
           {side === "document" && source && <Documents id={s.id} files={p.files} source={source} onPick={setSource} />}
           {side === "email" && <Email key={user.id} s={s} send={send} />}
+          {side === "reply" && <BrokerReply key={user.id} s={s} done={(x) => { replied(x); setSide("log"); }} />}
           {side === "log" && <RunLog s={s} send={send} />}
         </div>
       </aside>
     </div>
   );
+}
+
+/** The recommendation comes first, because it is what the reply was for. */
+function Changes({ list, now, links }: { list: Change[]; now: string; links: (x: Source[]) => React.ReactNode }) {
+  const advice = list.find((c) => c.kind === "recommendation"), rest = list.filter((c) => c !== advice);
+  return <>
+    {advice ? <div className="turn"><p><s>{advice.was}</s><b>{advice.now}</b></p>{advice.why && <p className="muted">{advice.why}</p>}</div>
+      : <div className="turn"><p>{list.length ? "The recommendation is the same: " : "Nothing changed. The recommendation is still: "}<b>{now}</b></p></div>}
+    {rest.length > 0 && <dl>{rest.map((c, i) => <div key={i}><dt>{c.label}</dt><dd>{c.kind === "settled" ? c.was : <>{c.was && <s>{c.was}</s>}<b>{c.now}</b></>}</dd>{links(c.sources)}</div>)}</dl>}
+  </>;
 }
 
 function FactRow({ id, f, can, send, src }: { id: string; f: Fact; can: boolean; send: Send; src: React.ReactNode }) {

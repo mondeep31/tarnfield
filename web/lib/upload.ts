@@ -15,10 +15,10 @@ export function check(f: File): string {
 export class Refused extends ApiError { constructor(message: string, public files: { name: string; problem: string }[]) { super(400, message); } }
 
 /** Uses XMLHttpRequest because fetch can't report how much has been sent. */
-export function upload(files: File[], user: string, onSent: (share: number) => void): { done: Promise<Submission>; stop: () => void } {
+export function upload(files: File[], user: string, onSent: (share: number) => void, replyTo?: string): { done: Promise<Submission>; stop: () => void } {
   const x = new XMLHttpRequest();
   const done = new Promise<Submission>((ok, no) => {
-    x.open("POST", "/api/submissions"); x.setRequestHeader("x-user", user); x.responseType = "json";
+    x.open("POST", "/api/submissions" + (replyTo ? `?reply_to=${encodeURIComponent(replyTo)}` : "")); x.setRequestHeader("x-user", user); x.responseType = "json";
     x.upload.onprogress = (e) => e.lengthComputable && onSent(e.loaded / e.total);
     x.onerror = () => no(new ApiError(0, "The files didn’t arrive. Check your connection and try again."));
     x.onabort = () => no(new ApiError(0, "Stopped. Nothing was saved."));

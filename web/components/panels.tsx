@@ -1,7 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { SendFiles } from "./send";
 import { useUser } from "./shell";
 import { useDraft } from "@/lib/draft";
+import { REPLIES, fetchReply } from "@/lib/examples";
 import { since } from "@/lib/time";
 import type { Action, Prepared, Run, Submission } from "@/lib/types";
 import { USERS, isUnderwriter, money, quoteBlock } from "@/lib/users";
@@ -95,6 +97,23 @@ export function Email({ s, send }: { s: Ready; send: Send }) {
       {can && <div className="submit"><button className="button primary" disabled={!picked.length || !text.trim() || busy}>{busy ? "Sending…" : "Send to broker"}</button><span className="meta">{picked.length ? "Simulated. No email leaves the system." : "Choose at least one question"}</span></div>}
       <Wrong text={problem} />
     </form>
+  );
+}
+
+/** Takes the broker's answer. The files join the ones already here and the submission is prepared again. */
+export function BrokerReply({ s, done }: { s: Ready; done: (s: Submission) => void }) {
+  const user = useUser(), example = REPLIES[s.id];
+  const [text, setText] = useDraft<string>(`reply:${s.id}:${user.id}`, "");
+  const pasted = useMemo(() => (text.trim() ? [new File([text], "Broker reply.txt", { type: "text/plain" })] : []), [text]);
+  return (
+    <div className="side-pad reply">
+      <p>Add what the broker sent back. The agents then prepare the file again and show what changed.</p>
+      {s.prepared.email.body && <details><summary>What was asked</summary><pre className="letter-text">{s.prepared.email.body}</pre></details>}
+      <SendFiles replyTo={s.id} label="Add reply" more={pasted} examples={example ? [{ id: s.id, name: example.name }] : []} load={fetchReply} done={(x) => { setText(""); done(x); }}>
+        <label className="field">Or paste the broker’s message<textarea rows={5} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <p className="meta after">In a message, the agents look for alcohol’s share of receipts, kitchen fire suppression and dust analysis. For other answers, add the document or correct the fact yourself.</p>
+      </SendFiles>
+    </div>
   );
 }
 

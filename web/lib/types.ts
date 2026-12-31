@@ -37,7 +37,9 @@ export type Row = {
   received: string; late: boolean; status: Status; next: string; owner: string;
 };
 export type Run = { state: "queued" | "running" | "done" | "failed"; steps: Step[]; error: string | null };
-export type Submission = Row & { prepared: Prepared | null; decisions: Decision[]; run: Run };
+export type Change = { kind: "recommendation" | "authority" | "new" | "settled" | "answer"; label: string; was: string; now: string; why: string; sources: Source[] };
+export type Reply = { at: string; files: string[]; changes: Change[] };
+export type Submission = Row & { prepared: Prepared | null; decisions: Decision[]; run: Run; reply: Reply | null };
 export type RecordEvent = {
   seq: number; at: string; actor: string; kind: "Received" | "Prepared" | "Failed" | "Corrected" | "Sent" | "Handed over" | "Acknowledged" | "Decided";
   text: string; detail: [string, string][]; hash: string; prev: string;

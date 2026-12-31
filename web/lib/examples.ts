@@ -8,9 +8,17 @@ export const EXAMPLES: { id: string; name: string; files: string[] }[] = [
   { id: "gym", name: "A gym timetable", files: ["Gym timetable.pdf"] },
 ];
 
-export const fetchExample = (id: string): Promise<File[]> => Promise.all(EXAMPLES.find((x) => x.id === id)!.files.map(async (name) => {
-  const r = await fetch(`/examples/${id}/${encodeURIComponent(name)}`);
+/** Replies to the samples that are waiting on their brokers. */
+export const REPLIES: Record<string, { name: string; files: string[] }> = {
+  "TF-20406": { name: "Loss runs and a short email", files: ["Quillan loss runs 5yr.pdf", "RE Quillan Auto Parts.txt"] },
+  "TF-20398": { name: "An answer in an email", files: ["RE Northgate Lanes.txt"] },
+};
+
+const load = (folder: string, files: string[]): Promise<File[]> => Promise.all(files.map(async (name) => {
+  const r = await fetch(`/examples/${folder}/${encodeURIComponent(name)}`);
   // A sign-in page that has expired also answers, with HTML
   if (!r.ok || r.headers.get("content-type")?.startsWith("text/html")) throw new Error("The example didn’t load. Reload the page and try again.");
   return new File([await r.blob()], name);
 }));
+export const fetchExample = (id: string) => load(id, EXAMPLES.find((x) => x.id === id)!.files);
+export const fetchReply = (id: string) => load(`replies/${id}`, REPLIES[id].files);
