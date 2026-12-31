@@ -11,11 +11,11 @@ Open https://tarnfield.mondeep.xyz. It asks for an email address and sends a one
 Use "Viewing as" at the top right to switch person. The whole path takes about two minutes.
 
 1. As Ines Varga, underwriting assistant, open Calloway Cold Storage. The schedule says $48.2M and the application says $41.0M. Click a figure to see where it came from.
-2. Open the first row under "Found by the agent", about the Macon site. The broker says a 2024 loss has "all been dealt with". Tarnfield's own records say otherwise.
+2. Open the first row under "Found by the AI agent", about the Macon site. The broker says a 2024 loss has "all been dealt with". Tarnfield's own records say otherwise.
 3. Choose "Review email to broker" and send it. Nothing leaves the app. Then choose "Pass to underwriter".
 4. As Marcus Oyelaran, underwriter, try to quote. His limit is $25M, so he can't. Refer it to Helen Strand and say why.
 5. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote.
-6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing. "Check it yourself" works out every fingerprint again in your browser, and "Try altering an entry" shows how a change is caught.
+6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing. "Check for changes" shows whether any entry was edited, and "See an example of a change" shows what that looks like.
 
 To see a broker's reply change a recommendation, open Quillan Auto Parts as Ines, choose "Add broker's reply" and use the example. It takes one model run, up to a minute.
 
@@ -83,7 +83,7 @@ Repeat runs of one sample, Calloway, found the 2024 decline and gave the same re
 - The emailed code only controls who can open the site. Switching person is not a login. You can act as anyone inside your own copy, so names in the record prove nothing until sign-on is added.
 - The app can add to the record but has no permission to change or delete it. Each entry carries a fingerprint of the one before, so a change made some other way shows. Someone with full control of the server could still rebuild it, which is why the newest fingerprint is also written to a log.
 - Uploaded files are deleted after 7 days without a visit. The record of what was read and decided stays.
-- "Quotes checked" means code found the words in the source. It doesn't mean the conclusion is right.
+- "The sources are confirmed" means code found the quoted words in the source. It doesn't mean the conclusion is right.
 - Text inside documents is treated as information, never as instructions. The limited tools matter more than that rule, because a model can still be fooled.
 - Files are sent to Anthropic. Claude Opus 5.6 [requires 30-day data retention](https://platform.claude.com/docs/en/models/opus-5-6/overview) unless an organisation qualifies for zero retention.
 

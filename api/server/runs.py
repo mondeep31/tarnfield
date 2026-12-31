@@ -39,8 +39,8 @@ def check_allowance(conn: psycopg.Connection, visitor: int, settings: Settings) 
         SELECT coalesce(sum(n), 0) AS everyone, coalesce(sum(n) FILTER (WHERE visitor = %s), 0) AS mine
         FROM (SELECT w.visitor, CASE WHEN state = 'queued' THEN greatest(attempts, 1) ELSE attempts END AS n
               FROM runs JOIN workspaces w ON w.id = runs.workspace WHERE requested_at >= date_trunc('day', now())) AS today""", (visitor,)).fetchone()
-    need(used["mine"] < settings.runs_per_visitor, 429, f"You can have {settings.runs_per_visitor} files prepared a day. Try again tomorrow.")
-    need(used["everyone"] < settings.runs_per_day, 429, f"Today's limit of {settings.runs_per_day} preparations has been reached. Try again tomorrow.")
+    need(used["mine"] < settings.runs_per_visitor, 429, f"You've reached today's limit of {settings.runs_per_visitor} files. Try again tomorrow.")
+    need(used["everyone"] < settings.runs_per_day, 429, "Today's limit for preparing files has been reached. Try again tomorrow.")
 
 
 def request(conn: psycopg.Connection, case: Case, user: User, visitor: int, settings: Settings) -> None:
@@ -72,7 +72,7 @@ def give_up_on_stale(pool: ConnectionPool) -> None:
         rows = conn.execute(f"""SELECT id, attempts AS attempt, workspace, submission, requested_by, NULL AS folder FROM runs
                                 WHERE attempts >= {MAX_ATTEMPTS} AND (state = 'queued' OR (state = 'running' AND heartbeat_at < now() - interval '{STALE_AFTER}'))""").fetchall()
     for r in rows:
-        fail(pool, Claim(**r), "Preparing this file stopped partway, twice. A person needs to read it.")
+        fail(pool, Claim(**r), "This file couldn't be prepared. Try again, or read the documents yourself.")
 
 
 def heartbeat(pool: ConnectionPool, claim: Claim) -> None:
@@ -105,7 +105,7 @@ def fail(pool: ConnectionPool, claim: Claim, message: str) -> None:
     with saving(pool) as conn:
         cases.lock(conn, claim.workspace, claim.submission)
         if _finish(conn, claim, "failed", error=message):
-            record.add(conn, claim.workspace, claim.submission, "Agents", "Failed", "The file could not be prepared", [("Why", message), ("Started by", claim.requested_by)])
+            record.add(conn, claim.workspace, claim.submission, "Agents", "Failed", "The file couldn't be prepared", [("Why", message), ("Started by", claim.requested_by)])
             log("run_failed", run=claim.id, submission=claim.submission, attempt=claim.attempt)
 
 
@@ -119,11 +119,15 @@ def succeed(pool: ConnectionPool, claim: Claim, prepared: Prepared) -> None:
         conn.execute("UPDATE submissions SET result = %s WHERE workspace = %s AND id = %s", (result, claim.workspace, claim.submission))
         # An underwriter accepted the items as they were. They have to look again.
         cleared = conn.execute("DELETE FROM item_statuses WHERE workspace = %s AND submission = %s AND status = 'acknowledged'", (claim.workspace, claim.submission)).rowcount
-        extra = [("Started by", claim.requested_by)] + ([("Accepted items reopened", str(cleared))] if cleared else [])
+        extra = [("Started by", claim.requested_by)] + ([("Accepted items to look at again", str(cleared))] if cleared else [])
         reply = cases.load(conn, claim.workspace, claim.submission).reply
         changed = [("Changed by the reply", in_words(c)) for c in reply.changes] or [("Changed by the reply", "Nothing")] if reply else []
         record.add(conn, claim.workspace, claim.submission, "Agents", "Prepared", *prepared_event(prepared, changed + extra))
         log("run_done", run=claim.id, submission=claim.submission, attempt=claim.attempt, model_calls=len(prepared.calls))
+
+
+LINKS = {"certain": "direct", "likely": "likely", "possible": "possible"}
+STATES = {"verified": "confirmed", "unverified": "not confirmed", "conflict": "documents disagree", "missing": "missing", "corrected": "corrected"}
 
 
 def _from(sources: list[Source]) -> str:
@@ -135,9 +139,9 @@ def prepared_event(p: Prepared, extra: list[tuple[str, str]] = []) -> tuple[str,
     summary = p.recommendation.summary
     return f"File prepared. Recommended: {summary[:1].lower()}{summary[1:]}", [
         *(("Reason", f"{r.text}{f' (guide {r.rule})' if r.rule else ''}") for r in p.recommendation.because),
-        *(("Finding", f"{f.headline}. {f.detail} Link to this file: {f.link}. Quotes {'checked' if f.quotes_checked else 'not checked'}. From: {_from(f.sources)}") for f in p.findings),
+        *(("Finding", f"{f.headline}. {f.detail} How closely linked: {LINKS[f.link]}. Source {'confirmed' if f.quotes_checked else 'not confirmed'}. From: {_from(f.sources)}") for f in p.findings),
         *(("Open item", f"{i.title}. {i.detail} From: {_from(i.sources)}") for i in p.items),
-        *(("Information", f"{f.label}: {f.value} ({f.state}). From: {_from(f.sources)}") for f in p.facts),
+        *(("Information", f"{f.label}: {f.value} ({STATES[f.state]}). From: {_from(f.sources)}") for f in p.facts),
         *(("Rule", f"{r.id} {r.title}: {r.result}. {r.because}") for r in p.rules),
         ("Appetite guide", f"Version {p.guide_version}"), ("Authority table", f"Version {p.authority_version}"),
-        ("Model", ", ".join(sorted({c.model for c in p.calls})) or "None"), ("SHA-256 of the full result", sha256(p.model_dump_json().encode()).hexdigest()), *extra]
+        ("AI model", ", ".join(sorted({c.model for c in p.calls})) or "None"), ("SHA-256 of the full result", sha256(p.model_dump_json().encode()).hexdigest()), *extra]

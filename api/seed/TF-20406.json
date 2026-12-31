@@ -664,8 +664,8 @@
     {
       "at": "2026-12-30T12:05:19.099+00:00",
       "actor": "Code",
-      "text": "Checked each value against its source",
-      "detail": "15 of 15 matched",
+      "text": "Checked each fact against the documents",
+      "detail": "15 of 15 confirmed",
       "outcome": "done"
     },
     {
@@ -686,7 +686,7 @@
       "at": "2026-12-30T12:05:19.099+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2, authority table 2.0",
+      "detail": "Version 4.2",
       "outcome": "done"
     },
     {
@@ -742,7 +742,7 @@
       "at": "2026-12-30T12:05:23.436+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 2233 Alabama Hwy Gadsden",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -819,14 +819,14 @@
       "at": "2026-12-30T12:05:27.756+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Colin Hale Brokerage",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:05:37.047+00:00",
       "actor": "Code",
-      "text": "Checked the agent's quotes",
-      "detail": "2 findings, none with a quote that doesn't match",
+      "text": "Double-checked the findings",
+      "detail": "2 findings, all confirmed",
       "outcome": "done"
     },
     {
@@ -846,15 +846,15 @@
     {
       "at": "2026-12-30T12:05:37.047+00:00",
       "actor": "Code",
-      "text": "Stopped before sending the email",
-      "detail": "A person has to send it",
+      "text": "The email is ready to review",
+      "detail": "A person decides whether to send it",
       "outcome": "stop"
     },
     {
       "at": "2026-12-30T12:05:37.047+00:00",
       "actor": "Code",
-      "text": "Stopped before the decision",
-      "detail": "An underwriter has to decide",
+      "text": "Ready for a decision",
+      "detail": "An underwriter decides",
       "outcome": "stop"
     }
   ],

@@ -14,7 +14,7 @@ This makes quiet changes detectable, not impossible. Someone with full control o
 
 The app's own database account can add entries but can't change or delete them, and the database refuses edits to the record. The chain is checked each time someone opens a record.
 
-"Check it yourself" on the record page repeats that check in the reader's own browser. "Download" gives the entries and the method, so an auditor can repeat it with their own tools. Neither can show that entries were cut off the end; the server's log is for that.
+"Check for changes" on the record page repeats that check in the reader's own browser. It can't show that entries were cut off the end; the server's log is for that. The page leaves out the fingerprints and file hashes to stay readable. An auditor can get them from `GET /api/submissions/ID/record`, and [the API notes](../api/server/README.md) give the method.
 
 When a broker replies, the record adds the new files, who added them, and what the reply changed. The earlier recommendation stays in the record.
 
@@ -24,7 +24,7 @@ When a broker replies, the record adds the new files, who added them, and what t
 - Only an underwriter can quote, decline or refer, and must say why.
 - Nobody can quote above their limit, or before accepting each open item.
 - Quoting when the guide says to decline takes a senior underwriter, recorded as an exception.
-- "Quotes checked" means the words are in the source. The underwriter still judges what they mean.
+- "The sources are confirmed" means the quoted words are in the source. The underwriter still judges what they mean.
 
 In this demo you choose who you are from a list, so names in the record prove nothing until sign-on is added.
 

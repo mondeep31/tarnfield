@@ -54,7 +54,7 @@ def test_malformed_requests(api, raw):
 def test_a_crash_shows_no_details(api, monkeypatch):
     monkeypatch.setattr("server.files.reference", lambda ref: 1 / 0)
     reply = api.get("/references/P-03")
-    assert reply.status_code == 500 and reply.json() == {"error": "Something went wrong on our side. Try again."}
+    assert reply.status_code == 500 and reply.json() == {"error": "Something went wrong. Try again."}
 
 
 def test_migrating_twice_changes_nothing(api, admin_url, settings):

@@ -58,7 +58,7 @@ export function Pdf({ data, source, onLocated }: { data: ArrayBuffer; source: So
     })().catch(() => live && setFailed(true));
     return () => { live = false; };
   }, [doc, source.file, source.page, source.quote]);
-  if (failed) return <p className="doc-note">This file can’t be shown here. Download the original instead.</p>;
+  if (failed) return <p className="doc-note">This file can’t be shown here. Download it to open it.</p>;
   if (!pages.length) return <p className="doc-note">Opening the file…</p>;
   return <div ref={box} className="pdf">{pages.map((p, i) => <PageView key={i} p={p} n={i + 1} of={pages.length} />)}</div>;
 }
@@ -87,7 +87,7 @@ function PageView({ p, n, of }: { p: Page; n: number; of: number }) {
     <section ref={holder} className="pdf-page" style={{ aspectRatio: `1 / ${p.ratio}` }} aria-label={`Page ${n} of ${of}`}>
       <canvas ref={canvas} aria-hidden="true" />
       {p.boxes.map((b, i) => <i key={i} className="pdf-hit" style={{ left: `${b.left * 100}%`, top: `${b.top * 100}%`, width: `${b.width * 100}%`, height: `${b.height * 100}%` }} />)}
-      <p className="sr">{p.text || "This page is an image with no readable text."}</p>
+      <p className="sr">{p.text || "This page is a picture, so its words can’t be read aloud."}</p>
     </section>
   );
 }

@@ -49,8 +49,8 @@ function verdict(s: Submission, p: Prepared, user: User): View {
   const mine = isUnderwriter(user) && s.owner === user.name;
   const asks = p.items.some((i) => i.ask) || p.findings.some((f) => f.ask);
   if (s.status === "decided" && last) return { badge: last.action === "quote" ? "Quoting" : "Declined", calm: true, note: <><b>{last.by}:</b> {last.note}</>, main: ["Open the record", "record"] };
-  if (running(s.run)) return { badge, note: "Agents are preparing this file again. This is the earlier version.", main: ["Watch the steps", "log"] };
-  if (s.status === "failed") return { badge, note: `The last run stopped, so this is the earlier version. ${s.run.error ?? ""}`, ...(user.role !== "Compliance" && !s.decisions.length && { main: ["Try again", "again"] as [string, Todo] }) };
+  if (running(s.run)) return { badge, note: "This file is being updated. You’re seeing the earlier version until it’s ready.", main: ["See progress", "log"] };
+  if (s.status === "failed") return { badge, note: `This file couldn’t be updated, so you’re seeing the earlier version. ${s.run.error ?? ""}`, ...(user.role !== "Compliance" && !s.decisions.length && { main: ["Try again", "again"] as [string, Todo] }) };
   if (user.role === "Compliance") return { badge, note: `No decision yet. With ${s.owner}.`, main: ["Open the record", "record"] };
   if (mine && s.status === "referred" && last) return { badge, note: <><b>{last.by} referred this to you:</b> {last.note}</>, main: ["Decide", "decide"] };
   if (mine && s.status === "ready") return quoteBlock(s.tiv, p.authority, user) && s.tiv !== null && p.recommendation.action !== "decline" && higher(user)
@@ -95,10 +95,10 @@ function Unprepared({ s, asked, nav, send }: { s: Submission; asked: boolean; na
   return (
     <div className="page record file">{nav}
       <header><p className="muted">{s.insured || s.id}{s.broker && `, from ${s.broker}`}</p>
-        <h1>{failed ? "This file could not be prepared" : waiting ? "Not prepared yet" : "Agents are reading this file"}</h1>
-        <p className="title-note">{failed ? s.run.error || "The agents could not finish." : waiting ? "The agents have not read this file." : "It opens here when it is ready. You can leave this page."}</p></header>
+        <h1>{failed ? "This file couldn’t be prepared" : waiting ? "Not prepared yet" : "Agents are reading this file"}</h1>
+        <p className="title-note">{failed ? s.run.error || "Something went wrong. Try again." : waiting ? "Start when you’re ready. It takes up to a minute." : "This takes up to a minute, and the file opens here when it’s ready. You can leave this page."}</p></header>
       {(failed || waiting) && <div className="after"><RunAgain s={s} send={send} label={failed ? "Try again" : "Prepare this file"} strong /></div>}
-      {(s.run.steps.length > 0 || !(failed || waiting)) && <section><h2>{failed ? "How far they got" : "Steps so far"}</h2><Steps run={s.run} /></section>}
+      {(s.run.steps.length > 0 || !(failed || waiting)) && <section><h2>{failed ? "What was done" : "Progress"}</h2><Steps run={s.run} /></section>}
     </div>
   );
 }
@@ -156,7 +156,7 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
     if (t === "refer" && draft.action !== "refer") setDraft({ ...draft, action: "refer", reason: "Over my authority", to: higher(user)!.name });
     setTimeout(() => { document.getElementById("decision")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); (document.getElementById("why") ?? document.querySelector<HTMLElement>("#decision input:enabled"))?.focus({ preventScroll: true }); }, 30);
   };
-  const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How agents prepared this" : side === "reply" ? `Reply from ${p.broker_contact || p.broker}` : "Documents";
+  const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How this was prepared" : side === "reply" ? `Reply from ${p.broker_contact || p.broker}` : "Documents";
   const mayReply = user.role === "Underwriting assistant" && !s.decisions.length && s.status !== "failed" && !running(s.run);
   return (
     <div className={side ? "work open" : "work"}>
@@ -182,12 +182,12 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
         <div className="two">
           <div>
             {s.reply && !running(s.run) && <section className="changed"><h2 className="split">What the broker’s reply changed<small>{when(s.reply.at)}</small></h2><Changes list={s.reply.changes} now={p.recommendation.summary} links={links} /></section>}
-            <section><h2 className="split">Found by the agent{p.findings.length > 0 && <small>{p.findings.every((f) => f.quotes_checked) ? "Quotes are checked. Conclusions are not." : "Conclusions are not checked."}</small>}</h2>
+            <section><h2 className="split">Found by the AI agent{p.findings.length > 0 && <small>{p.findings.every((f) => f.quotes_checked) ? "The sources are confirmed. What they mean is for you to judge." : "Some sources aren’t confirmed. Check them before you rely on this."}</small>}</h2>
               {p.findings.length ? <ul className="items">{p.findings.map((f) => {
                 const on = open === "f:" + f.id, extra = f.rules.filter((r) => !f.sources.some((x) => x.file === r)).map(guide);
                 return <li key={f.id}>
-                  <div className="item"><button aria-expanded={on} onClick={() => toggle("f:" + f.id, places(f.sources)[0])}><em>{LINK[f.link][0]}</em><span>{f.headline}</span></button>{!f.quotes_checked && <span className="meta">Quotes not checked</span>}</div>
-                  {on && <div className="item-more"><p>{f.detail}</p><p className="muted">{LINK[f.link][1]}{!f.quotes_checked && ` Some quotes could not be found. ${f.problem}`}</p>
+                  <div className="item"><button aria-expanded={on} onClick={() => toggle("f:" + f.id, places(f.sources)[0])}><em>{LINK[f.link][0]}</em><span>{f.headline}</span></button>{!f.quotes_checked && <span className="meta">Source not confirmed</span>}</div>
+                  {on && <div className="item-more"><p>{f.detail}</p><p className="muted">{LINK[f.link][1]}{!f.quotes_checked && " We couldn’t confirm the source, so check it yourself."}</p>
                     {f.ask && <p><b>Ask the broker:</b> {f.ask}</p>}{links([...f.sources, ...extra])}</div>}
                 </li>;
               })}</ul> : <p className="empty small">Nothing beyond the open items.</p>}</section>
@@ -217,10 +217,10 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
           <div className="rail">
             <section><h2>{deciding && s.status === "referred" ? "Why it was referred" : "Recommendation"}</h2>{!(deciding && s.status === "referred") && <p><b>{p.recommendation.summary}</b></p>}
               <ul className="why">{p.recommendation.because.map((b, i) => <li key={i}>{b.sources[0] ? <button className="fig" title={`${b.text} ${b.rule ?? ""}`} onClick={() => show(b.sources[0])}>{b.short[0]?.toUpperCase() + b.short.slice(1)}</button> : <span title={b.text}>{b.short}</span>}</li>)}</ul>
-              <button className="link" onClick={() => reveal("log")}>How agents prepared this</button>
+              <button className="link" onClick={() => reveal("log")}>How this was prepared</button>
               {mayReply && s.status !== "broker" && <p><button className="link" onClick={() => reveal("reply")}>Add a reply from the broker</button></p>}
               {s.status === "broker" && <p><button className="link" onClick={() => reveal("email")}>See the email to the broker</button></p>}</section>
-            {events.length > 0 && <section><h2>Activity</h2><ol className="activity">{activity(events).map(({ e, n }) => { const auto = e.kind === "Prepared" || e.seq === 1; return <li key={e.seq}><p>{e.kind === "Prepared" ? "Agents prepared the file" : e.kind === "Received" && e.seq === 1 ? `Received from ${s.broker}` : n > 1 ? `Accepted ${n} open items` : e.text}</p><p className="meta">{auto ? "" : `${e.actor}, `}{when(e.at)}</p></li>; })}</ol></section>}
+            {events.length > 0 && <section><h2>Activity</h2><ol className="activity">{activity(events).map(({ e, n }) => { const auto = e.kind === "Prepared" || e.seq === 1; return <li key={e.seq}><p>{e.kind === "Prepared" ? "File prepared" : e.kind === "Received" && e.seq === 1 ? `Received from ${s.broker}` : n > 1 ? `Accepted ${n} open items` : e.text}</p><p className="meta">{auto ? "" : `${e.actor}, `}{when(e.at)}</p></li>; })}</ol></section>}
             <section><h2>Details</h2><dl className="details"><dt>Broker</dt><dd>{p.broker}</dd><dt>Business</dt><dd>{p.business}</dd>{cover && <><dt>Cover</dt><dd>{cover}</dd></>}{rate && <><dt>Target rate</dt><dd>{rate} per $100</dd></>}{expiring && <><dt>Expiring</dt><dd>{expiring}</dd></>}<dt>Effective</dt><dd>{p.effective}</dd>{s.status !== "decided" && <><dt>Can quote</dt><dd>{p.authority ?? "Nobody"}</dd></>}<dt>With</dt><dd>{s.owner}</dd><dt>File</dt><dd>{s.id}</dd></dl></section>
           </div>
         </div>

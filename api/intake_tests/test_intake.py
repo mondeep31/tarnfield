@@ -71,7 +71,7 @@ def test_what_was_converted_and_left_out_is_reported(tmp_path):
     with_logo = b"MIME-Version: 1.0\nSubject: Insurance policy\nContent-Type: multipart/mixed; boundary=LOGO\n\n--LOGO\nContent-Type: text/plain\n\nInsurance policy\n" + logo[1:]
     with receive.received(tmp_path, [("a.eml", io.BytesIO(message)), ("b.eml", io.BytesIO(with_logo))]) as result:
         done = {f.name: f.done for f in result.files}
-    assert done == {"a.eml": "Email turned into text.", "photo.jpg": "Picture turned into a PDF.", "b.eml": "Email turned into text. Not used: logo.png."}
+    assert done == {"a.eml": "Email.", "photo.jpg": "Picture.", "b.eml": "Email. Not used: logo.png."}
 
 
 def test_xlsx_keeps_values_in_place(send):
@@ -136,7 +136,7 @@ def test_a_text_file_that_looks_like_an_email_keeps_its_headers(send):
     ("a.txt", b"Dear diary, today I went to the sea.", "couldn't find an insurance document"),
     ("a.eml", make.eml(attachments=[("invoice.pdf", EXE)]), "attachment \"invoice.pdf\" was refused"),
     ("a.msg", make.msg(WORDS, [("setup.exe", EXE)]), "attachment \"setup.exe\" was refused"),
-    ("a.eml", make.eml(inner=make.eml(inner=make.eml())), "holds another"),
+    ("a.eml", make.eml(inner=make.eml(inner=make.eml())), "too many emails inside"),
 ], ids=lambda v: v if isinstance(v, str) and len(v) < 40 else "")
 def test_refused(refused, name, data, problem):
     refused(name, data, problem)
@@ -147,10 +147,10 @@ BOOK = make.xlsx(ROWS[:2])
 
 @pytest.mark.parametrize("changes, problem", [
     ({"xl/vbaProject.bin": b"macro"}, "macros"),
-    ({"xl/worksheets/bomb.xml": b"\0" * 20_000_000}, "unpacks to far more"),
-    ({"xl/sharedStrings.xml": b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><sst>&a;</sst>'}, "instructions"),
-    ({"xl/sharedStrings.xml": '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE x>'.encode("utf-16")}, "instructions"),
-    ({"xl/_rels/x.rels": b'<Relationships><Relationship Id="1" Type="http://x/attachedTemplate" Target="https://evil.example/t" TargetMode="External"/></Relationships>'}, "another computer"),
+    ({"xl/worksheets/bomb.xml": b"\0" * 20_000_000}, "couldn't open this file safely"),
+    ({"xl/sharedStrings.xml": b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><sst>&a;</sst>'}, "couldn't open this file safely"),
+    ({"xl/sharedStrings.xml": '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE x>'.encode("utf-16")}, "couldn't open this file safely"),
+    ({"xl/_rels/x.rels": b'<Relationships><Relationship Id="1" Type="http://x/attachedTemplate" Target="https://evil.example/t" TargetMode="External"/></Relationships>'}, "kept somewhere else"),
     ({"xl/workbook.xml": b"<broken"}, "damaged"),
 ], ids=["macros", "zip bomb", "entity", "entity in utf-16", "remote template", "broken"])
 def test_refused_spreadsheets(refused, changes, problem):

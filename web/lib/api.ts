@@ -12,10 +12,10 @@ async function call(path: string, user: string, method = "GET", body?: unknown):
   if (first) await first;
   const sent = fetch("/api" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   first ??= sent.catch(() => null);
-  const res = await sent.catch(() => { throw new ApiError(0, "The server can’t be reached. Check your connection and try again."); });
+  const res = await sent.catch(() => { throw new ApiError(0, "We couldn’t connect. Check your connection and try again."); });
   if (res.ok) return res;
   const json = await res.json().catch(() => ({}));
-  throw new ApiError(res.status, typeof json.error === "string" ? json.error : "Something went wrong on the server. Try again.");
+  throw new ApiError(res.status, typeof json.error === "string" ? json.error : "Something went wrong. Try again.");
 }
 export const api = async <T,>(path: string, user: string, method?: string, body?: unknown) => (await call(path, user, method, body)).json() as Promise<T>;
 /** The server recomputes the chain of entries on every read and says whether it still holds. */

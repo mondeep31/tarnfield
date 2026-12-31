@@ -23,7 +23,7 @@ export function upload(files: File[], user: string, onSent: (share: number) => v
     x.onerror = () => no(new ApiError(0, "The files didn’t arrive. Check your connection and try again."));
     x.onabort = () => no(new ApiError(0, "Stopped. Nothing was saved."));
     x.onload = () => {
-      const r = x.response as { error?: unknown; files?: unknown } | null, text = typeof r?.error === "string" ? r.error : "Something went wrong on the server. Try again.";
+      const r = x.response as { error?: unknown; files?: unknown } | null, text = typeof r?.error === "string" ? r.error : "Something went wrong. Try again.";
       if (x.status < 300 && r) ok(r as unknown as Submission);
       else no(Array.isArray(r?.files) ? new Refused(text, r.files) : new ApiError(x.status, text));
     };

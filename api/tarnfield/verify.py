@@ -64,14 +64,14 @@ def typed(value: str, kind: Kind) -> tuple[str | int | date, str]:
     """The value in its own type, and what is wrong with it if it can't be read as one."""
     if kind == "number":
         digits = re.sub(r"[$%,\s]", "", value)
-        return (int(digits), "") if digits.isdecimal() else (value, "Not a whole number")
+        return (int(digits), "") if digits.isdecimal() else (value, "This should be a whole number")
     if kind == "date":
         try:
             return date.fromisoformat(value), ""
         except ValueError:
-            return value, "Not a date"
+            return value, "This should be a date"
     if kind == "yes_no":
-        return value.lower(), "" if value.lower() in ("yes", "no") else "Not a yes or no"
+        return value.lower(), "" if value.lower() in ("yes", "no") else "This should be a yes or no"
     return value, ""
 
 
@@ -105,7 +105,7 @@ def check(id: str, q: Quoted, doc: Document) -> Fact:
     if inside:
         fact.state = "verified"
     else:
-        fact.problem = SCAN_DIFFERS if scanned else "The quoted words don't clearly say this"
+        fact.problem = SCAN_DIFFERS if scanned else "The document doesn't clearly say this"
     return fact
 
 
@@ -138,11 +138,11 @@ def loss_line(id: str, x: Loss, doc: Document) -> LossLine:
     if problem:
         pass
     elif not {x.paid, x.expenses, x.reserved} - {0} <= numbers(printed) or day not in dates(printed):
-        fact.problem = "The line does not contain these amounts and date"
+        fact.problem = "The amounts or the date don't match the document"
     elif max(amounts(printed), default=0) > incurred:
-        fact.problem = f"The line shows a larger amount than the {dollars(incurred)} read from it"
+        fact.problem = f"The document shows a larger amount than {dollars(incurred)}"
     elif x.open != says_open or (x.reserved and not x.open):
-        fact.problem = "The line's open or closed status does not match"
+        fact.problem = "It isn't clear whether this loss is open or closed"
     else:
         fact.state = "verified"
     if fact.problem and x.page in doc.scans and not problem:
@@ -156,12 +156,12 @@ def printed_total(answer: LossRuns, doc: Document) -> str:
     incurred = sum(x.paid + x.expenses + x.reserved for x in answer.losses)
     readings = [t for n in range(1, len(doc.pages) + 1) for t in (doc.second_readings.get(n, []) if n in doc.scans else doc.texts(n))]
     if not answer.losses:
-        return "" if any(re.search(NOTHING_REPORTED, t, re.I) for t in readings) else "No losses were read, and the document does not say there were none"
+        return "" if any(re.search(NOTHING_REPORTED, t, re.I) for t in readings) else "No losses were found, but the document doesn't say there were none"
     rows = [numbers(row) for t in readings for row in t.splitlines() if re.search(r"\btotals?\b", CELL.sub("", row), re.I)]
     rows = [r for r in rows if r - {0}]
     if not rows:
-        return "No printed total to check the losses against"
-    return "" if any(columns <= r or incurred in r for r in rows) else "The losses do not add up to the printed total"
+        return "The document gives no total to check the losses against"
+    return "" if any(columns <= r or incurred in r for r in rows) else "The losses don't add up to the total in the document"
 
 
 def loss_runs(answer: LossRuns, doc: Document) -> tuple[dict[str, Fact], Losses]:
@@ -180,7 +180,7 @@ def loss_runs(answer: LossRuns, doc: Document) -> tuple[dict[str, Fact], Losses]
         if not trouble and {p.year, p.premium} <= numbers(printed):
             premiums[p.year] = p.premium
         else:
-            premium_problems.append(f"The premium for {p.year} was not found on the page")
+            premium_problems.append(f"The premium for {p.year} couldn't be found on the page")
     if scanned := next((x.fact.problem for x in lines if x.fact.on_scan), None):
         problems = [scanned]
     elif total_problem and doc.scans and not doc.second_readings:
@@ -214,7 +214,7 @@ def combine_losses(runs: list[tuple[dict[str, Fact], Losses]]) -> tuple[dict[str
         premium_problems += [run.premium_problem] if run.premium_problem else []
     # Two losses on one day in one run are real, so counting by date would drop one.
     if any(len({x.date for x in run.lines}) < len(run.lines) for _, run in runs):
-        problems.append("Two losses share a date, so the loss runs could not be combined with certainty")
+        problems.append("Two losses share a date, so check that none is counted twice")
     kept = sorted(lines.values(), key=lambda x: x.date)
     incurred = Fact("incurred", sum(x.incurred for x in kept), "unverified" if problems else "verified", ". ".join(dict.fromkeys(problems)), [s for _, run in runs for s in run.incurred.sources])
     # The oldest valuation decides whether the loss runs are recent enough.

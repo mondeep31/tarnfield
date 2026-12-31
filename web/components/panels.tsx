@@ -89,12 +89,12 @@ export function Email({ s, send }: { s: Ready; send: Send }) {
       setBusy(true); const wrong = await send("/broker-email", { items: every.map((i) => i.id).filter((x) => picked.includes(x)), body: text }); setBusy(false);
       setProblem(wrong); if (!wrong) setDraft(EMPTY_LETTER);
     }}>
-      {!can && <p className="meta">Not sent. An underwriting assistant sends broker emails.</p>}
-      {group("Ask about open items", items)}{group("Ask about what the agent found", found)}
-      {draft.text !== null && <p className="meta">You edited the message, so the lists are locked. <button type="button" className="link" onClick={() => setDraft({ ...draft, text: null })}>Undo my edits</button></p>}
+      {!can && <p className="meta">This hasn’t been sent. An underwriting assistant sends emails to brokers.</p>}
+      {group("Ask about open items", items)}{group("Ask about what the AI agent found", found)}
+      {draft.text !== null && <p className="meta">You’ve edited the message. To change the questions, undo your edits first. <button type="button" className="link" onClick={() => setDraft({ ...draft, text: null })}>Undo my edits</button></p>}
       <dl className="details letter-head"><dt>To</dt><dd>{mail.to}</dd><dt>Subject</dt><dd>{mail.subject}</dd></dl>
       <label className="field">Message<textarea rows={17} value={text} readOnly={!can} onChange={(e) => setDraft({ picked, text: e.target.value })} /></label>
-      {can && <div className="submit"><button className="button primary" disabled={!picked.length || !text.trim() || busy}>{busy ? "Sending…" : "Send to broker"}</button><span className="meta">{picked.length ? "Simulated. No email leaves the system." : "Choose at least one question"}</span></div>}
+      {can && <div className="submit"><button className="button primary" disabled={!picked.length || !text.trim() || busy}>{busy ? "Sending…" : "Send to broker"}</button><span className="meta">{picked.length ? "This is a demo, so no email is really sent." : "Choose at least one question"}</span></div>}
       <Wrong text={problem} />
     </form>
   );
@@ -107,11 +107,11 @@ export function BrokerReply({ s, done }: { s: Ready; done: (s: Submission) => vo
   const pasted = useMemo(() => (text.trim() ? [new File([text], "Broker reply.txt", { type: "text/plain" })] : []), [text]);
   return (
     <div className="side-pad reply">
-      <p>Add what the broker sent back. The agents then prepare the file again and show what changed.</p>
+      <p>Add what the broker sent back. We’ll update the file and show you what changed.</p>
       {s.prepared.email.body && <details><summary>What was asked</summary><pre className="letter-text">{s.prepared.email.body}</pre></details>}
       <SendFiles replyTo={s.id} label="Add reply" more={pasted} examples={example ? [{ id: s.id, name: example.name }] : []} load={fetchReply} done={(x) => { setText(""); done(x); }}>
         <label className="field">Or paste the broker’s message<textarea rows={5} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <p className="meta after">In a message, the agents look for alcohol’s share of receipts, kitchen fire suppression and dust analysis. For other answers, add the document or correct the fact yourself.</p>
+        <p className="meta after">From a typed message, we can pick out alcohol sales, kitchen fire suppression and dust analysis. For anything else, add the document or correct the fact yourself.</p>
       </SendFiles>
     </div>
   );
@@ -124,14 +124,14 @@ export function Steps({ run, fallback = [] }: { run: Run; fallback?: Run["steps"
   return (
     <ol className="log" aria-live={running(run) ? "polite" : undefined}>
       {steps.map((x, i) => (
-        <li key={i} className={x.outcome}><time dateTime={x.at}>{since(steps[0].at, x.at)}</time><div><b>{x.text}</b>{x.detail && <p>{x.detail}</p>}</div><span>{x.outcome === "stop" ? "Needs a person" : x.actor}</span></li>
+        <li key={i} className={x.outcome}><time dateTime={x.at}>{since(steps[0].at, x.at)}</time><div><b>{x.text}</b>{x.detail && <p>{x.detail}</p>}</div>{x.outcome === "stop" && <span>Needs a person</span>}</li>
       ))}
       {running(run) && <li className="now"><time /><div><b>{run.state === "queued" ? "Waiting to start" : "Working on the next step…"}</b></div></li>}
     </ol>
   );
 }
 
-export function RunAgain({ s, send, label = "Run again", strong }: { s: Submission; send: Send; label?: string; strong?: boolean }) {
+export function RunAgain({ s, send, label = "Prepare again", strong }: { s: Submission; send: Send; label?: string; strong?: boolean }) {
   const user = useUser();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -140,11 +140,11 @@ export function RunAgain({ s, send, label = "Run again", strong }: { s: Submissi
 }
 
 export function RunLog({ s, send }: { s: Ready; send: Send }) {
-  const p = s.prepared, models = [...new Set(p.calls.map((c) => c.model))].join(", ");
+  const p = s.prepared;
   return (
     <div className="side-pad">
-      <div className="again"><div>{running(s.run) ? <p className="meta">Preparing this file again. The page shows the earlier version until it is done.</p>
-        : <p className="meta">{p.calls.length > 0 && `${p.calls.length} model calls to ${models}. `}Guide {p.guide_version}, authority table {p.authority_version}.</p>}</div><RunAgain s={s} send={send} /></div>
+      <div className="again"><div>{running(s.run) ? <p className="meta">This file is being updated. You’re seeing the earlier version until it’s ready.</p>
+        : <p className="meta">Checked against version {p.guide_version} of the appetite guide.</p>}</div><RunAgain s={s} send={send} /></div>
       <Steps run={s.run} fallback={p.steps} />
     </div>
   );

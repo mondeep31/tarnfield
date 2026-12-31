@@ -56,14 +56,14 @@ def test_a_dropped_loss_is_caught():
     answers = calloway()
     answers["loss_runs"].losses.pop(3)
     c = case("TF-20418", answers)
-    assert "do not add up to the printed total" in problems(c)
+    assert "don't add up to the total" in problems(c)
     assert results(c)["L-06"] == "not met"  # No large loss is left, but that can't be trusted
 
 
 def test_an_open_loss_read_as_closed_is_caught():
     answers = calloway()
     answers["loss_runs"].losses[3].open = False
-    assert "open or closed status" in problems(case("TF-20418", answers))
+    assert "open or closed" in problems(case("TF-20418", answers))
 
 
 def test_a_reserve_left_out_of_a_loss_is_caught():

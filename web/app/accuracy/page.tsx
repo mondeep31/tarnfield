@@ -22,8 +22,8 @@ function Results({ title, note, rows, t }: { title: string; note: string; rows: 
   return (
     <section className="after"><h2>{title}</h2><p className="meta">{note}</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={title}><table>
-        <thead><tr><th>File</th><th className="num">Facts right</th><th className="num">Wrong, shown as checked</th><th className="num">Left for a person</th><th className="num">Open items missed</th><th className="num">Past records found</th><th className="num">Recommendation right</th></tr></thead>
-        <tbody>{rows.map((s) => <tr key={s.id}><td><b>{plain(s.id)}</b><p className="meta">{s.tests}</p>{s.runs.some((r) => r.error) && <p className="error">{s.runs.filter((r) => r.error).length} of {s.runs.length} runs gave no result</p>}</td>
+        <thead><tr><th>File</th><th className="num">Facts right</th><th className="num">Wrong, but shown as confirmed</th><th className="num">Left for a person</th><th className="num">Problems missed</th><th className="num">Past records found</th><th className="num">Recommendation right</th></tr></thead>
+        <tbody>{rows.map((s) => <tr key={s.id}><td><b>{plain(s.id)}</b><p className="meta">{s.tests}</p>{s.runs.some((r) => r.error) && <p className="error">{s.runs.filter((r) => r.error).length} of {s.runs.length} tests gave no result</p>}</td>
           {line({ facts: `${sum(s.runs, (r) => r.facts_right)} of ${sum(s.runs, (r) => r.facts_total)}`, silent: sum(s.runs, (r) => r.wrongly_verified.length), person: sum(s.runs, (r) => r.needs_a_person.length), items: sum(s.runs, (r) => r.items_missed.length),
             found: s.must_find.length ? `${s.must_find.length * s.runs.length - sum(s.runs, (r) => r.must_find_missed.length)} of ${s.must_find.length * s.runs.length}` : "None to find", action: `${sum(s.runs, (r) => Number(r.action_right))} of ${s.runs.length}` })}</tr>)}</tbody>
         <tfoot><tr><th scope="row">All files</th>{line({ facts: `${t.facts_right} of ${t.facts_total}`, silent: t.wrongly_verified, person: t.needs_a_person, items: t.items_missed, found: `${finds - t.must_find_missed} of ${finds}`, action: `${t.action_right} of ${t.runs}` })}</tr></tfoot>
@@ -41,9 +41,9 @@ export default function AccuracyPage() {
   return (
     <div className="page accuracy">
       <h1>Accuracy</h1>
-      <p className="title-note">Results from the real model, compared with an answer key for each file. Measured {day(data.measured_at)}. Every file is invented, and {data.runs_each === 1 ? "each was run once" : `each was run ${data.runs_each} times`}, so this is a start, not proof.</p>
-      <Results title="Sample submissions" note="The files in this demo. The system was built with these in view." rows={data.submissions.filter((s) => s.runs.length)} t={data.totals} />
-      {data.formats && <Results title="Uploads in other formats" note={`Scans, photos and unfamiliar layouts. The scans and photos are simulated, so real ones will be harder. ${good.length} of ${refused.length} uploads that are not insurance were refused.`} rows={uploads.filter((u) => !u.refuse)} t={data.formats.totals} />}
+      <p className="title-note">We tested the AI on files where we already knew the right answers, on {day(data.measured_at)}. Every file is invented and {data.runs_each === 1 ? "was tested once" : `was tested ${data.runs_each} times`}, so this is a good sign, not proof.</p>
+      <Results title="Sample submissions" note="The sample files in this app. We used them while building it, so real files will be harder." rows={data.submissions.filter((s) => s.runs.length)} t={data.totals} />
+      {data.formats && <Results title="Uploads in other formats" note={`Scans, photos and layouts it had not seen before. We made the scans and photos ourselves, so real ones will be harder. It also turned away ${good.length} of ${refused.length} files that had nothing to do with insurance.`} rows={uploads.filter((u) => !u.refuse)} t={data.formats.totals} />}
     </div>
   );
 }

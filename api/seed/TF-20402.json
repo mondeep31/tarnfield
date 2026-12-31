@@ -839,8 +839,8 @@
     {
       "at": "2026-12-30T12:04:51.957+00:00",
       "actor": "Code",
-      "text": "Checked each value against its source",
-      "detail": "17 of 17 matched",
+      "text": "Checked each fact against the documents",
+      "detail": "17 of 17 confirmed",
       "outcome": "done"
     },
     {
@@ -861,7 +861,7 @@
       "at": "2026-12-30T12:04:51.957+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2, authority table 2.0",
+      "detail": "Version 4.2",
       "outcome": "done"
     },
     {
@@ -903,7 +903,7 @@
       "at": "2026-12-30T12:04:57.550+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 00-9014372",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -966,7 +966,7 @@
       "at": "2026-12-30T12:05:00.617+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Corwin Partners Martin Oduya",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -1000,8 +1000,8 @@
     {
       "at": "2026-12-30T12:05:12.843+00:00",
       "actor": "Code",
-      "text": "Checked the agent's quotes",
-      "detail": "2 findings, none with a quote that doesn't match",
+      "text": "Double-checked the findings",
+      "detail": "2 findings, all confirmed",
       "outcome": "done"
     },
     {
@@ -1021,15 +1021,15 @@
     {
       "at": "2026-12-30T12:05:12.843+00:00",
       "actor": "Code",
-      "text": "Stopped before sending the email",
-      "detail": "A person has to send it",
+      "text": "The email is ready to review",
+      "detail": "A person decides whether to send it",
       "outcome": "stop"
     },
     {
       "at": "2026-12-30T12:05:12.843+00:00",
       "actor": "Code",
-      "text": "Stopped before the decision",
-      "detail": "An underwriter has to decide",
+      "text": "Ready for a decision",
+      "detail": "An underwriter decides",
       "outcome": "stop"
     }
   ],

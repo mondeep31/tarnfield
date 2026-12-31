@@ -70,7 +70,7 @@ class Reader:
                 return reply.parsed_output
             if reply.stop_reason == "refusal":
                 break
-        raise ReadError(f"{step} did not work. A person needs to read this file.")
+        raise ReadError(f"{step} didn't work. Try again, or read the documents yourself.")
 
     async def sort(self, docs: list[Document]) -> list[tuple[DocKind, Document]]:
         """Every document to read, by kind. A file can hold several kinds, and several files can be of one kind."""
@@ -82,7 +82,7 @@ class Reader:
         answer = await self._ask("Sorting the files", Sorting, content)
         by_name = {d.name: d for d in docs}
         if sorted(f.file for f in answer.files) != sorted(by_name):
-            raise ReadError("The files could not be sorted. A person needs to say which is which.")
+            raise ReadError("We couldn't tell which document is which. Try again, or read the documents yourself.")
         found = []
         for f in answer.files:
             by_name[f.file].kind = f.kind

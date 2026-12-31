@@ -31,14 +31,14 @@ class Submission:
         self.words: set[str] = set()
 
     DONE = {
-        "pdf": "PDF copied page by page. Scripts, links and attached files were left out.",
-        "xlsx": "Excel file copied as values. Formulas, links and comments were left out.",
-        "xls": "Old Excel file turned into .xlsx, values only.",
-        "csv": "CSV file turned into .xlsx.",
-        "docx": "Word file turned into text. Pictures in it were not read.",
-        "txt": "Text file copied.",
-        "eml": "Email turned into text.",
-        "msg": "Outlook message turned into text.",
+        "pdf": "PDF. Links and attached files were left out.",
+        "xlsx": "Excel file. Formulas, links and comments were left out.",
+        "xls": "Older Excel file. Formulas, links and comments were left out.",
+        "csv": "CSV file.",
+        "docx": "Word file. Pictures in it were not read.",
+        "txt": "Text file.",
+        "eml": "Email.",
+        "msg": "Outlook email.",
     }
 
     def add(self, path: Path, name: str, depth: int = 0, inside: str = "") -> None:
@@ -67,11 +67,11 @@ class Submission:
             case _:
                 self._count_pages(pictures.to_pdf(path, kind, target))
                 self.unread = True
-        self._keep(path, name, target, inside, self.DONE.get(kind, "Picture turned into a PDF."))
+        self._keep(path, name, target, inside, self.DONE.get(kind, "Picture."))
 
     def _add_mail(self, path: Path, name: str, kind: str, depth: int, inside: str) -> None:
         if depth > 1:
-            raise Problem("This email holds an email that holds another. Send the inner one separately.")
+            raise Problem("There are too many emails inside this one. Send the inner email separately.")
         message = mail.open_eml(path) if kind == "eml" else mail.open_msg(path)
         target = self._target(name, ".txt")
         self._write_text(target, message.text)

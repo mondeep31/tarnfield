@@ -46,25 +46,25 @@ async def prepare(folder: Path, client: anthropic.AsyncAnthropic, on_step: OnSte
 async def describe_checks(case: Case, items: list[Item], log: StepLog) -> None:
     given = [f for f in case.facts.values() if f.state != "missing"]
     unsure = [f for f in given if f.state == "unverified"]
-    await log.add("Code", "Checked each value against its source", f"{len(given) - len(unsure)} of {len(given)} matched", "flag" if unsure else "done")
+    await log.add("Code", "Checked each fact against the documents", f"{len(given) - len(unsure)} of {len(given)} confirmed", "flag" if unsure else "done")
     if case.schedule:
         await log.add("Code", "Added up the schedule", case.schedule.total.problem or f"${case.schedule.total.value:,} across {count(len(case.places), 'location')}", "flag" if case.schedule.total.problem else "done")
     await log.add("Code", "Compared the documents", count(len(items), "open item") if items else "No open items", "flag" if items else "done")
-    await log.add("Code", "Applied the appetite guide", f"Version {guide.VERSION}, authority table {guide.AUTHORITY_VERSION}")
+    await log.add("Code", "Applied the appetite guide", f"Version {guide.VERSION}")
 
 
 async def finish(case: Case, files: list[Document], found: Investigation, calls: list[ModelCall], log: StepLog) -> Prepared:
     """Everything after the agent has stopped. Pure code."""
     items, rules, reported = open_items(case), apply_rules(case), findings.present(found.findings, files)
     unchecked = [f for f in reported if not f.quotes_checked]
-    await log.add("Code", "Checked the agent's quotes", f"{count(len(reported), 'finding')}, {len(unchecked) or 'none'} with a quote that doesn't match", "flag" if unchecked else "done")
+    await log.add("Code", "Double-checked the findings", f"{len(unchecked)} of {count(len(reported), 'finding')} couldn't be confirmed" if unchecked else f"{count(len(reported), 'finding')}{', all' if len(reported) > 1 else ''} confirmed" if reported else "No findings", "flag" if unchecked else "done")
     if earlier := findings.earlier_decline(reported, case):
         rules.append(earlier)
     gate = settle(case, rules)
     await log.add("Code", "Worked out the recommendation", f"{gate.action.capitalize()}. " + (f"Can be quoted by: {gate.authority.lower()}" if gate.authority else "Nobody can quote it"))
-    await log.add("Code", "Drafted the broker email", f"{count(sum(bool(x.ask) for x in (*items, *reported)), 'question')}")
-    await log.add("Code", "Stopped before sending the email", "A person has to send it", "stop")
-    await log.add("Code", "Stopped before the decision", "An underwriter has to decide", "stop")
+    await log.add("Code", "Drafted the broker email", count(asks, "question") if (asks := sum(bool(x.ask) for x in (*items, *reported))) else "No questions to ask")
+    await log.add("Code", "The email is ready to review", "A person decides whether to send it", "stop")
+    await log.add("Code", "Ready for a decision", "An underwriter decides", "stop")
     return present(case, gate, items, reported, [File(name=d.name, kind=d.kind) for d in files], log.steps, calls)
 
 

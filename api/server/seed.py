@@ -19,7 +19,7 @@ from .logs import log
 from .people import USERS, User
 from .settings import Settings
 
-SETUP = ("Origin", "Part of the demo's starting state")
+SETUP = ("Origin", "Part of the sample data")
 
 
 @dataclass(frozen=True)

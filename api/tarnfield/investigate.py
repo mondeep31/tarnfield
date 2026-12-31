@@ -151,16 +151,16 @@ def in_words(name: str, asked: dict, result: str, failed: bool) -> tuple[str, st
     match name:
         case "search_records":
             hits = 0 if failed or result == "No records match" else len(result.splitlines())
-            return f"Searched past submissions for {asked.get('query', '')}", count(hits, "record") + " to look at" if hits else "No records match"
+            return f"Searched past submissions for {asked.get('query', '')}", count(hits, "record") + " to look at" if hits else "Nothing found"
         case "open_record":
             record = RECORDS.get(asked.get("id", ""))
-            return f"Opened {asked.get('id', 'a record')}", f"{record['name']}: {record['status']}" if record else result
+            return f"Opened {asked.get('id', 'a record')}", f"{record['name']}: {record['status']}" if record else "Nothing found"
         case "open_guide_section":
             section = guide.SECTIONS.get(asked.get("id", ""))
-            return f"Looked up guide section {asked.get('id', '')}", section[0] if section else result
+            return f"Looked up guide section {asked.get('id', '')}", section[0] if section else "Nothing found"
         case "open_document":
-            return f"Read {asked.get('file', 'a file')}", result if failed else f"Page {asked.get('page', 1)}"
-    return "Asked for something it can't do", result
+            return f"Read {asked.get('file', 'a file')}", "This page was already read" if failed else f"Page {asked.get('page', 1)}"
+    return "Skipped a step", ""
 
 
 def brief(case: Case, items: list[Item], rules: list[Rule]) -> str:
@@ -192,7 +192,7 @@ async def investigate(client: anthropic.AsyncAnthropic, known: str, docs: list[D
                 betas=["server-side-fallback-2026-07-01"], fallbacks="default",
             )
         except ValidationError as e:
-            raise ReadError("The investigation was cut short. Prepare this file again.") from e
+            raise ReadError("Preparing this file stopped partway. Try again.") from e
         u = reply.usage
         out.calls.append(ModelCall(step=f"Investigating, turn {turn}", model=reply.model, request_id=reply._request_id, output_tokens=u.output_tokens,
                                    input_tokens=u.input_tokens + (u.cache_creation_input_tokens or 0) + (u.cache_read_input_tokens or 0)))
@@ -200,7 +200,7 @@ async def investigate(client: anthropic.AsyncAnthropic, known: str, docs: list[D
             out.findings = [desk.check(f) for f in reply.parsed_output.findings]
             return out
         if reply.stop_reason != "tool_use":
-            raise ReadError("The investigation stopped early. Prepare this file again.")
+            raise ReadError("Preparing this file stopped partway. Try again.")
         results = []
         for block in reply.content:
             if block.type != "tool_use":
@@ -213,4 +213,4 @@ async def investigate(client: anthropic.AsyncAnthropic, known: str, docs: list[D
             await log.add("Agent", *in_words(block.name, dict(block.input), text, failed))
             results.append({"type": "tool_result", "tool_use_id": block.id, "content": text, "is_error": failed})
         messages += [{"role": "assistant", "content": reply.content}, {"role": "user", "content": results}]
-    raise ReadError("The investigation did not finish. Prepare this file again.")
+    raise ReadError("Preparing this file stopped partway. Try again.")

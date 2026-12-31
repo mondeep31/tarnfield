@@ -173,7 +173,7 @@ def add_reading_routes(app: FastAPI) -> None:
     @app.get("/api/accuracy")
     def accuracy(settings: Config) -> Response:
         path = settings.seed / "accuracy.json"
-        need(path.is_file(), 404, "Accuracy has not been measured yet.")
+        need(path.is_file(), 404, "There are no accuracy results yet.")
         return Response(json.dumps(json.loads(path.read_text())), media_type="application/json")
 
 

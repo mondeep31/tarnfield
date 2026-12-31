@@ -144,7 +144,7 @@ CHECKS: tuple[Callable[[Case], Item | None], ...] = (values, open_claim, duplica
 
 def to_check(case: Case) -> list[Item]:
     """One item for each value that code could not verify. Values on a scan share the scan item."""
-    items = [Item(id=f"check_{f.id}", kind="unverified", title=f"Check the {LABELS[f.id]}", detail=f"Read as {show(f.value)}. {f.problem}." if f.value is not None else f"{f.problem}.", sources=f.sources, ask=f.ask)
+    items = [Item(id=f"check_{f.id}", kind="unverified", title=f"Check the {LABELS[f.id]}", detail=f"Shown as {show(f.value)}. {f.problem}." if f.value is not None else f"{f.problem}.", sources=f.sources, ask=f.ask)
              for f in case.facts.values() if f.state == "unverified" and not f.on_scan]
     if "application" in case.absent:
         items.append(Item(id="check_application", kind="missing", title="No application", detail="The insured, tax ID and operations are not confirmed.", sources=[], ask="Please send the signed application."))

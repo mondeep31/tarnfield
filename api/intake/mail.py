@@ -105,7 +105,7 @@ def open_msg(path: Path) -> Mail:
         raise Problem(DAMAGED) from e
     for name, mime, data in attached:
         if data is None:
-            raise Problem(f"The attachment \"{name}\" is stored inside this Outlook message in a way we can't open. Send it as a separate file.")
+            raise Problem(f"We couldn't open the attachment \"{name}\" in this Outlook email. Send it as a separate file.")
         if mime in IGNORED or _is_logo(mime, True, data):
             mail.left_out.append(name)
         else:

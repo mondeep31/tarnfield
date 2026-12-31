@@ -118,7 +118,7 @@ def test_a_crashed_run_is_tried_once_more_then_failed(api, work):
     sql(api, "UPDATE runs SET heartbeat_at = now() - interval '5 minutes'")
     assert not work(good)
     s = api.get(f"/submissions/{WAITING}").json()
-    assert s["status"] == "failed" and "twice" in s["run"]["error"]
+    assert s["status"] == "failed" and "couldn't be prepared" in s["run"]["error"]
 
 
 def test_a_worker_told_to_stop_puts_the_run_back(api, settings):
@@ -177,11 +177,11 @@ def test_daily_cap_counts_retries_and_survives_a_reset(api):
     runs.claim(api.pool)
     sql(api, "UPDATE runs SET heartbeat_at = now() - interval '5 minutes'")
     runs.claim(api.pool)
-    ask(api, SMALL)  # Two attempts and one waiting: the limit of 3 is used
-    api.refused(429, "limit of 3", "ines", f"/submissions/{LARGE}/runs")
+    ask(api, SMALL)  # Two attempts and one waiting: the limit for preparing files is used
+    api.refused(429, "limit for preparing files", "ines", f"/submissions/{LARGE}/runs")
     runs.claim(api.pool)
     api.ok("ines", "/reset")
-    api.refused(429, "limit of 3", "ines", f"/submissions/{LARGE}/runs")
+    api.refused(429, "limit for preparing files", "ines", f"/submissions/{LARGE}/runs")
     sql(api, "UPDATE runs SET requested_at = now() - interval '1 day'")
     ask(api, LARGE)
 

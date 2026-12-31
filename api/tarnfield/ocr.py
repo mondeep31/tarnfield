@@ -49,4 +49,4 @@ async def read_scans(docs: list[Document], read_page: ReadPage | None, log: Step
             doc.second_readings[page] = await asyncio.to_thread(read_page, doc.path, page)
         except (RuntimeError, pytesseract.TesseractError, pypdfium2.PdfiumError):  # RuntimeError is how pytesseract reports a timeout.
             unread += 1
-    await log.add("Code", f"Read {count(len(scans), 'scanned page')} a second time", f"{count(unread, 'page')} could not be read" if unread else "To check what the model reads", "flag" if unread else "done")
+    await log.add("Code", f"Read {count(len(scans), 'scanned page')} a second time", f"{count(unread, 'page')} couldn't be read clearly" if unread else "To double-check it", "flag" if unread else "done")

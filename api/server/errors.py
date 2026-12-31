@@ -35,33 +35,33 @@ async def on_files_refused(_: Request, error: FilesRefused) -> JSONResponse:
     return JSONResponse({"error": error.message, "files": error.files}, 400)
 
 
-FRAMEWORK_MESSAGES = {404: "There is nothing at this address.", 405: "That can't be done here."}
+FRAMEWORK_MESSAGES = {404: "We couldn't find this page.", 405: "That can't be done here."}
 
 
 async def on_http_error(_: Request, error: HTTPException) -> JSONResponse:
     if isinstance(error, Refused):
         return reply(error.status_code, error.detail)
-    return reply(error.status_code, FRAMEWORK_MESSAGES.get(error.status_code, "The request could not be read."))
+    return reply(error.status_code, FRAMEWORK_MESSAGES.get(error.status_code, "Something went wrong. Reload the page and try again."))
 
 
 async def on_invalid(_: Request, error: RequestValidationError) -> JSONResponse:
     too_long = any(e["type"] in ("string_too_long", "too_long") for e in error.errors())
-    return reply(400, "That is too long. Shorten it and try again." if too_long else "Some details are missing or in the wrong form.")
+    return reply(400, "That is too long. Shorten it and try again." if too_long else "Some details are missing or not filled in correctly.")
 
 
 async def on_bad_text(_: Request, error: psycopg.DataError) -> JSONResponse:
-    return reply(400, "That contains characters we can't store.")
+    return reply(400, "Some of these characters can't be used. Remove any unusual symbols and try again.")
 
 
 async def on_database_down(_: Request, error: psycopg.OperationalError) -> JSONResponse:
     log("database_error", error=type(error).__name__)
-    return reply(503, "The server is busy. Try again in a moment.")
+    return reply(503, "This is taking longer than usual. Try again in a moment.")
 
 
 async def on_crash(_: Request, error: Exception) -> JSONResponse:
     where = traceback.extract_tb(error.__traceback__)[-1]
     log("unexpected_error", error=type(error).__name__, where=f"{Path(where.filename).name}:{where.lineno}")
-    return reply(500, "Something went wrong on our side. Try again.")
+    return reply(500, "Something went wrong. Try again.")
 
 
 def _without_details(entry: logging.LogRecord) -> bool:

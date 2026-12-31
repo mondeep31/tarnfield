@@ -3,5 +3,5 @@
   "optional_items": [
     "scan"
   ],
-  "tests": "Every page is a 300 dpi scan, a little crooked and grainy, with no text layer"
+  "tests": "Every page is a scan, a little crooked and grainy"
 }

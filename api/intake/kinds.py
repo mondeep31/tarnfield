@@ -63,9 +63,9 @@ def _office_zip(path: Path) -> str:
                 raise Problem(MACROS)
             kind = "xlsx" if "xl/workbook.xml" in names else "docx" if "word/document.xml" in names else None
             if "xl/workbook.bin" in names:
-                raise Problem("This is an Excel binary workbook. Save it as .xlsx and send it again.")
+                raise Problem("We can't open this type of Excel file. Save it as .xlsx and send it again.")
             if kind is None:
-                raise Problem(UNKNOWN if types else "We can't open archives. Send the files inside it one by one.")
+                raise Problem(UNKNOWN if types else "We can't open ZIP files. Send the files inside it one by one.")
             _check_xml(z, entries)
             return kind
     except (zipfile.BadZipFile, NotImplementedError, EOFError, OSError, RuntimeError) as e:
@@ -86,9 +86,9 @@ def _check_xml(z: zipfile.ZipFile, entries: list[zipfile.ZipInfo]) -> None:
             continue
         text = z.read(entry).replace(b"\0", b"")  # Also finds these words in UTF-16
         if b"<!DOCTYPE" in text or b"<!ENTITY" in text:
-            raise Problem("This file contains instructions that Office files should not have, so we did not open it.")
+            raise Problem("We couldn't open this file safely. Save a new copy and send that.")
         if entry.filename.endswith(".rels") and any(_loads_from_elsewhere(r) for r in re.findall(rb"<(?:\w+:)?Relationship\b[^>]*>", text)):
-            raise Problem("This file loads content from another computer. Remove the link and send it again.")
+            raise Problem("This file links to content kept somewhere else. Remove the link and send it again.")
 
 
 def _loads_from_elsewhere(relationship: bytes) -> bool:

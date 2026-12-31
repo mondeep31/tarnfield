@@ -105,14 +105,14 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
     def money(column: str | None, row: int) -> int:
         value = _amount(cell(column, row))
         if value is None:
-            out.problems.append(f"{column}{row} should be an amount but says {cell(column, row)!r}")
+            out.problems.append(f"Cell {column}{row} should be an amount but says \"{cell(column, row)}\"")
         return (value or 0) * unit
 
     def year(column: str | None, row: int) -> int | None:
         try:
             return _year(cell(column, row))
         except ValueError:
-            out.problems.append(f"{column}{row} should be a year but says {cell(column, row)!r}")
+            out.problems.append(f"Cell {column}{row} should be a year but says \"{cell(column, row)}\"")
             return None
 
     for r in sorted(set(layout.location_rows)):
@@ -133,7 +133,7 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
     added = sum(x.total for x in out.places)
     printed = money(layout.total, layout.total_row) if layout.total and layout.total_row else None
     if printed is None:
-        out.problems.append("The schedule has no printed total to check against")
+        out.problems.append("The schedule has no total to check against")
         out.total.sources = at(out.places, "total")
     else:
         ref = f"{layout.total}{layout.total_row}"
@@ -166,21 +166,21 @@ def _printed(answer: PrintedSchedule, doc: Document) -> Schedule:
         copied = {v for v in (*row.amounts, row.total, row.year_built, row.roof_year) if v}
         words = re.findall(r"[a-z0-9]+", row.address.lower())
         if not problem and (not copied <= numbers(printed) or any(w not in printed.lower() for w in words) or (row.sprinklers and row.sprinklers.lower() not in printed.lower())):
-            problem = SCAN_DIFFERS if row.page in doc.scans else "The printed row does not contain these figures"
+            problem = SCAN_DIFFERS if row.page in doc.scans else "These figures don't match the document"
         if not problem and row.amounts and parts != total:
             problem = f"The parts add up to {dollars(parts)}, but the row says {dollars(total)}"
         if problem:
             out.problems.append(problem if row.page in doc.scans else f"Location {n}: {problem}")
         out.places.append(Location(row.address, row.occupancy, row.year_built, row.roof_year, sprinklered(row.sprinklers), total, row.cold_storage, doc, row.page, row.quote if printed else ""))
     if any(re.search(THOUSANDS, t, re.I) for n in range(1, len(doc.pages) + 1) for t in (doc.second_readings.get(n, []) if n in doc.scans else doc.texts(n))):
-        out.problems.append("The document mentions thousands, so its figures may need multiplying")
+        out.problems.append("The figures may be in thousands of dollars")
     printed_total = check("total_insured_value", answer.total, doc)
     out.total.sources = printed_total.sources
     added = sum(x.total for x in out.places)
     if printed_total.state != "verified":
-        out.problems.append(printed_total.problem or "The schedule has no printed total to check against")
+        out.problems.append(printed_total.problem or "The schedule has no total to check against")
     elif printed_total.value != added:
-        out.problems.append(f"The locations add up to {dollars(added)}, but the printed total is {dollars(printed_total.value)}")
+        out.problems.append(f"The locations add up to {dollars(added)}, but the total given is {dollars(printed_total.value)}")
     if any(Fact("", problem=p).on_scan for p in out.problems):
         out.problems = [next(p for p in out.problems if Fact("", problem=p).on_scan)]
     return out

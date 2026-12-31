@@ -24,7 +24,7 @@ def test_starting_state(api):
         REFERRED: ("referred", "Referred by Marcus Oyelaran", "Helen Strand"), BROKER: ("broker", "Asked about 2 items", "Joel Amadi")}
     assert [e["kind"] for e in api.record(REFERRED)] == ["Received", "Prepared", "Handed over", "Decided"]
     assert [e["kind"] for e in api.record(BROKER)] == ["Received", "Prepared", "Sent"]
-    assert all(["Origin", "Part of the demo's starting state"] in e["detail"] for id in (BROKER, REFERRED) for e in api.record(id)[1:])
+    assert all(["Origin", "Part of the sample data"] in e["detail"] for id in (BROKER, REFERRED) for e in api.record(id)[1:])
     waiting = api.get(f"/submissions/{WAITING}").json()
     assert (waiting["prepared"], waiting["run"]) == (None, {"state": "none", "steps": [], "error": None})
     assert waiting["files"] == [{"name": "email.txt", "kind": "other"}, {"name": "values.xlsx", "kind": "other"}]
@@ -41,8 +41,8 @@ def test_email(api):
     api.refused(403, "assistant sends", "marcus", path, body)
     api.refused(403, "assistant sends", "tomasz", path, body)
     api.refused(400, "at least one", "ines", path, {"items": [], "body": "Hi"})
-    api.refused(400, "not a question", "ines", path, {"items": ["scan"], "body": "Hi"})
-    api.refused(400, "not a question", "ines", path, {"items": ["nope"], "body": "Hi"})
+    api.refused(400, "questions have changed", "ines", path, {"items": ["scan"], "body": "Hi"})
+    api.refused(400, "questions have changed", "ines", path, {"items": ["nope"], "body": "Hi"})
     api.refused(400, "Write a message", "ines", path, {"items": ["roof"], "body": " "})
     s = api.ok("ines", path, body)
     assert (s["status"], s["next"], s["prepared"]["email"]["sent_by"]) == ("broker", "Asked about 2 items", "Ines Varga")
@@ -58,7 +58,7 @@ def test_email_is_refused_once_an_underwriter_has_the_file(api):
 def test_hand_over(api):
     path = f"/submissions/{SMALL}/ready"
     for user in ("marcus", "helen", "tomasz"):
-        api.refused(403, "assistant hands", user, path)
+        api.refused(403, "assistant passes files on", user, path)
     s = api.ok("ines", path)
     assert (s["status"], s["owner"]) == ("ready", "Marcus Oyelaran")
     api.refused(409, "already with an underwriter", "ines", path)
@@ -69,7 +69,7 @@ def test_accepting_items(api):
     for user in ("ines", "tomasz"):
         api.refused(403, "Only an underwriter", user, path)
     for missing in ("f1", "nope"):
-        api.refused(404, "No such item", "marcus", f"/submissions/{READY}/items/{missing}/acknowledge")
+        api.refused(404, "couldn't find this item", "marcus", f"/submissions/{READY}/items/{missing}/acknowledge")
     item = api.ok("marcus", path)["prepared"]["items"][0]
     assert (item["status"], item["by"]) == ("acknowledged", "Marcus Oyelaran")
     api.ok("marcus", path)
@@ -88,7 +88,7 @@ def test_who_may_decide(api):
     for user in ("ines", "tomasz"):
         api.refused(403, "Only an underwriter", user, f"/submissions/{READY}/decisions", DECLINE)
     api.refused(403, "with Marcus Oyelaran", "helen", f"/submissions/{READY}/decisions", DECLINE)
-    api.refused(409, "not handed", "marcus", f"/submissions/{SMALL}/decisions", DECLINE)
+    api.refused(409, "hasn't passed", "marcus", f"/submissions/{SMALL}/decisions", DECLINE)
 
 
 def test_quote_closes_the_file(api):
@@ -124,7 +124,7 @@ def test_over_the_limit_is_referred_then_quoted(api):
 def test_correction_is_recorded_with_old_and_new_values(api):
     path = f"/submissions/{SMALL}/facts/named_insured"
     api.refused(403, "Compliance", "tomasz", path, {"value": "X"}, "PATCH")
-    api.refused(404, "No such field", "ines", f"/submissions/{SMALL}/facts/nope", {"value": "X"}, "PATCH")
+    api.refused(404, "couldn't find this fact", "ines", f"/submissions/{SMALL}/facts/nope", {"value": "X"}, "PATCH")
     api.refused(400, "Enter a value", "ines", path, {"value": "  "}, "PATCH")
     api.correct(SMALL, "named_insured", "Acme One")
     s = api.correct(SMALL, "named_insured", "Acme Two", "marcus")
@@ -198,7 +198,7 @@ def test_quoting_against_a_decline_takes_a_senior_and_says_so(api):
 
 
 def test_nobody_accepts_items_before_the_file_is_handed_over(api):
-    api.refused(409, "not handed this file over", "marcus", f"/submissions/{SMALL}/items/roof/acknowledge")
+    api.refused(409, "hasn't passed this file on", "marcus", f"/submissions/{SMALL}/items/roof/acknowledge")
 
 
 def test_one_address_cannot_use_up_every_new_visit(api):

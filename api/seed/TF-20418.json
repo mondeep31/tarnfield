@@ -1068,8 +1068,8 @@
     {
       "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
-      "text": "Checked each value against its source",
-      "detail": "17 of 17 matched",
+      "text": "Checked each fact against the documents",
+      "detail": "17 of 17 confirmed",
       "outcome": "done"
     },
     {
@@ -1090,7 +1090,7 @@
       "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2, authority table 2.0",
+      "detail": "Version 4.2",
       "outcome": "done"
     },
     {
@@ -1139,7 +1139,7 @@
       "at": "2026-12-30T12:07:16.572+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 00-4418207",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -1174,7 +1174,7 @@
       "at": "2026-12-30T12:07:16.573+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Rozzelles Ferry Charlotte",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -1279,7 +1279,7 @@
       "at": "2026-12-30T12:07:20.660+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Lattimer Rowe",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -1293,14 +1293,14 @@
       "at": "2026-12-30T12:07:20.661+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for truck terminal trucking",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
-      "text": "Checked the agent's quotes",
-      "detail": "3 findings, none with a quote that doesn't match",
+      "text": "Double-checked the findings",
+      "detail": "3 findings, all confirmed",
       "outcome": "done"
     },
     {
@@ -1320,15 +1320,15 @@
     {
       "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
-      "text": "Stopped before sending the email",
-      "detail": "A person has to send it",
+      "text": "The email is ready to review",
+      "detail": "A person decides whether to send it",
       "outcome": "stop"
     },
     {
       "at": "2026-12-30T12:07:35.471+00:00",
       "actor": "Code",
-      "text": "Stopped before the decision",
-      "detail": "An underwriter has to decide",
+      "text": "Ready for a decision",
+      "detail": "An underwriter decides",
       "outcome": "stop"
     }
   ],

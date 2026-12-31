@@ -56,7 +56,7 @@ def test_a_reply_joins_the_files_and_shows_what_it_changed(api, settings, work):
     assert s["reply"]["files"] == ["Reply.txt"] and [(c["kind"], c["was"], c["now"]) for c in s["reply"]["changes"]] == [
         ("recommendation", "Quote it", "Refer it"), ("settled", "Roof year missing", ""), ("answer", "Not given", "2019")]
     added, again = api.record(BROKER)[-2:]
-    assert (added["kind"], added["text"], added["actor"]) == ("Received", "Broker\u2019s reply added", "Ines Varga") and len(added["detail"][0][1].split()[-1]) == 64
+    assert (added["kind"], added["text"], added["actor"]) == ("Received", "Broker\u2019s reply added", "Ines Varga") and len(added["detail"][1][1]) == 64
     assert ["Changed by the reply", "Settled: Roof year missing"] in again["detail"]
     assert api.get(f"/submissions/{BROKER}/files/Reply.txt").content == REPLY[1]
     assert not (settings.samples / BROKER / "Reply.txt").exists()

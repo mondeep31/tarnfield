@@ -4,8 +4,8 @@ from datetime import date, datetime
 
 from .documents import CELL, Document, squash, windows
 
-SCAN = "This page is a scan and nothing else has read it"
-SCAN_DIFFERS = "A second reading of this scan doesn't show it"
+SCAN = "This page is a scan, so check it against the page"
+SCAN_DIFFERS = "This scan is hard to read"
 ENOUGH_WORDS = 0.6  # Share of a quote's words that OCR must find on one line, since it often misreads a letter
 ENOUGH_DIGITS = 5  # A number this long is unlikely to be on the page by chance
 
@@ -118,7 +118,7 @@ def find(quote: str | None, page: int, doc: Document) -> tuple[str, str]:
         line = on_scan(quote or "", readings)
         return (line, "") if line else ("", SCAN_DIFFERS)
     if not quote or not doc.says(quote, page):
-        return "", "These words are not on that page"
+        return "", "We couldn't find this on the page"
     return quote, ""
 
 

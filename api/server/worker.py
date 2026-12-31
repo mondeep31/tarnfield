@@ -27,7 +27,7 @@ POLL_SECONDS = 1
 HEARTBEAT_SECONDS = 10
 SWEEP_SECONDS = 600
 TIME_LIMIT_SECONDS = 15 * 60
-TECHNICAL_PROBLEM = "A technical problem stopped this file from being prepared. Try again in a few minutes."
+TECHNICAL_PROBLEM = "Something went wrong while preparing this file. Try again in a few minutes."
 
 Prepare = Callable[[Path, object, Callable[[Step], Awaitable[None]]], Awaitable[Prepared]]
 

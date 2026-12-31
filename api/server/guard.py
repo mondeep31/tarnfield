@@ -10,7 +10,7 @@ from .errors import Refused, reply
 MAX_BYTES = 64 * 1024
 MAX_UPLOAD_BYTES = MAX_TOTAL_BYTES + 1024 * 1024  # Room for the form around the files
 TOO_LONG = "That is too long. Shorten it and try again."
-TOO_LARGE = f"The files are over {MAX_TOTAL_BYTES // 1024 // 1024} MB together."
+TOO_LARGE = f"These files add up to more than {MAX_TOTAL_BYTES // 1024 // 1024} MB. Send fewer or smaller files."
 
 
 def from_our_pages(origin: str, public_origin: str) -> bool:
@@ -30,7 +30,7 @@ class Guard:
         public_origin = scope["app"].state.settings.public_origin
         # Browsers always say where a change comes from. SameSite cookies already stop other sites; this doesn't depend on them.
         if scope["method"] not in ("GET", "HEAD") and not from_our_pages(headers.get(b"origin", b"").decode("latin-1"), public_origin):
-            return await reply(403, "This request did not come from this site.")(scope, receive, send)
+            return await reply(403, "Something went wrong. Reload the page and try again.")(scope, receive, send)
         uploading = scope["method"] == "POST" and scope["path"] == "/api/submissions"
         limit, message = (MAX_UPLOAD_BYTES, TOO_LARGE) if uploading else (MAX_BYTES, TOO_LONG)
         declared = headers.get(b"content-length", b"0")

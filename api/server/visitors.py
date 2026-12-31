@@ -52,7 +52,7 @@ class Doorman:
             if (hour := int(time.time() // 3600)) != self.hour:
                 self.hour, self.seen = hour, Counter()
             self.seen[address] += 1
-            need(self.seen[address] <= NEW_PER_ADDRESS, 429, "Too many new visitors from your network. Try again in an hour.")
+            need(self.seen[address] <= NEW_PER_ADDRESS, 429, "Too many people are opening this right now. Try again in an hour.")
 
 
 def welcome(pool: ConnectionPool, settings: Settings) -> tuple[int, str]:

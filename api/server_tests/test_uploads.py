@@ -28,8 +28,8 @@ def test_an_upload_is_checked_stored_queued_and_prepared(api, settings):
     assert reply.status_code == 201 and (s["id"], s["status"], s["owner"], s["insured"], s["run"]["state"]) == ("TF-20410", "preparing", "Ines Varga", "", "queued")
     event = api.record("TF-20410")[0]
     assert (event["kind"], event["actor"]) == ("Received", "Ines Varga")
-    assert event["detail"][1][0] == "Application.pdf" and len(event["detail"][1][1].split()[-1]) == 64
-    assert event["detail"][2][0] == "SOV 2027_.csv" and "CSV file turned into .xlsx. Saved as SOV 2027_.xlsx" in event["detail"][2][1]
+    assert [k for k, _ in event["detail"][1:3]] == ["Application.pdf", "SHA-256 of Application.pdf"] and len(event["detail"][2][1]) == 64
+    assert event["detail"][3] == ["SOV 2027_.csv", "CSV file. Kept as SOV 2027_.xlsx."]
 
     async def prepare(folder, client, on_step):
         assert json.loads((folder / "submission.json").read_text())["id"] == "TF-20410"
@@ -88,10 +88,10 @@ def test_limits_per_visitor_and_for_everyone(api, admin_url):
     assert api.upload(APPLICATION).status_code == 429  # A reset doesn't refill it
     other = api.another_browser()
     assert other.upload(APPLICATION).status_code == 201
-    assert "limit of submissions for today" in api.another_browser().upload(APPLICATION).json()["error"]
+    assert "limit for new submissions" in api.another_browser().upload(APPLICATION).json()["error"]
 
 
-@pytest.mark.parametrize("change, words", [({"upload_space_mb": 0}, "no room"), ({"runs_per_visitor": 0}, "0 files prepared a day"), ({"runs_per_day": 0}, "limit of 0")])
+@pytest.mark.parametrize("change, words", [({"upload_space_mb": 0}, "No more files"), ({"runs_per_visitor": 0}, "limit of 0 files"), ({"runs_per_day": 0}, "limit for preparing files")])
 def test_full_disk_and_run_limits_refuse_uploads(settings, change, words):
     with TestClient(create_app(replace(settings, **change))) as client:
         reply = Api(client).upload(APPLICATION)

@@ -79,7 +79,7 @@ def _copy_in(inbox: Path, names: list[str], files: list[BinaryIO]) -> None:
     if problems:
         raise FilesRefused("Nothing was saved, because some files are too large.", problems)
     if total > limits.MAX_TOTAL_BYTES:
-        raise FilesRefused(f"The files are over {limits.MAX_TOTAL_BYTES // limits.MB} MB together.", [])
+        raise FilesRefused(f"These files add up to more than {limits.MAX_TOTAL_BYTES // limits.MB} MB. Send fewer or smaller files.", [])
 
 
 def _convert(work: Path, names: list[str], reply: bool) -> None:

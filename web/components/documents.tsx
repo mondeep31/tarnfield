@@ -26,7 +26,7 @@ export function Documents({ id, files, source, onPick }: { id: string; files: Fi
         {files.map((f) => <button key={f.name} title={f.name} aria-pressed={isFile && f.name === source.file} onClick={() => onPick(fileSource(f))}>{tabName(f, files)}</button>)}
         {!isFile && <button aria-pressed="true">{source.kind === "guide" ? `Guide ${source.file}` : source.file}</button>}
       </div>
-      {lost && <p className="doc-quote"><b>{source.page ? `Quoted from page ${source.page}` : "Quoted from this file"}, but it can’t be highlighted:</b> “{source.quote}”</p>}
+      {lost && <p className="doc-quote"><b>{source.page ? `Look for this on page ${source.page}` : "Look for this in the file"}:</b> “{source.quote}”</p>}
       <div className="doc-body" tabIndex={0} role="region" aria-label={source.label || source.file}>
         {kind === "reference" ? <RecordView source={source} onLocated={found} />
           : kind === "sheet" ? <SheetView id={id} source={source} onLocated={found} />
@@ -38,7 +38,7 @@ export function Documents({ id, files, source, onPick }: { id: string; files: Fi
 }
 
 function Original({ id, name }: { id: string; name: string }) {
-  return <p className="doc-foot"><span title={name}>{name}</span><a href={"/api" + fileUrl(id, name)} download={name}>Download the original</a></p>;
+  return <p className="doc-foot"><span title={name}>{name}</span><a href={"/api" + fileUrl(id, name)} download={name}>Download</a></p>;
 }
 
 const Problem = ({ error, retry }: { error: Error; retry: () => void }) => <p className="doc-note" role="alert">{error.message} <button className="link" onClick={() => retry()}>Try again</button></p>;
@@ -67,7 +67,7 @@ function Raw({ id, source, kind, onLocated }: { id: string; source: Source; kind
   if (kind === "pdf") return <Pdf data={data} source={source} onLocated={onLocated} />;
   if (kind === "text") return <div ref={box} className="paper letter"><Marked text={text} quote={source.quote} /></div>;
   if (kind === "image") return <div ref={box} className="pdf"><img src={"/api" + path} alt={source.file} /></div>;
-  return <div ref={box}><p className="doc-note">This kind of file can’t be shown here. Download the original instead.</p></div>;
+  return <div ref={box}><p className="doc-note">This kind of file can’t be shown here. Download it to open it.</p></div>;
 }
 
 function RecordView({ source, onLocated }: { source: Source; onLocated: (f: boolean) => void }) {
@@ -108,7 +108,7 @@ function SheetView({ id, source, onLocated }: { id: string; source: Source; onLo
   const sheet = data?.sheets.find((s) => s.name === name) ?? data?.sheets[0];
   const box = useHighlight(!!sheet, key + sheet?.name, onLocated);
   if (error) return <Problem error={error} retry={mutate} />;
-  if (!sheet) return data ? <p className="doc-note">This workbook is empty.</p> : <Opening />;
+  if (!sheet) return data ? <p className="doc-note">This spreadsheet is empty.</p> : <Opening />;
   const hits = cellsOf(source), values = new Map<string, string | number | boolean | null>();
   let cols = 1, last = 1;
   for (const r of sheet.rows) for (const c of r.cells) if (c.value !== null && c.value !== "") { values.set(c.ref, c.value); const [k, n] = split(c.ref); cols = Math.max(cols, k); last = Math.max(last, n); }

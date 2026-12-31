@@ -54,7 +54,7 @@ def from_xlsx(source: Path, target: Path) -> str:
     """Returns the text found, for the check that this is about insurance."""
     try:
         if unsaved := _formulas_without_results(source):
-            raise Problem(f"Some formulas have no saved result ({', '.join(unsaved[:4])}{' and more' if len(unsaved) > 4 else ''}). Open the file in Excel, save it and send it again.")
+            raise Problem(f"Some cells haven't been calculated ({', '.join(unsaved[:4])}{' and more' if len(unsaved) > 4 else ''}). Open the file in Excel, save it and send it again.")
         copy = _Copy()
         with source.open("rb") as f:  # Given a path, openpyxl would insist on the file extension.
             book = load_workbook(f, data_only=True, keep_links=False)

@@ -566,14 +566,14 @@
       "at": "2026-12-30T12:07:43.935+00:00",
       "actor": "Code",
       "text": "Read 1 scanned page a second time",
-      "detail": "To check what the model reads",
+      "detail": "To double-check it",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:43.937+00:00",
       "actor": "Code",
-      "text": "Checked each value against its source",
-      "detail": "17 of 17 matched",
+      "text": "Checked each fact against the documents",
+      "detail": "17 of 17 confirmed",
       "outcome": "done"
     },
     {
@@ -594,7 +594,7 @@
       "at": "2026-12-30T12:07:43.937+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2, authority table 2.0",
+      "detail": "Version 4.2",
       "outcome": "done"
     },
     {
@@ -636,7 +636,7 @@
       "at": "2026-12-30T12:07:49.902+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 00-5120943",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -699,28 +699,28 @@
       "at": "2026-12-30T12:07:55.242+00:00",
       "actor": "Agent",
       "text": "Read OspreyRidge_app_SIGNED_rescan.pdf",
-      "detail": "This page is a scan. Its values are in the facts you were given",
+      "detail": "This page was already read",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:55.242+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Adeyemi",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:55.243+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for dental dentistry medical office",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:55.243+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Hale Brokerage Colin Hale",
-      "detail": "No records match",
+      "detail": "Nothing found",
       "outcome": "done"
     },
     {
@@ -761,8 +761,8 @@
     {
       "at": "2026-12-30T12:07:56.954+00:00",
       "actor": "Code",
-      "text": "Checked the agent's quotes",
-      "detail": "0 findings, none with a quote that doesn't match",
+      "text": "Double-checked the findings",
+      "detail": "No findings",
       "outcome": "done"
     },
     {
@@ -776,21 +776,21 @@
       "at": "2026-12-30T12:07:56.954+00:00",
       "actor": "Code",
       "text": "Drafted the broker email",
-      "detail": "0 questions",
+      "detail": "No questions to ask",
       "outcome": "done"
     },
     {
       "at": "2026-12-30T12:07:56.954+00:00",
       "actor": "Code",
-      "text": "Stopped before sending the email",
-      "detail": "A person has to send it",
+      "text": "The email is ready to review",
+      "detail": "A person decides whether to send it",
       "outcome": "stop"
     },
     {
       "at": "2026-12-30T12:07:56.954+00:00",
       "actor": "Code",
-      "text": "Stopped before the decision",
-      "detail": "An underwriter has to decide",
+      "text": "Ready for a decision",
+      "detail": "An underwriter decides",
       "outcome": "stop"
     }
   ],

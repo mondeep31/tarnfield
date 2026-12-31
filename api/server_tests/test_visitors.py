@@ -60,7 +60,7 @@ def test_changes_from_other_sites_are_refused(api, origin):
     headers = {"X-User": "marcus"} | ({"Origin": origin} if origin is not None else {})
     for method, path in (("POST", "/reset"), ("PATCH", f"/submissions/{SMALL}/facts/fein"), ("POST", f"/submissions/{READY}/decisions"), ("POST", "/submissions")):
         reply = api.client.request(method, f"/api{path}", headers=headers)
-        assert reply.status_code == 403 and "did not come from this site" in reply.json()["error"]
+        assert reply.status_code == 403 and "Reload the page" in reply.json()["error"]
 
 
 def test_only_the_public_address_counts_once_it_is_set():

@@ -37,8 +37,8 @@ def check_allowance(conn: psycopg.Connection, settings: Settings, visitor: int, 
                coalesce(sum(u.bytes) FILTER (WHERE u.deleted_at IS NULL), 0) AS stored
         FROM uploads u JOIN workspaces w ON w.id = u.workspace""", (visitor,)).fetchone()
     need(now["mine"] < settings.uploads_per_visitor, 429, f"You can send {settings.uploads_per_visitor} submissions a day. Try again tomorrow.")
-    need(now["today"] < settings.uploads_per_day, 429, "The demo has received its limit of submissions for today. Try again tomorrow.")
-    need(now["stored"] + incoming <= settings.upload_space_mb * MB, 429, "The demo has no room for more files right now. Try again tomorrow.")
+    need(now["today"] < settings.uploads_per_day, 429, "Today's limit for new submissions has been reached. Try again tomorrow.")
+    need(now["stored"] + incoming <= settings.upload_space_mb * MB, 429, "No more files can be added right now. Try again tomorrow.")
     runs.check_allowance(conn, visitor, settings)
 
 
@@ -76,7 +76,9 @@ def _save(conn: psycopg.Connection, workspace: int, folder: UUID, user: User, cl
 
 
 def _details(files: list[Kept]) -> list[tuple[str, str]]:
-    return [(f.name + (f" (attached to {f.inside})" if f.inside else ""), f"{f.done} Saved as {f.saved_as}. SHA-256 of the original: {f.sha256}") for f in files]
+    """The hash proves which file was sent. It has its own line, which the record page leaves out."""
+    named = [(f.name + (f" (attached to {f.inside})" if f.inside else ""), f) for f in files]
+    return [line for name, f in named for line in ((name, f.done if f.saved_as == f.name else f"{f.done} Kept as {f.saved_as}."), (f"SHA-256 of {name}", f.sha256))]
 
 
 def add_reply(pool: ConnectionPool, settings: Settings, visitor: int, user: User, id: str, files: list[tuple[str | None, BinaryIO]]) -> Submission:

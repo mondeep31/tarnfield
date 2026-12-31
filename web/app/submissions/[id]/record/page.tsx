@@ -7,15 +7,18 @@ import { useUser } from "@/components/shell";
 import { api, fetchRecord } from "@/lib/api";
 import { verify } from "@/lib/chain";
 import { nameOf } from "@/lib/queue";
-import { clockUtc as clock, dayUtc as day } from "@/lib/time";
+import { clock, day } from "@/lib/time";
 import type { RecordEvent, Submission } from "@/lib/types";
 
 const Lines = ({ lines }: { lines: [string, string][] }) => <dl>{lines.map(([k, v], i) => <div key={i}><dt>{lines[i - 1]?.[0] === k ? <span className="sr">{k}</span> : k}</dt><dd>{v}</dd></div>)}</dl>;
+/** Codes for auditors stay in the stored record. On the page they would only be noise. */
+const readable = (lines: [string, string][]) => lines.filter(([k]) => !k.startsWith("SHA-256")).map(([k, v]): [string, string] => [k, v.replace(/ SHA-256 of the original: \w+$/, "")]);
 /** A prepared file has dozens of lines. The reasons stay in view and the rest opens. Printing opens everything. */
-function Detail({ lines }: { lines: [string, string][] }) {
+function Detail({ lines: all }: { lines: [string, string][] }) {
+  const lines = readable(all);
   if (lines.length <= 14) return lines.length ? <Lines lines={lines} /> : null;
   const first = lines.filter(([k]) => k === "Reason"), rest = lines.filter(([k]) => k !== "Reason");
-  return <><Lines lines={first} /><details><summary>All information used<span>{rest.length} entries</span></summary><Lines lines={rest} /></details></>;
+  return <><Lines lines={first} /><details><summary>Everything this was based on<span>{rest.length} details</span></summary><Lines lines={rest} /></details></>;
 }
 
 export default function RecordPage() {
@@ -30,29 +33,25 @@ export default function RecordPage() {
     : <div className="page"><p className="meta" role="status">Loading…</p></div>; }
   const d = s.decisions.at(-1);
   const check = async (list: RecordEvent[], altered: RecordEvent | null = null) => setChecked({ of: events, right: await verify(list), altered });
-  // Altered in this browser's copy only. The entry's fingerprint is left as it was, as it would be if someone edited the database.
-  const alter = () => { const last = events.at(-1)!, altered = { ...last, text: `${last.text} (altered)` }; check([...events.slice(0, -1), altered], altered); };
+  // Altered in this browser's copy only. The entry's stored sum is left as it was, as it would be if someone edited the database.
+  const alter = () => { const last = events.at(-1)!, altered = { ...last, text: `${last.text} (example change)` }; check([...events.slice(0, -1), altered], altered); };
   const result = checked?.of === events ? checked : null, wrong = result?.right.filter((x) => !x).length ?? 0;
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ submission: s.id, how: "hash = SHA-256 of prev followed by the compact JSON of seq, at, actor, kind, text, detail, in that order. The first prev is 64 zeros.", events }, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a"); a.href = url; a.download = `${s.id} record.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
   const days = [...new Set(events.map((e) => day(e.at)))];
   return (
     <div className="page record">
       <nav className="top" aria-label="File"><Link href={`/submissions/${id}`}>Back to the file</Link></nav>
-      <header><h2>{nameOf(s)}</h2><p className="meta">{s.id}{record.intact && " · Record checked: no entry has been changed"}</p>{record.intact === false && <p className="error" role="alert">This record does not add up. An entry was changed after it was written.</p>}</header>
+      <header><h2>{nameOf(s)}</h2><p className="meta">{s.id}{record.intact && " · Nothing here has been changed since it was written"}</p>{record.intact === false && <p className="error" role="alert">Something in this record was changed after it was written. Don’t rely on it until someone has looked into it.</p>}</header>
       <section className="verdict"><h1>{!d ? "No decision yet." : d.action === "refer" ? `${d.by} referred this to ${d.to}.` : d.action === "quote" ? `${d.by} decided to quote.` : `${d.by} declined this.`}</h1>
         {d && <><p>{d.note}</p><p className="meta">{d.reason}. {d.agreed === null ? "Decided after a referral." : `${d.agreed ? "Same as" : "Different from"} the agents’ recommendation.`}</p></>}
-        <div className="act"><button className="button" onClick={() => { document.querySelectorAll("details").forEach((x) => { x.open = true; }); window.print(); }}>Print or save as PDF</button><button className="button" onClick={download}>Download</button><button className="button" onClick={() => check(events)}>Check it yourself</button></div>
+        <div className="act"><button className="button" onClick={() => { document.querySelectorAll("details").forEach((x) => { x.open = true; }); window.print(); }}>Print or save as PDF</button><button className="button" onClick={() => check(events)}>Check for changes</button></div>
         {result && <div className="checking" role="status">
-          <p className={wrong && !result.altered ? "error" : undefined}><b>{result.altered ? "The altered entry was caught." : wrong ? `${wrong} of ${events.length} entries don’t match.` : `All ${events.length} entries match.`}</b> {result.altered ? "One entry was altered in this browser’s copy, so it no longer gives its fingerprint. The real record has not changed." : "Your browser worked out every fingerprint again, without asking the server."}</p>
-          <p className="meta">{result.altered ? <button className="link" onClick={() => check(events)}>Put it back</button> : <>This can’t show whether entries were cut off the end. The server’s log is used for that. {!wrong && <button className="link" onClick={alter}>Try altering an entry</button>}</>}</p>
+          <p className={wrong && !result.altered ? "error" : undefined}><b>{result.altered ? "The change was found." : wrong ? `${wrong} of ${events.length} entries may have been changed.` : `All ${events.length} entries are as they were written.`}</b> {result.altered ? "This is only an example on your screen. The entry marked in red was changed, and the check caught it. The real record is untouched." : wrong ? "They are marked in red below. Don’t rely on this record until someone has looked into it." : ""}</p>
+          <p className="meta">{result.altered ? <button className="link" onClick={() => check(events)}>End the example</button> : <>This check can’t tell if the latest entries were removed. {!wrong && <button className="link" onClick={alter}>See an example of a change</button>}</>}</p>
         </div>}</section>
-      {days.map((x) => <section key={x}><h2>{x} <small className="meta">UTC</small></h2><ol className="events">{events.filter((e) => day(e.at) === x).map((e) => (
-        <li key={e.seq} className={result?.altered?.seq === e.seq ? "altered" : undefined}><time className="meta" dateTime={e.at}>{clock(e.at)}</time>
+      {days.map((x) => <section key={x}><h2>{x}</h2><ol className="events">{events.filter((e) => day(e.at) === x).map((e) => (
+        <li key={e.seq} className={result && !result.right[e.seq - 1] ? "altered" : undefined}><time className="meta" dateTime={e.at}>{clock(e.at)}</time>
           <div><b>{result?.altered?.seq === e.seq ? result.altered.text : e.text}</b><p className="meta">{e.actor}</p><Detail lines={e.detail} /></div>
-          <span className="meta mono" title={`Computed from this entry and the one before it: ${e.hash}`}>{result && <span className={result.right[e.seq - 1] ? "ok" : "bad"}>{result.right[e.seq - 1] ? "Matches " : "Doesn’t match "}</span>}{e.hash.slice(0, 8)}</span></li>
+          {result && <span className={`meta ${result.right[e.seq - 1] ? "ok" : "bad"}`}>{result.right[e.seq - 1] ? "Unchanged" : "Changed"}</span>}</li>
       ))}</ol></section>)}
     </div>
   );

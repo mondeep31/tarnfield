@@ -20,5 +20,5 @@
   "action": "quote",
   "authority": "Underwriter",
   "must_find": [],
-  "tests": "Page 3 of the application is a crooked scan with no text layer, and it is the only place that gives the effective date and the total insured value"
+  "tests": "Page 3 of the application is a crooked scan, and it is the only place that gives the effective date and the total insured value"
 }
