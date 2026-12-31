@@ -173,6 +173,8 @@ def brief(case: Case, items: list[Item], rules: list[Rule]) -> str:
         "rules_already_applied": [f"{r.id} {r.title}: {r.result}. {r.because}" for r in rules],
         "date_received": [case.received.isoformat()],
     }
+    if case.replies:
+        sections["sent_later_by_the_broker"] = [f"{file}: {day.isoformat()}" for file, day in case.replies.items()]
     return "\n\n".join(f"<{name}>\n" + ("\n".join(lines) or "None") + f"\n</{name}>" for name, lines in sections.items())
 
 

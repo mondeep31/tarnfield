@@ -75,7 +75,7 @@ def loss_runs(case: Case) -> Item | None:
         return None
     if valued.value is None:
         return Item(id="loss_runs", kind="missing", title="Loss runs have no valuation date", detail="Rule L-04 needs one.", sources=valued.sources, ask=f"The loss runs don't show a valuation date. Please send a set {latest}.")
-    age = (case.received - valued.value).days
+    age = (case.loss_runs_sent - valued.value).days
     if age <= LOSS_RUN_MAX_DAYS:
         return None
     return Item(id="loss_runs", kind="old", title=f"Loss runs {age} days old", detail=f"Valued {day(valued.value)}. Rule L-04 allows {LOSS_RUN_MAX_DAYS} days.", sources=valued.sources,

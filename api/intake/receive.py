@@ -46,7 +46,7 @@ class FilesRefused(Exception):
 
 
 @contextmanager
-def received(uploads: Path, files: list[tuple[str | None, BinaryIO]]) -> Iterator[Received]:
+def received(uploads: Path, files: list[tuple[str | None, BinaryIO]], reply: bool = False) -> Iterator[Received]:
     """Gives a folder of checked files. The caller moves it somewhere permanent; whatever is left is deleted."""
     uploads.mkdir(parents=True, exist_ok=True)
     work = Path(mkdtemp(prefix=WORK_PREFIX, dir=uploads))
@@ -54,7 +54,7 @@ def received(uploads: Path, files: list[tuple[str | None, BinaryIO]]) -> Iterato
         names = [clean(name) for name, _ in files]
         _copy_in(work / "in", names, [f for _, f in files])
         (work / "names.json").write_text(json.dumps(names))
-        _convert(work, names)
+        _convert(work, names, reply)
         result = json.loads((work / "result.json").read_text())
         if problems := result["problems"]:
             raise FilesRefused("Nothing was saved, because some files can't be used." if len(names) > 1 else problems[0]["problem"], problems, result["unexpected"])
@@ -82,9 +82,9 @@ def _copy_in(inbox: Path, names: list[str], files: list[BinaryIO]) -> None:
         raise FilesRefused(f"The files are over {limits.MAX_TOTAL_BYTES // limits.MB} MB together.", [])
 
 
-def _convert(work: Path, names: list[str]) -> None:
+def _convert(work: Path, names: list[str], reply: bool) -> None:
     environment = {"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "TMPDIR": str(work), "HOME": str(work)}  # No secrets
-    child = subprocess.Popen([sys.executable, "-m", "intake.child", str(work)], cwd=CODE, env=environment, start_new_session=True,
+    child = subprocess.Popen([sys.executable, "-m", "intake.child", str(work), *(["--reply"] if reply else [])], cwd=CODE, env=environment, start_new_session=True,
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         code = child.wait(limits.CHILD_SECONDS + 5)

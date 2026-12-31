@@ -29,6 +29,9 @@ from .wording import count
 async def prepare(folder: Path, client: anthropic.AsyncAnthropic, on_step: OnStep | None = None, second_reader: Callable[[], ocr.ReadPage | None] = ocr.installed) -> Prepared:
     meta, files, log = json.loads((folder / "submission.json").read_text()), open_folder(folder), StepLog(on_step)
     reader = Reader(client, log)
+    arrived = {name: date.fromisoformat(r["received"]) for r in meta.get("replies", []) for name in r["files"]}
+    for doc in files:
+        doc.arrived = arrived.get(doc.name)
     if not files:
         raise ReadError("There are no files to read.")
     readings = await reader.read_all(await reader.sort(files))

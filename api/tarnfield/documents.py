@@ -1,6 +1,7 @@
 """Opens broker files and finds words in them. Everything arrives as PDF, XLSX or plain text."""
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import pypdfium2
@@ -36,6 +37,7 @@ class Document:
     second_readings: dict[int, list[str]] = field(default_factory=dict)  # What OCR read on each scanned page
     kind: DocKind = "other"
     title: str = ""
+    arrived: date | None = None  # Set when it came with a later reply from the broker
 
     def __post_init__(self) -> None:
         self.title = self.title or self.name
@@ -80,8 +82,9 @@ class Document:
 def name_them(docs: list[Document]) -> None:
     """"Schedule" is enough when there is one. Two of a kind are told apart by file name."""
     for d in docs:
-        alone = sum(x.kind == d.kind for x in docs) == 1
-        d.title = NAMES[d.kind] if d.kind in NAMES and alone else d.name
+        note = d.kind == "covering_note"  # A reply is not a second covering note
+        alone = sum(x.kind == d.kind and (not note or bool(x.arrived) == bool(d.arrived)) for x in docs) == 1
+        d.title = ("Broker's reply" if note and d.arrived else NAMES[d.kind]) if d.kind in NAMES and alone else d.name
 
 
 def _grid(cells: dict[str, object]) -> str:

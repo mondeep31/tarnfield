@@ -1,4 +1,4 @@
-"""The HTTP API described in CONTRACT.md. Run: uvicorn server.app:app --port 8100"""
+"""The HTTP API. Run: uvicorn server.app:app --port 8100"""
 import asyncio
 import json
 import time
@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, Request, Response
+from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from fastapi.responses import FileResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
@@ -177,27 +177,41 @@ def add_reading_routes(app: FastAPI) -> None:
         return Response(json.dumps(json.loads(path.read_text())), media_type="application/json")
 
 
+async def receive(request: Request, user: User, visitor: int, save: Callable[[list], Submission]) -> Submission:
+    """Takes files in, a few people at a time, and hands them to `save`."""
+    state = request.app.state
+    need(state.uploads_waiting < WAITING_UPLOADS, 429, "Other people are sending files right now. Try again in a minute.")
+    state.uploads_waiting += 1
+    try:
+        await asyncio.to_thread(check_upload_allowance, state.pool, state.settings, visitor, user)  # Before reading the files
+        async with asyncio.timeout(UPLOAD_SECONDS):
+            form = await request.form(max_files=100, max_fields=10)
+        try:
+            sent = [(f.filename, f.file) for f in form.getlist("files") if isinstance(f, UploadFile)]
+            need(1 <= len(sent) <= MAX_FILES, 400, f"Send between 1 and {MAX_FILES} files.")
+            async with state.opening:
+                return await asyncio.to_thread(save, sent)
+        finally:
+            await form.close()
+    except TimeoutError:
+        raise errors.Refused(400, "Sending the files took too long. Try again.") from None
+    finally:
+        state.uploads_waiting -= 1
+
+
+def check_may_reply(pool: ConnectionPool, visitor: int, id: str, user: User) -> None:
+    with pool.connection() as conn:
+        actions.may_add_reply(cases.load(conn, cases.workspace_of(conn, visitor), id), user)
+
+
 def add_changing_routes(app: FastAPI) -> None:
     @app.post("/api/submissions", status_code=201)
-    async def upload(request: Request, user: Actor, visitor: Visitor, pool: Pool, settings: Config) -> Submission:
-        state = request.app.state
-        need(state.uploads_waiting < WAITING_UPLOADS, 429, "Other people are sending files right now. Try again in a minute.")
-        state.uploads_waiting += 1
-        try:
-            await asyncio.to_thread(check_upload_allowance, pool, settings, visitor, user)  # Before reading the files
-            async with asyncio.timeout(UPLOAD_SECONDS):
-                form = await request.form(max_files=100, max_fields=10)
-            try:
-                sent = [(f.filename, f.file) for f in form.getlist("files") if isinstance(f, UploadFile)]
-                need(1 <= len(sent) <= MAX_FILES, 400, f"Send between 1 and {MAX_FILES} files.")
-                async with state.opening:
-                    return await asyncio.to_thread(uploads.add, pool, settings, visitor, user, sent)
-            finally:
-                await form.close()
-        except TimeoutError:
-            raise errors.Refused(400, "Sending the files took too long. Try again.") from None
-        finally:
-            state.uploads_waiting -= 1
+    async def send_files(request: Request, user: Actor, visitor: Visitor, pool: Pool, settings: Config, reply_to: Annotated[str | None, Query(max_length=40)] = None) -> Submission:
+        """A new submission, or a broker's reply to one. One address, because this is the only one that takes more than a little data."""
+        if reply_to is None:
+            return await receive(request, user, visitor, lambda sent: uploads.add(pool, settings, visitor, user, sent))
+        await asyncio.to_thread(check_may_reply, pool, visitor, reply_to, user)  # Before reading the files
+        return await receive(request, user, visitor, lambda sent: uploads.add_reply(pool, settings, visitor, user, reply_to, sent))
 
     @app.patch("/api/submissions/{id}/facts/{fact}")
     def correct(id: str, fact: str, body: Correction, user: Actor, visitor: Visitor, pool: Pool) -> Submission:

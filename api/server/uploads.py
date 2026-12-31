@@ -4,7 +4,7 @@ import os
 import shutil
 import time
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import BinaryIO
 from uuid import UUID, uuid4
@@ -12,12 +12,13 @@ from uuid import UUID, uuid4
 import psycopg
 from psycopg_pool import ConnectionPool
 
-from intake.receive import WORK_PREFIX, Received, received
+from intake.receive import WORK_PREFIX, Kept, Received, received
 from tarnfield.contract import Submission
 
-from . import cases, record, runs, visitors
+from . import actions, cases, record, runs, visitors
 from .database import UPLOAD_LOCK, saving
 from .errors import need
+from .files import folder_of
 from .logs import log
 from .people import ASSISTANT, COMPLIANCE, USERS, User
 from .settings import Settings
@@ -25,6 +26,7 @@ from .settings import Settings
 MB = 1024 * 1024
 OWNER = next(u for u in USERS.values() if u.role == ASSISTANT)
 LEFTOVER_SECONDS = 3600
+MOST_FILES = 25  # In one submission, with every reply
 
 
 def check_allowance(conn: psycopg.Connection, settings: Settings, visitor: int, user: User, incoming: int = 0) -> None:
@@ -69,9 +71,74 @@ def _save(conn: psycopg.Connection, workspace: int, folder: UUID, user: User, cl
     conn.execute("INSERT INTO submissions (workspace, id, received_at, stage, owner, files) VALUES (%s, %s, now(), 'assistant', %s, %s)",
                  (workspace, id, OWNER.name, sorted(f.saved_as for f in clean.files)))
     conn.execute("INSERT INTO uploads (folder, workspace, submission, bytes) VALUES (%s, %s, %s, %s)", (folder, workspace, id, clean.bytes))
-    details = [(f.name + (f" (attached to {f.inside})" if f.inside else ""), f"{f.done} Saved as {f.saved_as}. SHA-256 of the original: {f.sha256}") for f in clean.files]
-    record.add(conn, workspace, id, user.name, "Received", "Submission uploaded", [("Submission", id), *details])
+    record.add(conn, workspace, id, user.name, "Received", "Submission uploaded", [("Submission", id), *_details(clean.files)])
     return id
+
+
+def _details(files: list[Kept]) -> list[tuple[str, str]]:
+    return [(f.name + (f" (attached to {f.inside})" if f.inside else ""), f"{f.done} Saved as {f.saved_as}. SHA-256 of the original: {f.sha256}") for f in files]
+
+
+def add_reply(pool: ConnectionPool, settings: Settings, visitor: int, user: User, id: str, files: list[tuple[str | None, BinaryIO]]) -> Submission:
+    """Puts the broker's reply with the files already there, in a new folder, and has the submission prepared again."""
+    folder = uuid4()
+    with received(settings.uploads, files, reply=True) as clean:
+        log("files_accepted", files=len(clean.files), bytes=clean.bytes)
+        try:
+            with saving(pool) as conn:
+                conn.execute("SELECT pg_advisory_xact_lock(%s)", (UPLOAD_LOCK,))
+                check_allowance(conn, settings, visitor, user, clean.bytes)
+                conn.execute("SELECT 1 FROM visitors WHERE id = %s FOR UPDATE", (visitor,))
+                case = cases.lock(conn, cases.workspace_of(conn, visitor), id)
+                actions.may_add_reply(case, user)
+                new = _join(clean, folder_of(settings, id, case.folder), case)
+                _save_reply(conn, case, folder, user, clean.folder, new)
+                os.rename(clean.folder, settings.uploads / str(folder))
+                runs.request(conn, cases.load(conn, case.workspace, id), user, visitor, settings)
+                reply = cases.to_submission(conn, cases.load(conn, case.workspace, id))
+        except BaseException:
+            shutil.rmtree(settings.uploads / str(folder), ignore_errors=True)
+            raise
+    if case.folder:
+        shutil.rmtree(settings.uploads / str(case.folder), ignore_errors=True)  # If this fails, the next sweep finds it.
+    return reply
+
+
+def _join(clean: Received, earlier: Path, case: cases.Case) -> list[Kept]:
+    """Copies the earlier files in beside the new ones. A new file never replaces an earlier one."""
+    new, taken = [], {n.lower() for n in (*case.files, *(f.saved_as for f in clean.files))}
+    for f in clean.files:
+        path = clean.folder / f.saved_as
+        if any(path.read_bytes() == (earlier / n).read_bytes() for n in case.files):
+            path.unlink()  # Brokers often attach what they sent before.
+            continue
+        if f.saved_as.lower() in {n.lower() for n in case.files}:
+            names = (f"{path.stem} ({n}){path.suffix}" for n in range(2, 100))
+            f = f.model_copy(update={"saved_as": next(n for n in names if n.lower() not in taken)})
+            path.rename(clean.folder / f.saved_as)
+            taken.add(f.saved_as.lower())
+        new.append(f)
+    need(new, 400, "These files are already in the submission.")
+    need(len(case.files) + len(new) <= MOST_FILES, 400, f"A submission can hold {MOST_FILES} files, with every reply.")
+    for name in case.files:
+        shutil.copyfile(earlier / name, clean.folder / name)
+    # Counted from the day the file came in, because a sample's dates are fixed and its place in the queue is not.
+    meta, waited = json.loads((earlier / "submission.json").read_text()), datetime.now(UTC).date() - case.received_at.astimezone(UTC).date()
+    replied = {"received": (date.fromisoformat(meta["received"][:10]) + waited).isoformat(), "files": [f.saved_as for f in new]}
+    (clean.folder / "submission.json").write_text(json.dumps({**meta, "replies": [*meta.get("replies", []), replied]}))
+    return new
+
+
+def _save_reply(conn: psycopg.Connection, case: cases.Case, folder: UUID, user: User, saved: Path, new: list[Kept]) -> None:
+    key, size = (case.workspace, case.id), sum(p.stat().st_size for p in saved.iterdir())
+    if case.folder:
+        conn.execute("UPDATE uploads SET folder = %s, bytes = %s WHERE folder = %s", (folder, size, case.folder))
+    else:
+        conn.execute("INSERT INTO uploads (folder, workspace, submission, bytes) VALUES (%s, %s, %s, %s)", (folder, *key, size))
+    conn.execute("""UPDATE submissions SET files = %s, before = result, replied_at = clock_timestamp(), stage = CASE stage WHEN 'broker' THEN 'assistant' ELSE stage END
+                    WHERE workspace = %s AND id = %s""", (sorted([*case.files, *(f.saved_as for f in new)]), *key))
+    conn.execute("DELETE FROM item_statuses WHERE workspace = %s AND submission = %s AND status = 'asked'", key)  # Whatever is still open can be asked again.
+    record.add(conn, *key, user.name, "Received", "Broker’s reply added", _details(new))
 
 
 def sweep(pool: ConnectionPool, uploads: Path) -> int:
@@ -101,7 +168,7 @@ def _delete(pool: ConnectionPool, uploads: Path, folder: UUID, workspace: int, s
         conn.execute("DELETE FROM run_steps WHERE run IN (SELECT id FROM runs WHERE workspace = %s AND submission = %s)", key)
         results = [r["result"] for r in conn.execute("SELECT result FROM runs WHERE workspace = %s AND submission = %s AND result IS NOT NULL", key)]
         conn.execute("UPDATE runs SET result = NULL WHERE workspace = %s AND submission = %s", key)
-        conn.execute("UPDATE submissions SET result = NULL WHERE workspace = %s AND id = %s", key)
+        conn.execute("UPDATE submissions SET result = NULL, before = NULL WHERE workspace = %s AND id = %s", key)
         conn.execute("DELETE FROM results WHERE id = ANY(%s)", (results,))
         conn.execute("UPDATE uploads SET deleted_at = now() WHERE folder = %s", (folder,))
 

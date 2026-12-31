@@ -72,6 +72,8 @@ They start their own Postgres. Set `TEST_DATABASE_URL` to use an existing server
 
 **Runs.** The worker claims a run with `FOR UPDATE SKIP LOCKED` and sends a heartbeat every 10 seconds. A run with no heartbeat for a minute is tried once more, then marked failed. So is one that hits an unexpected error, such as the model service being unavailable. The daily caps, for each visitor and for everyone, count attempts in UTC days across workspaces, so a reset doesn't refill them. If preparing again fails, the earlier result stays in use. Preparing again keeps people's corrections and clears accepted items, because the underwriter accepted the earlier version.
 
+**Broker replies.** `POST /api/submissions?reply_to=ID` adds files to a submission and prepares it again. Only an assistant can, and only before a decision or referral. The files get the same checks as an upload, except that a short message doesn't have to mention insurance. The submission's files are copied to a new folder, so the samples never change. The result from before the reply is kept beside the new one, and `tarnfield/changes.py` compares them.
+
 **Corrections and limits.** A correction can raise the authority a file needs and never lower it. Limits use the higher of the prepared and corrected value, and correcting a fact that a referral or decline rule depends on means a senior underwriter has to quote. To lower the value, prepare the file again from new documents.
 
 **Files not prepared yet.** A sample without a saved result has status `preparing` and run state `none`. Nothing runs until someone asks for it.

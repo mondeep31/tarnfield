@@ -7,6 +7,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from tarnfield.changes import in_words
 from tarnfield.contract import Prepared, Source, Step
 
 from . import cases, record
@@ -119,7 +120,9 @@ def succeed(pool: ConnectionPool, claim: Claim, prepared: Prepared) -> None:
         # An underwriter accepted the items as they were. They have to look again.
         cleared = conn.execute("DELETE FROM item_statuses WHERE workspace = %s AND submission = %s AND status = 'acknowledged'", (claim.workspace, claim.submission)).rowcount
         extra = [("Started by", claim.requested_by)] + ([("Accepted items reopened", str(cleared))] if cleared else [])
-        record.add(conn, claim.workspace, claim.submission, "Agents", "Prepared", *prepared_event(prepared, extra))
+        reply = cases.load(conn, claim.workspace, claim.submission).reply
+        changed = [("Changed by the reply", in_words(c)) for c in reply.changes] or [("Changed by the reply", "Nothing")] if reply else []
+        record.add(conn, claim.workspace, claim.submission, "Agents", "Prepared", *prepared_event(prepared, changed + extra))
         log("run_done", run=claim.id, submission=claim.submission, attempt=claim.attempt, model_calls=len(prepared.calls))
 
 

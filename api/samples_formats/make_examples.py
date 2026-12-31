@@ -112,3 +112,10 @@ for p in sorted(w.iterdir()):
 # 6. Not insurance, so it should be refused
 f = folder("gym")
 pdf(f / "Gym timetable.pdf", [text("Hollybrook Leisure Centre", 16, True), text("Class timetable, January", 11, after=10), grid([["Day", "Time", "Class", "Studio"], ["Monday", "07:00", "Spin", "1"], ["Tuesday", "18:30", "Yoga", "2"], ["Thursday", "12:15", "Circuits", "1"], ["Saturday", "09:00", "Swim club", "Pool"]], [90, 70, 120, 70], ("GRID", (0, 0), (-1, -1), 0.4, colors.grey))])
+
+# Replies to the two samples that are waiting on their brokers. One sends the missing document, the other answers in words
+f = folder("replies/TF-20406")
+losses(f / "Quillan loss runs 5yr.pdf", "Larkmoor Insurance Company", "Quillan Auto Parts", "December 28, 2026", [("03/14/2023", "Water damage to stock, Knoxville", "Closed", 12650, 0), ("09/22/2025", "Racking collapse, main warehouse", "Open", 96400, 190600)], years(71200, 73900, 76400, 79800, 83100))
+(f / "RE Quillan Auto Parts.txt").write_text("From: Colin Hale, Hale Brokerage\nTo: Submissions, Tarnfield Commercial Insurance\nSubject: RE: Quillan Auto Parts: what we still need\n\nHi Joel,\n\nLarkmoor finally sent the loss runs. Five years attached. One from last September is still being worked through, so let me know if you need more on it.\n\nThanks,\nColin\n")
+f = folder("replies/TF-20398")
+(f / "RE Northgate Lanes.txt").write_text("From: Sofia Marchetti, Bayline Risk\nTo: Submissions, Tarnfield Commercial Insurance\nSubject: RE: Northgate Lanes: what we still need\n\nHi Ines,\n\nDale checked with his bookkeeper. Alcohol was 38% of total receipts last year, across all three lounges.\n\nBest,\nSofia\n\nOn 29 Dec 2026, Ines Varga wrote:\n> 1. Please tell us what percentage of total receipts comes from alcohol.\n")

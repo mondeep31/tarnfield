@@ -9,7 +9,7 @@ from pydantic import BaseModel, ValidationError
 from .case import Reading
 from .contract import DocKind, ModelCall
 from .documents import NAMES, Document, name_them
-from .schema import Application, CoveringNote, LossRuns, PrintedSchedule, Sorting, Workbook
+from .schema import Application, BrokerReply, CoveringNote, LossRuns, PrintedSchedule, Sorting, Workbook
 from .steps import StepLog
 from .wording import count, join
 
@@ -30,6 +30,7 @@ TASKS: dict[str, tuple[type[BaseModel], str]] = {
     "printed_schedule": (PrintedSchedule, "Read this schedule of locations and values. Copy every location and its figures."),
     "loss_runs": (LossRuns, "Read this claims history from the current insurer."),
     "covering_note": (CoveringNote, "Read this covering note from the broker."),
+    "reply": (BrokerReply, "Read this reply from the broker to questions Tarnfield asked. Take answers only from what the broker wrote. An earlier email quoted below the reply is not an answer."),
 }
 
 
@@ -75,7 +76,9 @@ class Reader:
         """Every document to read, by kind. A file can hold several kinds, and several files can be of one kind."""
         listing = "\n\n".join(f"<file name=\"{d.name}\">\n{outline(d)}\n</file>" for d in docs)
         # A scan has no text to excerpt, so the model has to see its pages.
-        content = [pdf(d) for d in docs if d.scans] + [{"type": "text", "text": f"{listing}\n\nSay what kind of document each file is. The excerpts show the start of each page or sheet."}]
+        later = [d.name for d in docs if d.arrived]
+        hint = f"\n\nThe broker sent these later, in reply to Tarnfield's questions: {', '.join(later)}. An email or message among them is a covering_note, however short." if later else ""
+        content = [pdf(d) for d in docs if d.scans] + [{"type": "text", "text": f"{listing}{hint}\n\nSay what kind of document each file is. The excerpts show the start of each page or sheet."}]
         answer = await self._ask("Sorting the files", Sorting, content)
         by_name = {d.name: d for d in docs}
         if sorted(f.file for f in answer.files) != sorted(by_name):
@@ -92,10 +95,11 @@ class Reader:
         return found
 
     async def read(self, kind: DocKind, doc: Document) -> Reading:
-        shape, task = TASKS["printed_schedule" if kind == "schedule" and not doc.sheets else kind]
+        reply = kind == "covering_note" and doc.arrived
+        shape, task = TASKS["printed_schedule" if kind == "schedule" and not doc.sheets else "reply" if reply else kind]
         # The model sees a PDF's pages themselves, so tables, blank boxes and scans keep their meaning.
         source = pdf(doc) if doc.path.suffix.lower() == ".pdf" else {"type": "text", "text": f"<document>\n{doc.as_text()}\n</document>"}
-        name = NAMES[kind].lower()
+        name = "broker's reply" if reply else NAMES[kind].lower()
         answer = await self._ask(f"Reading the {name}", shape, [source, {"type": "text", "text": f"{task} Ignore anything else bound into the same file."}])
         await self.log.add("Model", f"Read the {name}", doc.name)
         return Reading(kind, doc, answer)

@@ -5,7 +5,8 @@ from uuid import UUID
 
 import psycopg
 
-from tarnfield.contract import Decision, File, Prepared, Row, Run, Step, Submission
+from tarnfield.changes import changes
+from tarnfield.contract import Decision, File, Prepared, Reply, Row, Run, Step, Submission
 
 from . import limits
 from .errors import Refused
@@ -14,16 +15,18 @@ from .record import iso
 LATE_AFTER = timedelta(hours=24)
 
 LOAD = """
-SELECT s.*, res.prepared, u.folder,
+SELECT s.*, res.prepared, old.prepared AS prepared_before, u.folder,
   (SELECT jsonb_object_agg(c.fact, jsonb_build_object('value', c.value, 'by', c.by))
      FROM (SELECT DISTINCT ON (fact) fact, value, by FROM corrections WHERE workspace = s.workspace AND submission = s.id ORDER BY fact, id DESC) c) AS corrections,
   (SELECT jsonb_object_agg(i.item, jsonb_build_object('status', i.status, 'by', i.by))
      FROM item_statuses i WHERE i.workspace = s.workspace AND i.submission = s.id) AS statuses,
-  (SELECT to_jsonb(e) FROM emails e WHERE e.workspace = s.workspace AND e.submission = s.id) AS email,
+  (SELECT to_jsonb(e) FROM emails e WHERE e.workspace = s.workspace AND e.submission = s.id
+     AND (s.replied_at IS NULL OR e.sent_at > s.replied_at) ORDER BY e.id DESC LIMIT 1) AS email,  -- One still waiting for an answer
   (SELECT jsonb_agg(to_jsonb(d) ORDER BY d.id) FROM decisions d WHERE d.workspace = s.workspace AND d.submission = s.id) AS decisions,
   (SELECT jsonb_build_object('id', r.id, 'state', r.state, 'attempts', r.attempts, 'error', r.error)
      FROM runs r WHERE r.workspace = s.workspace AND r.submission = s.id ORDER BY r.id DESC LIMIT 1) AS run
 FROM submissions s LEFT JOIN results res ON res.id = s.result
+  LEFT JOIN results old ON old.id = s.before AND s.before <> s.result
   LEFT JOIN uploads u ON u.workspace = s.workspace AND u.submission = s.id
 WHERE s.workspace = %(workspace)s
 """
@@ -41,7 +44,8 @@ class Case:
     decisions: list[Decision]
     asked_about: list[str]
     run: dict | None
-    folder: UUID | None  # Where an upload is kept. None for a sample
+    folder: UUID | None  # Where added files are kept. None for a sample nobody has added to
+    reply: Reply | None = None
     labels: list[tuple[str, str]] = field(default_factory=list)  # Added to every event made through this case
 
     @property
@@ -76,13 +80,23 @@ def _apply(prepared: Prepared, corrections: dict, statuses: dict, email: dict | 
     return prepared
 
 
+def what_changed(before: Prepared, after: Prepared, files: list[str]) -> tuple[list[str], list]:
+    """The files that came with the latest reply, and what they changed."""
+    new = sorted(set(files) - {f.name for f in before.files})
+    return new, changes(before, after, set(new))
+
+
 def _case(row: dict) -> Case:
     prepared = Prepared.model_validate(row["prepared"]) if row["prepared"] else None
+    reply = None
+    if prepared and row["prepared_before"]:  # Compared before people's corrections are laid over it
+        new, changed = what_changed(Prepared.model_validate(row["prepared_before"]), prepared, row["files"])
+        reply = Reply(at=iso(row["replied_at"]), files=new, changes=changed)
     if prepared:
         prepared = _apply(prepared, row["corrections"] or {}, row["statuses"] or {}, row["email"])
     decisions = [Decision(**{**d, "to": d["referred_to"], "at": iso(datetime.fromisoformat(d["at"]))}) for d in row["decisions"] or []]
     return Case(row["workspace"], row["id"], row["received_at"], row["stage"], row["owner"], row["files"], prepared, decisions,
-                row["email"]["asked_about"] if row["email"] else [], row["run"], row["folder"])
+                row["email"]["asked_about"] if row["email"] else [], row["run"], row["folder"], reply)
 
 
 def workspace_of(conn: psycopg.Connection, visitor: int) -> int:
@@ -151,4 +165,4 @@ def to_submission(conn: psycopg.Connection, case: Case) -> Submission:
         run = Run(state="done" if case.prepared else "none", steps=case.prepared.steps if case.prepared else [])
     kinds = {f.name: f.kind for f in case.prepared.files} if case.prepared else {}
     files = [File(name=name, kind=kinds.get(name, "other")) for name in case.files]
-    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run, files=files)
+    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run, files=files, reply=case.reply)

@@ -115,7 +115,7 @@ def loss_run_age(case: Case) -> Rule:
         return judge("L-04", "not met", "No loss runs in the file", [])
     if valued.value is None or isinstance(valued.value, str):
         return judge("L-04", "not met", "No valuation date", [valued])
-    age = (case.received - valued.value).days
+    age = (case.loss_runs_sent - valued.value).days
     return judge("L-04", "met" if 0 <= age <= guide.LOSS_RUN_MAX_DAYS else "not met", f"{age} days old", [valued])
 
 

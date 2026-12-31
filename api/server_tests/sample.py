@@ -14,7 +14,7 @@ def fact(id: str, value: str, group: str = "Property", **more) -> dict:
 def prepared(id: str, tiv: int | None = 10_000_000, authority: str | None = "Underwriter", action: str = "quote", **more) -> Prepared:
     return Prepared.model_validate({
         "id": id, "insured": "Acme Storage", "business": "Warehousing", "broker": "Hale Brokerage", "broker_contact": "Sam Hale", "effective": "1 Feb 2027",
-        "tiv": tiv, "badge": None, "finding": "Nothing unusual.", "files": [{"name": "values.xlsx", "kind": "schedule"}],
+        "tiv": tiv, "badge": None, "finding": "Nothing unusual.", "files": [{"name": "email.txt", "kind": "covering_note"}, {"name": "values.xlsx", "kind": "schedule"}],
         "facts": [fact("schedule_total", f"${tiv:,}" if tiv else "Not given", headline="$10.0M"), fact("named_insured", "Acme Storage", "Insured"), fact("largest_loss", "$10,000", "Losses"), fact("fein", "00-1", "Insured")],
         "items": [{"id": "roof", "kind": "missing", "title": "Roof year missing", "detail": "Blank", "sources": [], "ask": "When was the roof replaced?"},
                   {"id": "scan", "kind": "unverified", "title": "Page 3 is a scan", "detail": "Read it", "sources": [], "ask": None}],

@@ -65,6 +65,12 @@ def send_email(conn: psycopg.Connection, case: Case, ids: list[str], body: str, 
     _add_event(conn, case, user, "Sent", "Email sent to the broker (simulated)", [("To", case.prepared.email.to), ("Message", body)])
 
 
+def may_add_reply(case: Case, user: User) -> None:
+    need(not case.decisions, 409, "A decision or referral is recorded, so nothing can be added to this file.")
+    _editable(case)
+    need(user.role == ASSISTANT, 403, "An underwriting assistant adds broker replies.")
+
+
 def mark_ready(conn: psycopg.Connection, case: Case, user: User) -> None:
     _editable(case)
     need(user.role == ASSISTANT, 403, "An underwriting assistant hands files over.")

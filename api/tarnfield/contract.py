@@ -176,11 +176,28 @@ class Run(BaseModel):
     error: str | None = None
 
 
+class Change(BaseModel):
+    """One thing that is different since the broker replied."""
+    kind: Literal["recommendation", "authority", "new", "settled", "answer"]
+    label: str
+    was: str
+    now: str
+    why: str = ""
+    sources: list[Source] = []
+
+
+class Reply(BaseModel):
+    at: str  # ISO 8601, UTC
+    files: list[str]
+    changes: list[Change]
+
+
 class Submission(Row):
     prepared: Prepared | None  # With people's corrections and item statuses applied
     decisions: list[Decision]
     run: Run
     files: list[File] = []  # The originals, also when nothing has been prepared
+    reply: Reply | None = None  # The broker's latest reply, once the file has been prepared with it
 
 
 class RecordEvent(BaseModel):

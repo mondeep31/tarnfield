@@ -1,6 +1,6 @@
 """Opens and converts one submission's files. Started by receive.py with limits; never imported by the API.
 
-Run: python -m intake.child FOLDER
+Run: python -m intake.child FOLDER [--reply]
 Reads FOLDER/in/1, 2, 3... and FOLDER/names.json. Writes FOLDER/out/ and FOLDER/result.json.
 """
 import json
@@ -139,7 +139,8 @@ def main() -> None:
         except Exception as error:  # Readers can fail in ways nobody listed. One odd file shouldn't hide what's wrong with the others.
             problems.append({"name": name, "problem": DAMAGED})
             unexpected.append(type(error).__name__)
-    if not problems and not submission.is_insurance:
+    # "The roof is from 2019" is a fair reply about a submission we already know is insurance.
+    if not problems and "--reply" not in sys.argv and not submission.is_insurance:
         problems = [{"name": name, "problem": NO_INSURANCE} for name in names]
     (folder / "result.json").write_text(json.dumps({"kept": submission.kept, "problems": problems, "unexpected": unexpected}))
 

@@ -115,3 +115,11 @@ class CoveringNote(BaseModel):
     target_premium: Quoted = Field(description="Value in dollars, digits only")
     expiring_terms: Quoted = Field(description="What the note says about the current insurer or its renewal price, in the note's own words. Null if it says nothing")
     says_no_open_claims: Quoted = Field(description="Value 'yes' if the broker states outright that there are no open claims, otherwise null")
+
+
+class BrokerReply(CoveringNote):
+    """A later email. As well as what a covering note holds, it can answer in words what the application left blank."""
+    hood_suppression: Quoted = Field(description="Value 'yes' if every cooking location has a fire suppression system over the cooking equipment, 'no' if any location lacks one, null if blank or not mentioned. An exhaust hood or hood cleaning is not suppression")
+    hood_serviced: Quoted = Field(description="Date that system was last serviced, as YYYY-MM-DD")
+    dust_hazard_analysis: Quoted = Field(description="Value 'yes' or 'no': has a dust hazard analysis been done? Null if blank")
+    alcohol_receipts_share: Quoted = Field(description="Alcohol's share of receipts as a percentage, digits only. Null if the document does not state the percentage itself")
