@@ -130,7 +130,7 @@ def photographed(page: Picture.Image, rng: random.Random) -> Picture.Image:
 
 def calloway(work: Path) -> None:
     paper = calloway_on_paper(work)
-    out, rng = start("calloway-scans", key="TF-20418", optional_items=["scan"], tests="Every page is a 300 dpi scan, a little crooked and grainy, with no text layer"), random.Random(1)
+    out, rng = start("calloway-scans", key="TF-20418", optional_items=["scan"], tests="Every page is a scan, a little crooked and grainy"), random.Random(1)
     for name, source in {"application": "Scan 12-30 application.pdf", "values": "Scan 12-30 values.pdf", "losses": "Scan 12-30 loss runs.pdf", "email": "Scan 12-30 email.pdf"}.items():
         picture_pdf(out / source, [scanned(p, rng) for p in render(paper[name], 300)], 38)
     out, rng, number = start("calloway-photos", key="TF-20418", optional_items=["scan"], tests="Every page is a phone photo taken at an angle, with a shadow across it"), random.Random(2), 4021
@@ -158,7 +158,7 @@ def word_table(doc, rows: list[tuple]) -> None:
 
 
 def tidewater() -> None:
-    out = start("tidewater-word-csv", key="TF-20414", tests="Word documents and a CSV whose amounts are text with dollar signs. The note to AI readers is still in the CSV")
+    out = start("tidewater-word-csv", key="TF-20414", tests="Word documents and a CSV file. The note to AI tools is still in the CSV")
 
     def form(doc) -> None:
         doc.add_heading("Bayline Risk", 1)
@@ -189,7 +189,7 @@ def tidewater() -> None:
 
 def mercer() -> None:
     import xlwt  # Only this generator writes the old format, so it is not a project dependency
-    out = start("mercer-old-excel", key="TF-20409", tests="The schedule is an Excel 97 file with street, city and state in separate columns")
+    out = start("mercer-old-excel", key="TF-20409", tests="The schedule is an old Excel file, with street, city and state in separate columns")
     wb = xlwt.Workbook()
     ws, bold, money = wb.add_sheet("SOV"), xlwt.easyxf("font: bold on"), xlwt.easyxf(num_format_str="#,##0")
     for r, row in enumerate(load_workbook(SAMPLES / "TF-20409" / "MSK SOV Dec26 (2).xlsx").active.iter_rows(values_only=True)):
@@ -221,7 +221,7 @@ def halden() -> None:
 
 
 def brandt() -> None:
-    out = start("brandt-pdf-schedule", key="TF-20411", tests="The schedule of values is a table in a PDF, so there are no cells to read")
+    out = start("brandt-pdf-schedule", key="TF-20411", tests="The schedule of values is a PDF instead of a spreadsheet")
     rows = cells(SAMPLES / "TF-20411" / "BPC property values.xlsx")
     printed_table(out / "BPC property values.pdf", [rows[0][0], rows[1][0]], [r for r in rows[3:] if any(r)], [24, 118, 118, 46, 34, 48, 80, 58, 76, 56, 60], 7)
     copy("TF-20411", out, "Brandt_CP20_signed.pdf", "Ostrander_claims_export.pdf", "email.txt")

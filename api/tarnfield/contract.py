@@ -135,7 +135,7 @@ class Prepared(BaseModel):
     findings: list[Finding]
     rules: list[Rule]
     recommendation: Recommendation
-    authority: str | None  # Lowest role that may quote. None when nobody can
+    authority: str | None  # Lowest role that may quote. Older results can say None, meaning nobody
     bars: list[ValueBar]  # Empty when there is nothing to compare
     email: Email
     steps: list[Step]
@@ -165,6 +165,7 @@ class Row(BaseModel):
     effective: str
     received: str  # ISO 8601, UTC
     late: bool
+    fit: Literal["outside", "complete", ""]  # Outside the guide, or nothing missing. Either can be answered the day it arrives
     status: Status
     next: str
     owner: str

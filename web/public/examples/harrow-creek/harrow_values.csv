@@ -1,5 +1,5 @@
-No.,Address,Occupancy,Year built,Roof replaced,Sprinklered,Building,Contents,Business income,Total
-1,"600 Millrace Rd, Dalton GA",Box plant,1996,2014,Yes,4700000,3600000,1300000,9600000
-2,"615 Millrace Rd, Dalton GA",Paper roll warehouse,1989,,Yes,3200000,3300000,600000,7100000
-3,"21 Tannery Ln, Rome GA",Finished goods warehouse,2010,2010,No,2600000,2000000,300000,4900000
+No.,Address,Occupancy,Year built,Roof replaced,Sprinklered,Building,Contents,Business income,Total,Construction
+1,"600 Millrace Rd, Dalton GA",Box plant,1996,2014,Yes,4700000,3600000,1300000,9600000,Masonry noncombustible
+2,"615 Millrace Rd, Dalton GA",Paper roll warehouse,1989,,Yes,3200000,3300000,600000,7100000,Masonry noncombustible
+3,"21 Tannery Ln, Rome GA",Finished goods warehouse,2010,2010,No,2600000,2000000,300000,4900000,Masonry noncombustible
 Total,,,,,,10500000,8900000,2200000,21600000

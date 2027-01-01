@@ -604,6 +604,83 @@
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Self storage",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "CP20 Halden.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Self storage, drive-up and climate controlled units"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "GA, SC and TN",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, B5 to B18",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "B5",
+            "B6",
+            "B7",
+            "B8",
+            "B9",
+            "B11",
+            "B12",
+            "B13",
+            "B14",
+            "B16",
+            "B17",
+            "B18"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Portfolio_SOV_HSS.xlsx",
+          "label": "Schedule, N5 to N18",
+          "page": null,
+          "sheet": "Portfolio",
+          "cells": [
+            "N5",
+            "N6",
+            "N7",
+            "N8",
+            "N9",
+            "N11",
+            "N12",
+            "N13",
+            "N14",
+            "N16",
+            "N17",
+            "N18"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -771,8 +848,8 @@
         ]
       },
       {
-        "short": "over $25.0M",
-        "text": "$38.1M is over the $25.0M limit for an underwriter.",
+        "short": "over $10.0M",
+        "text": "$38.1M is over the $10.0M limit for an underwriter.",
         "rule": "A-1",
         "sources": [
           {
@@ -861,7 +938,7 @@
       "at": "2026-12-30T12:04:51.957+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -1098,6 +1175,6 @@
       "output_tokens": 1036
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

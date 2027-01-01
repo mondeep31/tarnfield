@@ -11,16 +11,17 @@ from .case import Case
 from .contract import Action, Rule, Source
 from .schedule import Location, at
 from .verify import Fact
-from .wording import count, day, dollars, millions, towns
+from .wording import a_role, count, day, dollars, join, millions, towns
 
-SENIOR = guide.AUTHORITY[-1][0]
+ROLES = [role for role, _ in guide.AUTHORITY]  # Lowest first
+SENIOR = ROLES[1]
 
 
 @dataclass
 class Gate:
     rules: list[Rule]
     action: Action
-    authority: str | None  # Lowest role that may quote. None when nobody can
+    authority: str  # Lowest role that may quote
 
 
 def judge(id: str, result: str, because: str, facts: list[Fact], sources: list[Source] | None = None) -> Rule:
@@ -35,7 +36,62 @@ def total_value(case: Case) -> Rule:
     value = case.value.value
     if not isinstance(value, int):
         return judge("P-11", "not met", "No total insured value given", [case.value])
-    return judge("P-11", "met" if value <= guide.MAX_VALUE else "decline", dollars(value), [case.value])
+    return judge("P-11", "met", dollars(value), [case.value])
+
+
+def industry(case: Case) -> Rule:
+    says = case.facts["operations"]
+    if not says.value:
+        return judge("E-01", "not met", "The application doesn't describe the business", [says])
+    uses = [x for x in case.places if x.occupancy]
+    if refused := next((name for name, words in guide.NOT_ACCEPTED.items() if re.search(words, str(says.value), re.I)), None):
+        return judge("E-01", "decline", f"Tarnfield doesn't insure {refused}", [says])
+    for name, words in guide.NOT_ACCEPTED.items():
+        if found := [x for x in uses if re.search(words, x.occupancy, re.I)]:
+            return judge("E-01", "refer", f"{count(len(found), 'location')} may be used for {name}", [says], at(found, "occupancy"))
+    if any(re.search(words, str(says.value), re.I) for words in guide.ACCEPTED):
+        return judge("E-01", "met", str(says.value), [says])
+    return judge("E-01", "refer", f"{says.value} isn't in the guide", [says])
+
+
+def state_of(address: str) -> str | None:
+    text = re.sub(r"[\s,]*(\d{5}(-\d{4})?)?$", "", address.strip())
+    if code := re.search(r"\b([A-Z]{2})$", text):
+        return code[1]
+    return next((code for code, name in guide.STATES.items() if text.lower().endswith(name.lower())), None)
+
+
+def states(case: Case) -> Rule | None:
+    if not case.places:
+        return None
+    outside = [x for x in case.places if (state := state_of(x.address)) and state not in guide.STATES]
+    unclear = [x for x in case.places if not state_of(x.address)]
+    if outside:
+        where = join(sorted({state_of(x.address) for x in outside}))
+        everything = len(outside) == len(case.places)
+        return judge("E-02", "decline" if everything else "refer", f"{'Every location is' if everything else count(len(outside), 'location') + (' is' if len(outside) == 1 else ' are')} in {where}, where Tarnfield doesn't write", [case.facts["schedule_total"]], at(outside, "address"))
+    if unclear:
+        return judge("E-02", "not met", f"No state given for {count(len(unclear), 'location')}", [], at(unclear, "address"))
+    return judge("E-02", "met", join(sorted({state_of(x.address) for x in case.places})), [], at(case.places, "address"))
+
+
+FRAME = r"\b(wood(en)?[ -]?frame|frame|timber)\b"  # "FR" can mean frame or fire resistive, so a person checks it
+SOLID = r"fire[ -]?resist|non-?\s?comb|masonry|brick|concrete|steel|\b(mfr|nc|mnc|jm)\b"
+
+
+def building_types(case: Case) -> Rule | None:
+    """Read by code from the spreadsheet. A printed schedule is left for a person."""
+    if not case.places:
+        return None
+    if not any(x.sheet for x in case.places):
+        return judge("E-03", "not met", "Check the building types by hand, because the schedule isn't a spreadsheet", [], at(case.places, "address"))
+    frame = [x for x in case.places if x.construction and re.search(FRAME, x.construction, re.I) and not re.search(r"non-?\s?comb|masonry|steel", x.construction, re.I)]
+    unknown = [x for x in case.places if not x.construction or x not in frame and not re.search(SOLID, x.construction, re.I)]
+    if frame:
+        return judge("E-03", "refer", f"{count(len(frame), 'wood frame building')}", [], at(frame, "construction"))
+    if unknown:
+        return judge("E-03", "not met", "Not given on the schedule" if len(unknown) == len(case.places) else f"Not clear for {count(len(unknown), 'location')}", [], at(unknown, "construction"))
+    return judge("E-03", "met", "Every building is an accepted type", [], at(case.places, "construction"))
 
 
 def ammonia(case: Case) -> Rule | None:
@@ -135,8 +191,8 @@ def duplicate(case: Case) -> Rule | None:
     return judge("U-07", "not met", f"{brokers} sent the same insured for the same term", [case.facts["fein"]], [*case.facts["fein"].sources, *(records.source(r["id"]) for r in case.duplicates)])
 
 
-def role_for(value: object) -> str | None:
-    return next((role for role, limit in guide.AUTHORITY if isinstance(value, int) and value <= limit), None)
+def role_for(value: int) -> str:
+    return next((role for role, limit in guide.AUTHORITY if value <= limit), ROLES[-1])
 
 
 def authority(case: Case) -> Rule:
@@ -144,11 +200,10 @@ def authority(case: Case) -> Rule:
     if not isinstance(value, int):
         return judge("A-1", "not met", "No total insured value to judge by", [])
     role = role_for(value)
-    result = "met" if role == guide.AUTHORITY[0][0] else "refer" if role else "decline"
-    return judge("A-1", result, f"{millions(value)} needs {'an' if role[0] in 'AEIOU' else 'a'} {role.lower()}" if role else f"{millions(value)} is over every limit", [case.value])
+    return judge("A-1", "met" if role == ROLES[0] else "refer", f"{millions(value)} needs {a_role(role)}", [case.value])
 
 
-RULES: tuple[Callable[[Case], Rule | None], ...] = (total_value, ammonia, dust, roofs, cooking, sprinklers, named_storm, liquor, loss_run_age, large_losses, duplicate, authority)
+RULES: tuple[Callable[[Case], Rule | None], ...] = (industry, states, building_types, total_value, ammonia, dust, roofs, cooking, sprinklers, named_storm, liquor, loss_run_age, large_losses, duplicate, authority)
 
 
 def apply_rules(case: Case) -> list[Rule]:
@@ -159,8 +214,7 @@ def settle(case: Case, rules: list[Rule]) -> Gate:
     """The recommendation and who may quote, from the rules alone."""
     results = {r.result for r in rules}
     action = "decline" if "decline" in results else "refer" if "refer" in results else "quote"
-    role = role_for(case.value.value)
-    over_every_limit = isinstance(case.value.value, int) and role is None
-    if not over_every_limit and (action != "quote" or case.value.state != "verified"):  # Going against the guide takes a senior too.
+    role = role_for(case.value.value) if isinstance(case.value.value, int) else SENIOR
+    if role == ROLES[0] and (action != "quote" or case.value.state != "verified"):  # An exception to the guide takes a senior, whatever its size.
         role = SENIOR
     return Gate(rules, action, role)

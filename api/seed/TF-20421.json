@@ -390,6 +390,67 @@
   "findings": [],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "General and pediatric dentistry",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "OspreyRidge_app_SIGNED_rescan.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "9. Describe your operations General and pediatric dentistry, outpatient only"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "NC",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, F2 to F5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "F2",
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Copy of Osprey locations.xlsx",
+          "label": "Schedule, K2 to K5",
+          "page": null,
+          "sheet": "Sheet1",
+          "cells": [
+            "K2",
+            "K3",
+            "K4",
+            "K5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -594,7 +655,7 @@
       "at": "2026-12-30T12:07:43.937+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -852,6 +913,6 @@
       "output_tokens": 49
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

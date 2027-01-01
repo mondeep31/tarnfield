@@ -1,11 +1,11 @@
 {
   "id": "TF-20406",
   "insured": "Quillan Auto Parts",
-  "business": "Auto parts wholesale distribution",
+  "business": "Wholesale auto parts distribution",
   "broker": "Hale Brokerage",
   "broker_contact": "Colin Hale",
   "effective": "1 Feb 2027",
-  "tiv": 14190000,
+  "tiv": 9580000,
   "badge": null,
   "finding": "There are no loss runs, so past claims are unknown.",
   "files": [
@@ -181,7 +181,7 @@
       "id": "schedule_total",
       "group": "Property",
       "label": "Total insured value",
-      "value": "$14,190,000",
+      "value": "$9,580,000",
       "state": "verified",
       "problem": "",
       "sources": [
@@ -197,7 +197,7 @@
           "quote": ""
         }
       ],
-      "headline": "$14.2M",
+      "headline": "$9.6M",
       "was": null,
       "by": null
     },
@@ -377,8 +377,8 @@
   "findings": [
     {
       "id": "finding_1",
-      "headline": "Affiliate is already insured here: tell Helen Strand before quoting",
-      "detail": "Tarnfield insures Quillan Fleet Services, LLC for general liability and garage, in force to 2027-06-30. It shares this insured's main address, and Nadia Quillan is managing member there and signed this application as president. Rule U-02 requires telling that account's underwriter, Helen Strand, before quoting; the affiliate also uses a different broker and has its own FEIN.",
+      "headline": "Tarnfield already insures an affiliate at the main warehouse address",
+      "detail": "Quillan Fleet Services, LLC has general liability and garage cover in force to 30 June 2027 (POL-93306), through a different broker. It shares 1500 Commerce Cir and Nadia Quillan with this applicant, and its work for an affiliated parts wholesaler matches the application's \"Affiliated company\" delivery answer. The FEINs differ, so it is a separate entity, but U-02 means telling its account underwriter, Helen Strand, before quoting.",
       "link": "certain",
       "rules": [
         "U-02"
@@ -391,7 +391,7 @@
           "page": null,
           "sheet": null,
           "cells": [],
-          "quote": "Nadia Quillan (managing member)"
+          "quote": "addresses: 1500 Commerce Cir, Chattanooga TN"
         },
         {
           "kind": "record",
@@ -400,7 +400,16 @@
           "page": null,
           "sheet": null,
           "cells": [],
-          "quote": "1500 Commerce Cir, Chattanooga TN"
+          "quote": "people: Nadia Quillan (managing member)"
+        },
+        {
+          "kind": "record",
+          "file": "POL-93306",
+          "label": "Policy POL-93306",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "operations: Delivery and vehicle repair for an affiliated parts wholesaler"
         },
         {
           "kind": "record",
@@ -412,13 +421,13 @@
           "quote": "Account underwriter: Helen Strand."
         },
         {
-          "kind": "record",
-          "file": "POL-93306",
-          "label": "Policy POL-93306",
-          "page": null,
+          "kind": "file",
+          "file": "Quillan application.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
           "sheet": null,
           "cells": [],
-          "quote": "In force to 2027-06-30"
+          "quote": "19. Who delivers your goods? Affiliated company"
         },
         {
           "kind": "file",
@@ -427,35 +436,17 @@
           "page": 2,
           "sheet": null,
           "cells": [],
-          "quote": "Signed Nadia Quillan, president, December 23, 2026"
-        },
-        {
-          "kind": "file",
-          "file": "Quillan application.pdf",
-          "label": "Application, p. 1",
-          "page": 1,
-          "sheet": null,
-          "cells": [],
-          "quote": "Mailing address 1500 Commerce Cir, Chattanooga TN"
-        },
-        {
-          "kind": "guide",
-          "file": "U-02",
-          "label": "Guide U-02",
-          "page": null,
-          "sheet": null,
-          "cells": [],
-          "quote": "If the insured or an affiliate is already on the books, tell the underwriter on that account before quoting."
+          "quote": "20. Signed Nadia Quillan, president, December 23, 2026"
         }
       ],
-      "ask": "Please send an ownership chart for Quillan Auto Parts, and the contract with the affiliated company that delivers its goods.",
+      "ask": "Please send an ownership chart for Quillan Auto Parts showing all affiliated companies, including the one that delivers its goods.",
       "quotes_checked": true,
       "problem": ""
     },
     {
       "id": "finding_2",
-      "headline": "Vehicle repair may be happening at the $8.65M main warehouse",
-      "detail": "The affiliate's policy lists vehicle repair, a workshop and only one address: 1500 Commerce Cir. This submission describes that site only as main warehouse and office, so a repair shop there would be an undisclosed fire and liability exposure at the largest location. The records don't confirm the workshop is in the same building.",
+      "headline": "Vehicle repair may take place at the main warehouse, but isn't disclosed",
+      "detail": "The affiliate repairs vehicles, has a workshop, and lists 1500 Commerce Cir as its only address. This submission describes that $5,850,000 location only as a warehouse and office, so a repair shop there would change the fire and liability exposure. The record doesn't say where the workshop is, so this needs confirming.",
       "link": "likely",
       "rules": [],
       "sources": [
@@ -466,7 +457,51 @@
           "page": null,
           "sheet": null,
           "cells": [],
-          "quote": "Delivery and vehicle repair for an affiliated parts wholesaler"
+          "quote": "operations: Delivery and vehicle repair for an affiliated parts wholesaler"
+        },
+        {
+          "kind": "record",
+          "file": "POL-93306",
+          "label": "Policy POL-93306",
+          "page": null,
+          "sheet": null,
+          "cells": [],
+          "quote": "customer vehicle damaged in the workshop, October 2026."
+        },
+        {
+          "kind": "file",
+          "file": "property schedule draft2.xlsx",
+          "label": "Schedule, A4, B4",
+          "page": null,
+          "sheet": "Locs",
+          "cells": [
+            "A4",
+            "B4"
+          ],
+          "quote": ""
+        }
+      ],
+      "ask": "Please send a site plan for 1500 Commerce Cir showing every occupant, what each does there, and any fire separation between them.",
+      "quotes_checked": true,
+      "problem": ""
+    },
+    {
+      "id": "finding_3",
+      "headline": "\"Quiet\" claims comment doesn't cover an open claim at the affiliate",
+      "detail": "The broker passes on Nadia's comment that claims have been quiet, but the affiliate she manages has an open claim from October 2026 for a customer's damaged vehicle. That claim is on the affiliate's policy, not this applicant's, so it doesn't prove the comment wrong. It does mean the comment shouldn't stand in for loss runs, and Helen Strand can give the claim details.",
+      "link": "certain",
+      "rules": [
+        "U-02"
+      ],
+      "sources": [
+        {
+          "kind": "file",
+          "file": "message.txt",
+          "label": "Covering note",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Nadia tells me it has been quiet on the claims front."
         },
         {
           "kind": "record",
@@ -476,48 +511,80 @@
           "sheet": null,
           "cells": [],
           "quote": "One open claim, customer vehicle damaged in the workshop, October 2026."
-        },
-        {
-          "kind": "file",
-          "file": "property schedule draft2.xlsx",
-          "label": "Schedule, B4",
-          "page": null,
-          "sheet": "Locs",
-          "cells": [
-            "B4"
-          ],
-          "quote": ""
-        },
-        {
-          "kind": "file",
-          "file": "Quillan application.pdf",
-          "label": "Application, p. 2",
-          "page": 2,
-          "sheet": null,
-          "cells": [],
-          "quote": "Wholesale distribution of auto parts to repair shops"
-        },
-        {
-          "kind": "file",
-          "file": "Quillan application.pdf",
-          "label": "Application, p. 2",
-          "page": 2,
-          "sheet": null,
-          "cells": [],
-          "quote": "Who delivers your goods? Affiliated company"
         }
       ],
-      "ask": "Please send a site plan for 1500 Commerce Cir showing every occupant, what each does there, and any fire separation between them.",
+      "ask": "Please send a signed statement from the insured listing all claims and incidents in the past five years, open or closed, for Quillan Auto Parts and any affiliates.",
       "quotes_checked": true,
       "problem": ""
     }
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Wholesale distribution of auto parts to repair shops",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Quillan application.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "10. Describe your operations Wholesale distribution of auto parts to repair shops"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "AL, GA and TN",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "property schedule draft2.xlsx",
+          "label": "Schedule, A4 to A7",
+          "page": null,
+          "sheet": "Locs",
+          "cells": [
+            "A4",
+            "A5",
+            "A6",
+            "A7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "property schedule draft2.xlsx",
+          "label": "Schedule, K4 to K7",
+          "page": null,
+          "sheet": "Locs",
+          "cells": [
+            "K4",
+            "K5",
+            "K6",
+            "K7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
-      "because": "$14,190,000",
+      "because": "$9,580,000",
       "sources": [
         {
           "kind": "file",
@@ -588,7 +655,7 @@
       "id": "A-1",
       "title": "Authority",
       "result": "met",
-      "because": "$14.2M needs an underwriter",
+      "because": "$9.6M needs an underwriter",
       "sources": [
         {
           "kind": "file",
@@ -634,224 +701,252 @@
   },
   "steps": [
     {
-      "at": "2026-12-30T12:05:14.262+00:00",
+      "at": "2027-01-01T15:06:36.499+00:00",
       "actor": "Model",
       "text": "Sorted 3 files",
       "detail": "Application, Covering note and Schedule",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:16.023+00:00",
+      "at": "2027-01-01T15:06:38.159+00:00",
       "actor": "Model",
       "text": "Read the schedule",
       "detail": "property schedule draft2.xlsx",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:16.424+00:00",
+      "at": "2027-01-01T15:06:39.253+00:00",
       "actor": "Model",
       "text": "Read the covering note",
       "detail": "message.txt",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:19.054+00:00",
+      "at": "2027-01-01T15:06:41.206+00:00",
       "actor": "Model",
       "text": "Read the application",
       "detail": "Quillan application.pdf",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:19.099+00:00",
+      "at": "2027-01-01T15:06:41.368+00:00",
       "actor": "Code",
       "text": "Checked each fact against the documents",
       "detail": "15 of 15 confirmed",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:19.099+00:00",
+      "at": "2027-01-01T15:06:41.368+00:00",
       "actor": "Code",
       "text": "Added up the schedule",
-      "detail": "$14,190,000 across 4 locations",
+      "detail": "$9,580,000 across 4 locations",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:19.099+00:00",
+      "at": "2027-01-01T15:06:41.368+00:00",
       "actor": "Code",
       "text": "Compared the documents",
       "detail": "1 open item",
       "outcome": "flag"
     },
     {
-      "at": "2026-12-30T12:05:19.099+00:00",
+      "at": "2027-01-01T15:06:41.368+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.434+00:00",
+      "at": "2027-01-01T15:06:46.468+00:00",
       "actor": "Agent",
       "text": "Read Quillan application.pdf",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.434+00:00",
+      "at": "2027-01-01T15:06:46.468+00:00",
       "actor": "Agent",
       "text": "Read message.txt",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.434+00:00",
+      "at": "2027-01-01T15:06:46.468+00:00",
       "actor": "Agent",
       "text": "Read property schedule draft2.xlsx",
       "detail": "Page 1",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.435+00:00",
+      "at": "2027-01-01T15:06:46.468+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Quillan Auto Parts 00-7246615",
       "detail": "2 records to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.435+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 1500 Commerce Cir Chattanooga",
       "detail": "1 record to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.435+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 88 Relay Dr Knoxville",
       "detail": "2 records to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.435+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 410 Broad St Dalton",
       "detail": "3 records to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.436+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for 2233 Alabama Hwy Gadsden",
       "detail": "Nothing found",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:23.436+00:00",
-      "actor": "Agent",
-      "text": "Searched past submissions for auto parts distribution",
-      "detail": "2 records to look at",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T12:05:27.755+00:00",
-      "actor": "Agent",
-      "text": "Opened POL-93306",
-      "detail": "Quillan Fleet Services, LLC: In force to 2027-06-30",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T12:05:27.755+00:00",
-      "actor": "Agent",
-      "text": "Read Quillan application.pdf",
-      "detail": "Page 2",
-      "outcome": "done"
-    },
-    {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-02",
       "detail": "Current business",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-05",
       "detail": "Earlier declines",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
       "text": "Looked up guide section U-07",
       "detail": "Duplicate submissions",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:46.469+00:00",
       "actor": "Agent",
-      "text": "Looked up guide section P-11",
-      "detail": "Total insured value",
+      "text": "Looked up guide section L-04",
+      "detail": "Loss run age",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:49.943+00:00",
       "actor": "Agent",
-      "text": "Looked up guide section A-1",
-      "detail": "Authority",
+      "text": "Opened POL-93306",
+      "detail": "Quillan Fleet Services, LLC: In force to 2027-06-30",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.755+00:00",
+      "at": "2027-01-01T15:06:49.943+00:00",
       "actor": "Agent",
-      "text": "Looked up guide section G-02",
-      "detail": "Truck terminals",
+      "text": "Read Quillan application.pdf",
+      "detail": "Page 2",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.756+00:00",
+      "at": "2027-01-01T15:06:49.943+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Nadia Quillan",
       "detail": "1 record to look at",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:27.756+00:00",
+      "at": "2027-01-01T15:06:49.944+00:00",
+      "actor": "Agent",
+      "text": "Searched past submissions for auto parts distribution warehouse",
+      "detail": "2 records to look at",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:06:49.944+00:00",
       "actor": "Agent",
       "text": "Searched past submissions for Colin Hale Brokerage",
       "detail": "Nothing found",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:37.047+00:00",
-      "actor": "Code",
-      "text": "Double-checked the findings",
-      "detail": "2 findings, all confirmed",
+      "at": "2027-01-01T15:06:49.944+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-11",
+      "detail": "Total insured value",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:37.047+00:00",
+      "at": "2027-01-01T15:06:49.944+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section A-1",
+      "detail": "Authority",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:06:49.944+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section G-02",
+      "detail": "Truck terminals",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:06:53.806+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section E-01",
+      "detail": "Industries",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:06:53.806+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section E-03",
+      "detail": "Building types",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:06:53.806+00:00",
+      "actor": "Agent",
+      "text": "Looked up guide section P-09",
+      "detail": "Sprinklers",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:07:04.274+00:00",
+      "actor": "Code",
+      "text": "Double-checked the findings",
+      "detail": "3 findings, all confirmed",
+      "outcome": "done"
+    },
+    {
+      "at": "2027-01-01T15:07:04.275+00:00",
       "actor": "Code",
       "text": "Worked out the recommendation",
       "detail": "Quote. Can be quoted by: underwriter",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:37.047+00:00",
+      "at": "2027-01-01T15:07:04.275+00:00",
       "actor": "Code",
       "text": "Drafted the broker email",
-      "detail": "3 questions",
+      "detail": "4 questions",
       "outcome": "done"
     },
     {
-      "at": "2026-12-30T12:05:37.047+00:00",
+      "at": "2027-01-01T15:07:04.275+00:00",
       "actor": "Code",
       "text": "The email is ready to review",
       "detail": "A person decides whether to send it",
       "outcome": "stop"
     },
     {
-      "at": "2026-12-30T12:05:37.047+00:00",
+      "at": "2027-01-01T15:07:04.275+00:00",
       "actor": "Code",
       "text": "Ready for a decision",
       "detail": "An underwriter decides",
@@ -862,53 +957,60 @@
     {
       "step": "Sorting the files",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXsz51A7xPCwhmHRrdHA",
-      "input_tokens": 2015,
+      "request_id": "req_011CibuS5Nqk1uLQgtYvcrA6",
+      "input_tokens": 2044,
       "output_tokens": 90
     },
     {
       "step": "Reading the schedule",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXszBCUa4ieiqeFte9Yh",
-      "input_tokens": 2326,
+      "request_id": "req_011CibuSBUwiRTTT9ZYgFdyA",
+      "input_tokens": 2355,
       "output_tokens": 125
     },
     {
       "step": "Reading the covering note",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXszB9zpGmccXGRXX2Cg",
+      "request_id": "req_011CibuSBWRyuXeTGnX2EKJD",
       "input_tokens": 1471,
-      "output_tokens": 231
+      "output_tokens": 214
     },
     {
       "step": "Reading the application",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXszAu7dY5GpvTQwLQaF",
+      "request_id": "req_011CibuSBNzcdThKWcxNLeKQ",
       "input_tokens": 6169,
       "output_tokens": 613
     },
     {
       "step": "Investigating, turn 1",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXszXc4RXwEuzC2xkEm6",
-      "input_tokens": 3489,
-      "output_tokens": 556
+      "request_id": "req_011CibuSYLKa3YrLpr5gNQ4L",
+      "input_tokens": 3573,
+      "output_tokens": 702
     },
     {
       "step": "Investigating, turn 2",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXszrB1kWK87GBfJErRm",
-      "input_tokens": 5686,
-      "output_tokens": 523
+      "request_id": "req_011CibuSv33BPQ1q6JdrAhvL",
+      "input_tokens": 6134,
+      "output_tokens": 430
     },
     {
       "step": "Investigating, turn 3",
       "model": "claude-opus-5-6",
-      "request_id": "req_011CiXt1AdmTdRaEo9CudTRG",
-      "input_tokens": 7277,
-      "output_tokens": 1139
+      "request_id": "req_011CibuTArmbiMnxYcVfQ1Ks",
+      "input_tokens": 7552,
+      "output_tokens": 345
+    },
+    {
+      "step": "Investigating, turn 4",
+      "model": "claude-opus-5-6",
+      "request_id": "req_011CibuTTRB282b52ijL7SeZ",
+      "input_tokens": 8224,
+      "output_tokens": 1288
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

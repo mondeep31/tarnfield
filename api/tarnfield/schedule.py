@@ -15,6 +15,7 @@ from .wording import dollars, join
 THOUSANDS = r"\bthousands?\b|(?<![\d,.])0?00'?s\b|[$(]\s?0?00\)?(?![\d,.])"  # "in thousands", "000s", "($000)"
 BLANK = {"", "-", "n/a", "na", "tbd", "unknown", "?"}
 COLUMNS = ("address", "occupancy", "year_built", "roof_year", "sprinklered", "total")
+BUILDING_TYPE = r"(type of )?const(\.|ruction)?( type| class)?|building type|bldg\.? type"  # A column heading. Code looks for it, so no model has to
 STREET = r"\d+[A-Z]?\s+(\S+\s+){1,5}(st|street|rd|road|ave|avenue|blvd|boulevard|dr|drive|hwy|highway|pkwy|parkway|ln|lane|way|cir|circle|ct|court|pike|pl|place)\b"
 
 
@@ -31,6 +32,7 @@ class Location:
     page: int = 1
     quote: str = ""
     sheet: str | None = None
+    construction: str = ""  # Only from a spreadsheet
     refs: dict[str, str] = field(default_factory=dict)  # Column name to cell, for a spreadsheet
 
 
@@ -115,6 +117,8 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
             out.problems.append(f"Cell {column}{row} should be a year but says \"{cell(column, row)}\"")
             return None
 
+    first = min(layout.location_rows, default=0)
+    kind = next((re.sub(r"\d", "", ref) for ref, v in cells.items() if int(re.sub(r"\D", "", ref)) < first and isinstance(v, str) and re.fullmatch(BUILDING_TYPE, v.strip(), re.I)), None)
     for r in sorted(set(layout.location_rows)):
         parts = sum(money(c, r) for c in dict.fromkeys((layout.building, layout.contents, layout.business_income)) if c != layout.total)
         total = money(layout.total, r) if layout.total else parts
@@ -124,7 +128,8 @@ def _table(layout: ScheduleLayout, doc: Document) -> Schedule:
             out.problems.append(f"Row {r}: the parts add up to {dollars(parts)}, but {layout.total}{r} says {dollars(total)}")
         street = ", ".join(str(v).strip() for c in (layout.address, layout.city) if (v := cell(c, r)))
         out.places.append(Location(f"{street} {cell(layout.state, r) or ''}".strip(), str(cell(layout.occupancy, r) or ""), year(layout.year_built, r), year(layout.roof_year, r),
-                                   sprinklered(cell(layout.sprinklered, r)), total, r in layout.cold_storage_rows, doc, sheet=layout.sheet, refs={c: f"{getattr(layout, c) or layout.address}{r}" for c in COLUMNS}))
+                                   sprinklered(cell(layout.sprinklered, r)), total, r in layout.cold_storage_rows, doc, sheet=layout.sheet,
+                                   construction=str(cell(kind, r) or "").strip(), refs={**{c: f"{getattr(layout, c) or layout.address}{r}" for c in COLUMNS}, "construction": f"{kind or layout.address}{r}"}))
     # An address outside the chosen rows means the model may have skipped a location.
     for ref, value in cells.items():
         r = int(re.sub(r"\D", "", ref))

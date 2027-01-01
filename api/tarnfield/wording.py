@@ -61,3 +61,10 @@ def sentence(text: str) -> str:
 def lower_first(text: str) -> str:
     """For a description used mid-sentence. Leaves initials such as "HVAC" alone."""
     return text if text[1:2].isupper() else text[:1].lower() + text[1:]
+
+
+def a_role(role: str) -> str:
+    """"a senior underwriter", but "the Chief Underwriting Officer": there is only one."""
+    if role.startswith("Chief"):
+        return f"the {role}"
+    return f"{'an' if role[0] in 'AEIOU' else 'a'} {role.lower()}"

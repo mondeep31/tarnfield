@@ -97,7 +97,7 @@ def auto_parts():
     return {
         "application": application(
             "Auto parts wholesaler", named_insured=q("Quillan Auto Parts", "1. Named insured Quillan Auto Parts"), fein=q("00-7246615", "2. Federal employer ID 00-7246615"), operations=q("Wholesale distribution", "10. Describe your operations Wholesale distribution of auto parts to repair shops", 2),
-            effective_date=q("2027-02-01", "9. Proposed effective date 2/1/2027"), location_count=q("4", "11. Number of locations 4", 2), total_insured_value=q("14190000", "12. Total insured value $14,190,000", 2)),
+            effective_date=q("2027-02-01", "9. Proposed effective date 2/1/2027"), location_count=q("4", "11. Number of locations 4", 2), total_insured_value=q("9580000", "12. Total insured value $9,580,000", 2)),
         "schedule": table("Locs", "A B G H I C D E F", [4, 5, 6, 7], 8),
         "covering_note": note("Colin Hale", "Hale Brokerage", "From: Colin Hale, Hale Brokerage", "88000", "Budget is $88,000."),
     }

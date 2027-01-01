@@ -17,7 +17,7 @@ def results(c):
 def test_a_correct_reading_gives_the_five_items():
     c = case("TF-20418")
     assert [(i.id, i.kind) for i in open_items(c)] == [("values", "conflict"), ("open_claim", "conflict"), ("roof", "missing"), ("loss_runs", "old"), ("safety_plan", "missing")]
-    assert results(c) == {"P-11": "met", "P-03": "refer", "P-07": "not met", "P-09": "met", "C-02": "met", "L-04": "not met", "L-06": "refer", "A-1": "refer"}
+    assert results(c) == {"E-01": "met", "E-02": "met", "E-03": "met", "P-11": "met", "P-03": "refer", "P-07": "not met", "P-09": "met", "C-02": "met", "L-04": "not met", "L-06": "refer", "A-1": "refer"}
 
 
 @pytest.mark.parametrize("wrong", [

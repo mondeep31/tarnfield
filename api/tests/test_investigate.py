@@ -86,7 +86,7 @@ def test_a_checked_earlier_decline_is_a_reason_to_refer():
     Checked(finding("SUB-26-0917", "Lost on price.", ["U-05"]), True),  # Never declined
 ])
 def test_a_weak_link_to_a_decline_changes_nothing(checked):
-    assert settled("TF-20414", [checked]).action == "quote"
+    assert settled("TF-20421", [checked]).action == "quote"
 
 
 def test_an_instruction_in_a_file_has_no_way_to_a_decision():

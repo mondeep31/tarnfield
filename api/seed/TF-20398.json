@@ -484,6 +484,65 @@
   "findings": [],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Bowling centers",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_NorthgateLanes.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Bowling centers with snack bar and lounge"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "GA, NC and SC",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, C5, C6, C7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "C5",
+            "C6",
+            "C7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "NGL values.xlsx",
+          "label": "Schedule, M5, M6, M7",
+          "page": null,
+          "sheet": "Centers",
+          "cells": [
+            "M5",
+            "M6",
+            "M7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -738,7 +797,7 @@
       "at": "2026-12-30T12:04:30.706+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -1010,6 +1069,6 @@
       "output_tokens": 163
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

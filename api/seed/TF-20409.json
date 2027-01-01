@@ -571,6 +571,77 @@
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Full-service restaurants",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK app + restaurant supp.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "DESCRIPTION OF OPERATIONS Full-service restaurants"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "GA",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, C4 to C12",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "C4",
+            "C5",
+            "C6",
+            "C7",
+            "C8",
+            "C9",
+            "C10",
+            "C11",
+            "C12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "MSK SOV Dec26 (2).xlsx",
+          "label": "Schedule, O4 to O12",
+          "page": null,
+          "sheet": "SOV",
+          "cells": [
+            "O4",
+            "O5",
+            "O6",
+            "O7",
+            "O8",
+            "O9",
+            "O10",
+            "O11",
+            "O12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -712,8 +783,8 @@
     {
       "id": "A-1",
       "title": "Authority",
-      "result": "met",
-      "because": "$11.9M needs an underwriter",
+      "result": "refer",
+      "because": "$11.9M needs a senior underwriter",
       "sources": [
         {
           "kind": "file",
@@ -822,7 +893,7 @@
       "at": "2026-12-30T12:05:44.522+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -1101,6 +1172,6 @@
       "output_tokens": 989
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

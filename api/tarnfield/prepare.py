@@ -61,7 +61,7 @@ async def finish(case: Case, files: list[Document], found: Investigation, calls:
     if earlier := findings.earlier_decline(reported, case):
         rules.append(earlier)
     gate = settle(case, rules)
-    await log.add("Code", "Worked out the recommendation", f"{gate.action.capitalize()}. " + (f"Can be quoted by: {gate.authority.lower()}" if gate.authority else "Nobody can quote it"))
+    await log.add("Code", "Worked out the recommendation", f"{gate.action.capitalize()}. " + f"Can be quoted by: {gate.authority.lower()}")
     await log.add("Code", "Drafted the broker email", count(asks, "question") if (asks := sum(bool(x.ask) for x in (*items, *reported))) else "No questions to ask")
     await log.add("Code", "The email is ready to review", "A person decides whether to send it", "stop")
     await log.add("Code", "Ready for a decision", "An underwriter decides", "stop")

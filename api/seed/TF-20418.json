@@ -759,6 +759,73 @@
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Refrigerated and dry warehousing for food distributors",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "scan_0142.pdf",
+          "label": "Application, p. 2",
+          "page": 2,
+          "sheet": null,
+          "cells": [],
+          "quote": "Refrigerated and dry warehousing"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "GA, NC, SC and TN",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Calloway SOV 2027 v3 FINAL.xlsx",
+          "label": "Schedule, B5 to B12",
+          "page": null,
+          "sheet": "SOV 2027",
+          "cells": [
+            "B5",
+            "B6",
+            "B7",
+            "B8",
+            "B9",
+            "B11",
+            "B12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Calloway SOV 2027 v3 FINAL.xlsx",
+          "label": "Schedule, D5 to D12",
+          "page": null,
+          "sheet": "SOV 2027",
+          "cells": [
+            "D5",
+            "D6",
+            "D7",
+            "D8",
+            "D9",
+            "D11",
+            "D12"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -973,8 +1040,8 @@
         ]
       },
       {
-        "short": "over $25.0M",
-        "text": "$48.2M is over the $25.0M limit for an underwriter.",
+        "short": "over $10.0M",
+        "text": "$48.2M is over the $10.0M limit for an underwriter.",
         "rule": "A-1",
         "sources": [
           {
@@ -1090,7 +1157,7 @@
       "at": "2026-12-30T12:07:08.295+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -1390,6 +1457,6 @@
       "output_tokens": 1824
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

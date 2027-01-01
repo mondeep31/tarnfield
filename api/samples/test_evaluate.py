@@ -112,7 +112,7 @@ def test_the_key_agrees_with_the_schedule_and_the_records(folder):
     assert any(facts["schedule_total"] in cells.values() for cells in sheets)
     assert facts["fein"].startswith("00-")
     assert set(key["must_find"]) <= RECORDS.keys()
-    limit = facts["schedule_total"] > 25_000_000 or (facts["largest_loss"] or 0) > 250_000
+    limit = facts["schedule_total"] > 10_000_000 or (facts["largest_loss"] or 0) > 250_000
     assert (key["authority"] == "Senior underwriter") == (limit or key["action"] != "quote")
     received = date.fromisoformat(json.loads((folder / "submission.json").read_text())["received"])
     stale = facts["valued"] is None or (received - date.fromisoformat(facts["valued"])).days > 90

@@ -625,6 +625,65 @@
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Gray and ductile iron castings",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Brandt_CP20_signed.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Gray and ductile iron castings for pump and valve makers"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "GA",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, B5, B6, B7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "B5",
+            "B6",
+            "B7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BPC property values.xlsx",
+          "label": "Schedule, G5, G6, G7",
+          "page": null,
+          "sheet": "Locations",
+          "cells": [
+            "G5",
+            "G6",
+            "G7"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -705,7 +764,7 @@
       "id": "L-06",
       "title": "Large losses",
       "result": "refer",
-      "because": "$275,400, Molten iron spill, melt floor and cabling, 900 Foundry",
+      "because": "$275,400, Molten iron spill, melt floor and cabling",
       "sources": [
         {
           "kind": "file",
@@ -747,8 +806,8 @@
     {
       "id": "A-1",
       "title": "Authority",
-      "result": "met",
-      "because": "$22.6M needs an underwriter",
+      "result": "refer",
+      "because": "$22.6M needs a senior underwriter",
       "sources": [
         {
           "kind": "file",
@@ -770,7 +829,7 @@
     "because": [
       {
         "short": "open $275,400 loss",
-        "text": "Molten iron spill, melt floor and cabling, 900 Foundry, June 2025, is over $250,000 and still open.",
+        "text": "Molten iron spill, melt floor and cabling, June 2025, is over $250,000 and still open.",
         "rule": "L-06",
         "sources": [
           {
@@ -781,6 +840,24 @@
             "sheet": null,
             "cells": [],
             "quote": "OC-25-04417 18-Jun-2025 Molten iron spill, melt floor and cabling, 900 Foundry Open 190,400 85,000 275,400"
+          }
+        ]
+      },
+      {
+        "short": "over $10.0M",
+        "text": "$22.6M is over the $10.0M limit for an underwriter.",
+        "rule": "A-1",
+        "sources": [
+          {
+            "kind": "file",
+            "file": "BPC property values.xlsx",
+            "label": "Schedule, K9",
+            "page": null,
+            "sheet": "Locations",
+            "cells": [
+              "K9"
+            ],
+            "quote": ""
           }
         ]
       }
@@ -857,7 +934,7 @@
       "at": "2026-12-30T12:06:10.875+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -1087,6 +1164,6 @@
       "output_tokens": 1455
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }

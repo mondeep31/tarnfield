@@ -3,18 +3,22 @@ from . import guide
 from .case import Case
 from .contract import Item, Reason, Recommendation, Rule
 from .rules import Gate
-from .wording import count, dollars, join, millions, sentence
+from .wording import a_role, count, dollars, join, millions, sentence
 
 # Most important first. A decline always comes before a referral.
-ORDER = ("P-11", "P-08", "U-05", "L-06", "A-1", "P-03", "P-05", "G-04", "U-07")
+ORDER = ("E-01", "E-02", "P-08", "U-05", "L-06", "A-1", "P-03", "P-05", "G-04", "E-03", "U-07")
 SMALL = ("No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine")
 
 
 def reason(rule: Rule, case: Case) -> Reason:
     short, text = rule.title, f"{rule.because}."
     match rule.id:
-        case "P-11":
-            short, text = f"over {millions(guide.MAX_VALUE)}", f"{rule.because} is over the {millions(guide.MAX_VALUE)} that Tarnfield writes on one account."
+        case "E-01":
+            short = "business outside the guide" if rule.result == "decline" else "business not in the guide"
+        case "E-02":
+            short = "state outside the guide"
+        case "E-03":
+            short, text = "wood frame", f"{rule.because}. The guide refers these."
         case "P-08":
             short, text = "no hood suppression" if rule.result == "decline" else "hood suppression unclear", f"{rule.because}. Commercial cooking needs it."
         case "U-05":
@@ -24,8 +28,8 @@ def reason(rule: Rule, case: Case) -> Reason:
             short = f"{'open ' if worst.open else ''}{dollars(worst.incurred)} loss"
             text = f"{worst.description}, {worst.date:%B %Y}, is over {dollars(guide.LARGE_LOSS)}{' and still open' if worst.open else ''}."
         case "A-1":
-            limit = guide.AUTHORITY[0][1]
-            short, text = f"over {millions(limit)}", f"{millions(case.value.value)} is over the {millions(limit)} limit for an underwriter."
+            role, limit = next((r, n) for r, n in reversed(guide.AUTHORITY) if n < case.value.value)
+            short, text = f"over {millions(limit)}", f"{millions(case.value.value)} is over the {millions(limit)} limit for {a_role(role)}."
         case "P-03":
             short = "no ammonia safety plan"
         case "P-05":
@@ -41,7 +45,7 @@ def recommend(case: Case, gate: Gate, items: list[Item]) -> Recommendation:
     if gate.action == "decline":  # Referring no longer matters once the guide says no.
         weigh = [r for r in weigh if r.result == "decline" and r.id != "A-1"]
     if weigh:
-        summary = "Decline: outside the appetite guide" if gate.action == "decline" else "Refer to a senior underwriter"
+        summary = "Decline: outside the appetite guide" if gate.action == "decline" else f"Refer to {a_role(gate.authority)}"
         return Recommendation(action=gate.action, summary=summary, because=[reason(r, case) for r in weigh[:3]])
     because = [Reason(short="no rule against it", text="No rule calls for a referral or a decline.", rule=None, sources=[])]
     if items:

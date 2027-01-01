@@ -7,7 +7,7 @@
   "effective": "1 Feb 2027",
   "tiv": 17420000,
   "badge": null,
-  "finding": "Nothing in the file or in our records calls for a referral.",
+  "finding": "$17.4M is over the $10.0M limit for an underwriter.",
   "files": [
     {
       "name": "BR7_Tidewater Millwork.pdf",
@@ -478,6 +478,65 @@
   ],
   "rules": [
     {
+      "id": "E-01",
+      "title": "Industries",
+      "result": "met",
+      "because": "Architectural millwork",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "BR7_Tidewater Millwork.pdf",
+          "label": "Application, p. 1",
+          "page": 1,
+          "sheet": null,
+          "cells": [],
+          "quote": "Architectural millwork, moldings and doors"
+        }
+      ]
+    },
+    {
+      "id": "E-02",
+      "title": "States",
+      "result": "met",
+      "because": "NC and SC",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Tidewater values 2-1-27.xlsx",
+          "label": "Schedule, B3, B4, B5",
+          "page": null,
+          "sheet": "Values 2-1-27",
+          "cells": [
+            "B3",
+            "B4",
+            "B5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
+      "id": "E-03",
+      "title": "Building types",
+      "result": "met",
+      "because": "Every building is an accepted type",
+      "sources": [
+        {
+          "kind": "file",
+          "file": "Tidewater values 2-1-27.xlsx",
+          "label": "Schedule, F3, F4, F5",
+          "page": null,
+          "sheet": "Values 2-1-27",
+          "cells": [
+            "F3",
+            "F4",
+            "F5"
+          ],
+          "quote": ""
+        }
+      ]
+    },
+    {
       "id": "P-11",
       "title": "Total insured value",
       "result": "met",
@@ -617,8 +676,8 @@
     {
       "id": "A-1",
       "title": "Authority",
-      "result": "met",
-      "because": "$17.4M needs an underwriter",
+      "result": "refer",
+      "because": "$17.4M needs a senior underwriter",
       "sources": [
         {
           "kind": "file",
@@ -635,18 +694,30 @@
     }
   ],
   "recommendation": {
-    "action": "quote",
-    "summary": "Quote",
+    "action": "refer",
+    "summary": "Refer to a senior underwriter",
     "because": [
       {
-        "short": "no rule against it",
-        "text": "No rule calls for a referral or a decline.",
-        "rule": null,
-        "sources": []
+        "short": "over $10.0M",
+        "text": "$17.4M is over the $10.0M limit for an underwriter.",
+        "rule": "A-1",
+        "sources": [
+          {
+            "kind": "file",
+            "file": "Tidewater values 2-1-27.xlsx",
+            "label": "Schedule, K6",
+            "page": null,
+            "sheet": "Values 2-1-27",
+            "cells": [
+              "K6"
+            ],
+            "quote": ""
+          }
+        ]
       }
     ]
   },
-  "authority": "Underwriter",
+  "authority": "Senior underwriter",
   "bars": [],
   "email": {
     "to": "Sofia Marchetti, Bayline Risk",
@@ -717,7 +788,7 @@
       "at": "2026-12-30T12:06:44.854+00:00",
       "actor": "Code",
       "text": "Applied the appetite guide",
-      "detail": "Version 4.2",
+      "detail": "Version 4.3",
       "outcome": "done"
     },
     {
@@ -892,7 +963,7 @@
       "at": "2026-12-30T12:07:01.190+00:00",
       "actor": "Code",
       "text": "Worked out the recommendation",
-      "detail": "Quote. Can be quoted by: underwriter",
+      "detail": "Refer. Can be quoted by: senior underwriter",
       "outcome": "done"
     },
     {
@@ -975,6 +1046,6 @@
       "output_tokens": 521
     }
   ],
-  "guide_version": "4.2",
-  "authority_version": "2.0"
+  "guide_version": "4.3",
+  "authority_version": "3.0"
 }
