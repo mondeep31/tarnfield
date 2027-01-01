@@ -8,8 +8,10 @@ This is an estimate, not a result. Nobody at Tarnfield has been timed. Tarnfield
 - Nine underwriting assistants and 14 underwriters.
 - First response takes three working days on average.
 - Brokers send the same business to several insurers.
+- Keying in a submission takes about 45 minutes.
+- About three in ten turn out to be outside the appetite guide, usually after they have been keyed.
 
-From that, each assistant handles about 133 submissions a month.
+From that, each assistant handles about 133 submissions a month. Keying takes about 900 hours a month (1,200 × 45 minutes). About 270 of those hours go on the 360 submissions Tarnfield doesn't want.
 
 ## What we measured
 
@@ -39,7 +41,9 @@ Every number below is a guess to be replaced.
 | Net value per month | $600 | $11,950 | $25,700 |
 | Net value per year | $7,200 | $143,400 | $308,400 |
 
-A quick check: at 140 working hours a month, nine assistants have 1,260 hours. That is 63 minutes per submission if they did nothing else. The high case frees 43% of that time, which is a lot. The low case frees about 10%.
+A quick check: at 140 working hours a month, nine assistants have 1,260 hours. Keying alone takes 900 of them, or 71%. The high case frees 43% of that time, which is a lot. The low case frees about 10%. The base case saves 20 of the 45 minutes, not all of them, because an assistant still checks each file and the policy system isn't connected yet.
+
+The 270 hours are not added on top. They show where the first savings should come from: a file outside the guide can be passed on before anyone keys it. The app can only catch what the guide and the broker's files make plain, so it won't reach all 360.
 
 Freed hours are only worth money if they are used, for example to answer brokers sooner. They are not automatically a budget cut.
 
@@ -51,7 +55,7 @@ The run takes about half a minute, but that doesn't turn three days into half a 
 |---|---:|---:|---:|
 | Target to test, not a forecast | 2.5 | 2 | 1 |
 
-An email asking for what's missing could go out on the day a submission arrives. That is the first change to look for.
+Tarnfield's goal is a same-day first answer for complete submissions. Those files are marked in the assistant's list, and turn late after 8 hours. For the rest, an email asking for what's missing could go out the day they arrive.
 
 ## What isn't counted
 

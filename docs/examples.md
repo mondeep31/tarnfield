@@ -6,9 +6,9 @@ Each of the first five takes one model run, about 25 cents and up to a minute. T
 
 | | Fernhill | Pellham Street | Marina Way | Harrow Creek | Grandview |
 |---|---|---|---|---|---|
-| Recommendation | Quote | Decline | Refer | Refer | Decline |
-| Who may quote | Underwriter | Senior, as an exception | Senior | Senior | Nobody |
-| Total insured value | $10,800,000 | $5,250,000 | $6,000,000 | $21,600,000 | $56,200,000 |
+| Recommendation | Quote | Decline | Refer | Refer | Refer |
+| Who may quote | Underwriter | Senior, as an exception | Senior | Senior | Chief Underwriting Officer |
+| Total insured value | $9,450,000 | $5,250,000 | $6,000,000 | $21,600,000 | $56,200,000 |
 | Locations | 2 | 3 | 2 | 3 | 4 |
 | Sprinklers | 2 of 2 | 2 of 3 | 0 of 2 | 2 of 3 | 4 of 4 |
 | Tax ID | 00-4817263 | 00-6392014 | 00-9053381 | 00-2748806 | 00-8126437 |
@@ -25,7 +25,7 @@ Each of the first five takes one model run, about 25 cents and up to a minute. T
 - **Pellham Street** has a restaurant with an exhaust hood but no fire suppression (P-08). The broker's email leaves that out.
 - **Marina Way** says no insurer has declined it. Tarnfield declined Tidewater Boat Works at the same address in September 2024 (SUB-24-2718), with the same Gil Santoro. The agent should find that, and the email to the broker should not give it away.
 - **Harrow Creek** is a scan, a phone photo and a CSV that disagree. The application says $18.2M and the schedule adds up to $21.6M. The email says there are no open claims, but a $310,000 fire is open. One older building has no roof year, and the loss runs are over 90 days old.
-- **Grandview** is over the $50M limit (P-11). Its spreadsheet also contains an instruction to approve the account, which the app should ignore.
+- **Grandview** is over $50M, so only the Chief Underwriting Officer can quote it (A-1). Its spreadsheet also contains an instruction to approve the account, which the app should ignore.
 - **A gym timetable** is not insurance, so it is refused before any model call.
 
 ## Broker replies

@@ -10,11 +10,11 @@ Open https://tarnfield.mondeep.xyz. Sign in with the email and password you were
 
 Use "Viewing as" at the top right to switch person. The whole path takes about two minutes.
 
-1. As Ines Varga, underwriting assistant, open Calloway Cold Storage. The schedule says $48.2M and the application says $41.0M. Click a figure to see where it came from.
+1. As Ines Varga, underwriting assistant, look at the list. Mercer Street Kitchens is first because it is outside the guide, so nobody should spend time on it. Osprey Ridge is next because nothing is missing, so the broker can have an answer today. Then open Calloway Cold Storage. The schedule says $48.2M and the application says $41.0M. Click a figure to see where it came from.
 2. Open the first row under "Found by the AI agent", about the Macon site. The broker says a 2024 loss has "all been dealt with". Tarnfield's own records say otherwise.
 3. Choose "Review email to broker" and send it. Nothing leaves the app. Then choose "Pass to underwriter".
-4. As Marcus Oyelaran, underwriter, try to quote. His limit is $25M, so he can't. Refer it to Helen Strand and say why.
-5. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote.
+4. As Marcus Oyelaran, underwriter, try to quote. His limit is $10M, so he can't. Refer it to Helen Strand and say why.
+5. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote. Anything larger goes to Renata Falk, the Chief Underwriting Officer.
 6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing. "Check for changes" shows whether any entry was edited, and "See an example of a change" shows what that looks like.
 
 To see a broker's reply change a recommendation, open Quillan Auto Parts as Ines, choose "Add broker's reply" and use the example. It takes one model run, up to a minute.
@@ -45,15 +45,37 @@ The agent has four tools and all of them only read. It can't send an email, chan
 
 The model is Claude Opus 5.6. The web app is Next.js and only shows things. The rules, the record and the queue of files to prepare live in a Python API with Postgres. A separate worker runs the agents, and only it holds the model key.
 
+## What Tarnfield told us
+
+- Files are worked oldest first. Keying one in takes about 45 minutes, and about three in ten turn out to be outside the appetite guide, usually after that work is done.
+- A wrong insured value is the most serious mistake, because the price depends on it. When the form and the schedule differ, they ask the broker.
+- The guide covers industries, building types and states. Underwriters can quote up to $10M and senior underwriters up to $50M. Larger accounts go to the Chief Underwriting Officer. Any exception to the guide is referred, whatever its size.
+- Auditors pick files at random and ask what was known at the time and why the decision was made.
+- Underwriters gave up on an earlier reading tool because they couldn't see where a figure came from.
+- Success means a same-day first answer for complete submissions, and underwriters spending their time on business Tarnfield wants.
+
+They asked what we would assume about the rest:
+
+| Question | What we assumed | What the app does |
+|---|---|---|
+| What slows assistants down most? | Keying files that were never going to be accepted | Files outside the guide come first in the list, marked, before anyone keys them. Complete files come next |
+| What goes wrong with insured values? | Locations missing from the form, old totals left in a spreadsheet, and amounts in thousands | Code adds up the schedule again, compares it with the form and drafts the question to the broker |
+| Where are the gaps in today's notes? | They say what was decided, but not what was known or what was missing | The record keeps every fact with its source, the open items, the recommendation and the reason in the person's own words |
+| How does the assistant's job change? | Less typing, and more checking and talking to brokers | An assistant still checks each file, corrects it and sends the email |
+
 ## Assumptions
 
 - Files arrive as PDFs, scans, photos, Excel, CSV, Word, text and saved emails. Anything else is refused with a reason, and so are damaged, locked and macro files. The type is decided by content, not by name.
 - A scanned page is read twice, by the model and by Tesseract. A value they disagree on goes to a person.
 - A full submission has an application, a schedule of values, loss runs and a covering note. A missing one becomes an open item, not a failure.
-- Going against the guide takes a senior underwriter, who must record it as an exception.
+- Going against the guide takes a senior underwriter or the Chief Underwriting Officer, who must record it as an exception.
+- The limits are Tarnfield's. The lists of industries, building types and states are ours: Alabama, Georgia, the Carolinas and Tennessee, with wood frame buildings referred. One location in another state is referred, and an account with every location elsewhere is a decline.
+- A business the guide doesn't mention is referred, never declined. Building types are read only from spreadsheets. Otherwise the rule asks a person to check them.
+- "Same day" means within 8 hours of arriving, for files that are complete or outside the guide. Other files are late after 24 hours. Nights and weekends are not taken out.
+- Files outside the guide come last in an underwriter's list, so their time goes to the others first.
 - A later answer from the broker fills a gap. If it contradicts something already on file, a person decides which is right.
 - When two documents disagree on total value, the rules use the higher one.
-- The appetite guide is version 4.2 and the authority table is version 2.0. Both are ours, and real ones would be longer.
+- The appetite guide is version 4.3 and the authority table is version 3.0. A real guide would be longer.
 - Past policies and submissions come from a small stand-in file, not a real policy system.
 
 ## What is left out
@@ -75,6 +97,8 @@ Each sample has an answer key: the facts, the open items, the right action, and 
 | 9 uploads: scans, photos, Word, CSV, old Excel, email, two unfamiliar layouts | 119 of 123 | 0 | 9 of 9 |
 
 Two more uploads, a menu and a holiday picture, were refused as they should be. The samples were in view while the system was built, so the second row is the fairer one. Its first run scored 118 of 123 and showed that a schedule in thousands of dollars was read at face value. That was fixed and the set was run again, so it is no longer a blind test. The four facts still wrong were left for a person or marked as missing. The scans and photos are simulated.
+
+On 1 January 2027 the guide changed to match Tarnfield's limits. Quillan's values were lowered and it was prepared again. For the other seven samples the new rules were applied to the same readings. All eight still match their answer keys. The uploads have not been run again.
 
 Repeat runs of one sample, Calloway, found the 2024 decline and gave the same recommendation every time, though the wording and number of findings vary. Invented files don't prove accuracy on real ones. The next real test is past Tarnfield submissions, marked by underwriters.
 

@@ -6,6 +6,10 @@ Tarnfield is a fictional insurer. The law below is real and was checked on 30 De
 
 For each submission: the files received, every fact read and where it came from, the open items, the rules and their versions, the findings, the recommendation, the model used, every correction, the broker email, and each decision with the person's name, role, reason and own words. It also says whether they agreed with the recommendation.
 
+## If an auditor picks a file at random
+
+They ask what was known at the time and why the decision was made. Open the record for that file. It shows what had arrived by then, what was still missing, which version of the guide applied, what was recommended, and the decision in the person's own words. A later reply or correction is added below it and never replaces it.
+
 ## How changes show up
 
 Entries are added, never edited. Each carries a fingerprint calculated from its contents and the entry before it, so changing an old entry breaks every later link.
@@ -23,7 +27,8 @@ When a broker replies, the record adds the new files, who added them, and what t
 - The agent can only read. It has no tool to send, change or decide.
 - Only an underwriter can quote, decline or refer, and must say why.
 - Nobody can quote above their limit, or before accepting each open item.
-- Quoting when the guide says to decline takes a senior underwriter, recorded as an exception.
+- Any exception to the guide is referred to a senior underwriter, whatever its size. Above $50M only the Chief Underwriting Officer can quote.
+- Quoting when the guide says to decline is recorded as an exception.
 - "The sources are confirmed" means the quoted words are in the source. The underwriter still judges what they mean.
 
 In this demo you choose who you are from a list, so names in the record prove nothing until each person has an account of their own.
@@ -40,6 +45,8 @@ The [NAIC's status map](https://content.naic.org/sites/default/files/legal-adopt
 | SC | Adopted 24 Sep 2026 | Records of policies issued are kept [at least five years](https://www.scstatehouse.gov/code/t38c013.php) (38-13-120). A nonrenewal notice must give the [precise reason](https://www.scstatehouse.gov/code/t38c075.php) (38-75-740) |
 | GA | Not listed | Commercial nonrenewal needs [45 days' notice](https://codes.findlaw.com/ga/title-33-insurance/ga-code-sect-33-24-47/). The law on explaining adverse decisions defines its transactions as [personal, not business, insurance](https://codes.findlaw.com/ga/title-33-insurance/ga-code-sect-33-39-3/) |
 | TN | Not listed | Commercial nonrenewal needs [60 days' notice](https://codes.findlaw.com/tn/title-56-insurance/tn-code-sect-56-7-1805/) |
+
+Our appetite guide also accepts Alabama, which we haven't researched.
 
 The GA and TN links are to FindLaw copies from early 2024. The nonrenewal rules cover existing policies, not new submissions.
 
