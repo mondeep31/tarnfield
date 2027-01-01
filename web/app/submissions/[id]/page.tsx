@@ -54,9 +54,9 @@ function verdict(s: Submission, p: Prepared, user: User): View {
   if (mine && s.status === "referred" && last) return { badge, note: <><b>{last.by} referred this to you:</b> {last.note}</>, main: ["Decide", "decide"] };
   if (mine && s.status === "ready") return quoteBlock(s.tiv, p.authority, user) && s.tiv !== null && p.recommendation.action !== "decline" && referTo(s.tiv, p.authority, user)
     ? { badge, note: s.tiv > user.limit ? (p.finding.includes(`${money(user.limit)} limit`) ? undefined : `This is over your ${money(user.limit)} limit.`) : `This needs ${aRole(p.authority ?? "Senior underwriter")}.`, main: [`Refer to ${referTo(s.tiv, p.authority, user)!.name}`, "refer"] } : { badge, main: ["Decide", "decide"] };
-  if (user.role === "Underwriting assistant" && s.status === "assistant" && s.fit === "outside") return { badge, note: "This is outside the guide, so there’s no need to ask the broker for more first.", main: ["Pass to underwriter", "ready"], ...(asks && { other: ["Review email to broker", "email"] as [string, Todo] }) };
-  if (user.role === "Underwriting assistant" && s.status === "assistant") return asks ? { badge, main: ["Review email to broker", "email"], other: ["Pass to underwriter", "ready"] } : { badge, note: s.fit === "complete" ? "Nothing is missing, so the broker can have an answer today." : undefined, main: ["Pass to underwriter", "ready"] };
-  if (user.role === "Underwriting assistant" && s.status === "broker") return { badge, note: `Waiting for ${s.broker} to reply.`, main: ["Add broker’s reply", "reply"], other: ["Pass to underwriter", "ready"] };
+  if (user.role === "Underwriting assistant" && s.status === "assistant" && s.fit === "outside") return { badge, note: "This is outside the guide, so there’s no need to ask the broker for more first.", main: [`Pass to ${s.goes_to}`, "ready"], ...(asks && { other: ["Review email to broker", "email"] as [string, Todo] }) };
+  if (user.role === "Underwriting assistant" && s.status === "assistant") return asks ? { badge, main: ["Review email to broker", "email"], other: [`Pass to ${s.goes_to}`, "ready"] } : { badge, note: s.fit === "complete" ? "Nothing is missing, so the broker can have an answer today." : undefined, main: [`Pass to ${s.goes_to}`, "ready"] };
+  if (user.role === "Underwriting assistant" && s.status === "broker") return { badge, note: `Waiting for ${s.broker} to reply.`, main: ["Add broker’s reply", "reply"], other: [`Pass to ${s.goes_to}`, "ready"] };
   return { badge, note: `With ${s.owner}.` };
 }
 
@@ -140,6 +140,7 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
 
   const v = verdict(s, p, user);
   const deciding = isUnderwriter(user) && s.owner === user.name && (s.status === "ready" || s.status === "referred") && !running(s.run);
+  const reached = deciding && p.recommendation.action === "refer" && !quoteBlock(s.tiv, p.authority, user);  // "Refer it" no longer helps the person it was sent to
   const accepts = deciding && !quoteBlock(s.tiv, p.authority, user);
   const left = p.items.filter((i) => i.status !== "acknowledged").length;
   const tally = (["met", "refer", "not met", "decline"] as const).map((r) => [p.rules.filter((x) => x.result === r).length, r] as const).filter(([n]) => n).map(([n, r]) => `${n} ${r}`).join(" · ");
@@ -215,7 +216,7 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
           </div>
 
           <div className="rail">
-            <section><h2>{deciding && s.status === "referred" ? "Why it was referred" : "Recommendation"}</h2>{!(deciding && s.status === "referred") && <p><b>{p.recommendation.summary}</b></p>}
+            <section><h2>{reached ? "Why it came to you" : "Recommendation"}</h2>{!reached && <p><b>{p.recommendation.summary}</b></p>}
               <ul className="why">{p.recommendation.because.map((b, i) => <li key={i}>{b.sources[0] ? <button className="fig" title={`${b.text} ${b.rule ?? ""}`} onClick={() => show(b.sources[0])}>{b.short[0]?.toUpperCase() + b.short.slice(1)}</button> : <span title={b.text}>{b.short}</span>}</li>)}</ul>
               <button className="link" onClick={() => reveal("log")}>How this was prepared</button>
               {mayReply && s.status !== "broker" && <p><button className="link" onClick={() => reveal("reply")}>Add a reply from the broker</button></p>}

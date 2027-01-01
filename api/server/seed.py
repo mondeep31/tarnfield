@@ -35,7 +35,7 @@ STARTS = {
     "TF-20421": Start("assistant", "Ines Varga", timedelta(minutes=18)),
     "TF-20409": Start("assistant", "Ines Varga", timedelta(hours=5)),
     "TF-20414": Start("ready", "Ines Varga", timedelta(hours=26)),
-    "TF-20402": Start("referred", "Ines Varga", timedelta(hours=20)),
+    "TF-20402": Start("ready", "Ines Varga", timedelta(hours=20)),
     "TF-20406": Start("broker", "Joel Amadi", timedelta(days=2, hours=3)),
     "TF-20398": Start("broker", "Ines Varga", timedelta(days=1, hours=5)),
 }
@@ -82,13 +82,8 @@ def _replay(conn: psycopg.Connection, workspace: int, id: str, start: Start, pre
         asked = cases.questions(prepared)
         if asked:  # With nothing to ask, the file stays with the assistant.
             actions.send_email(conn, _lock(conn, workspace, id), asked, _broker_message(prepared, asked), assistant)
-    if start.stage in ("ready", "referred"):
+    if start.stage == "ready":
         actions.mark_ready(conn, _lock(conn, workspace, id), assistant)
-    if start.stage == "referred":
-        marcus, helen = USERS["marcus"], USERS["helen"]
-        why = prepared.recommendation.because
-        note = why[0].text if why and len(why[0].text) >= 10 else "I would like a senior underwriter to look at this one."
-        actions.decide(conn, _lock(conn, workspace, id), "refer", "Over my authority", note, helen.name, marcus)
 
 
 def _add_submission(conn: psycopg.Connection, workspace: int, folder: Path, seed: Path) -> None:

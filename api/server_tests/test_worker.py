@@ -11,7 +11,7 @@ from server.worker import TECHNICAL_PROBLEM, carry_out, work_once
 from tarnfield.contract import Step
 from tarnfield.read import ReadError
 
-from .sample import LARGE, READY, REFERRED, SMALL, WAITING, prepared
+from .sample import LARGE, READY, SMALL, WAITING, prepared
 
 STEP = Step(at="2026-12-30T10:00:00Z", actor="Model", text="Sorted the files", detail="", outcome="done")
 
@@ -167,7 +167,8 @@ def test_preparing_again_keeps_corrections_and_reopens_accepted_items(api, work)
 
 def test_who_and_when(api):
     api.refused(403, "Compliance", "tomasz", f"/submissions/{SMALL}/runs")
-    api.refused(409, "been referred", "helen", f"/submissions/{REFERRED}/runs")
+    api.ok("marcus", f"/submissions/{READY}/decisions", {"action": "refer", "reason": "Outside my experience", "note": "Helen knows this trade better.", "to": "Helen Strand"})
+    api.refused(409, "been referred", "helen", f"/submissions/{READY}/runs")
     ask(api)
     api.refused(409, "already being prepared", "ines", f"/submissions/{WAITING}/runs")
 

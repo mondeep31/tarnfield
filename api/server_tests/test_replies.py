@@ -8,7 +8,7 @@ import pytest
 from server import uploads
 from server.worker import work_once
 
-from .sample import BROKER, READY, REFERRED, SMALL, WAITING, fact, prepared
+from .sample import BROKER, READY, SMALL, WAITING, fact, prepared
 from .test_uploads import APPLICATION, folders_in
 from .test_visitors import owner_sql
 
@@ -103,7 +103,8 @@ def test_who_may_add_a_reply_and_when(api):
     assert add(api, BROKER, REPLY, user="marcus").status_code == 403
     assert add(api, "TF-404", REPLY).status_code == 404
     assert add(api, WAITING, REPLY).status_code == 409
-    assert "referral is recorded" in add(api, REFERRED, REPLY).json()["error"]
+    api.ok("marcus", f"/submissions/{READY}/decisions", {"action": "refer", "reason": "Outside my experience", "note": "Helen knows this trade better.", "to": "Helen Strand"})
+    assert "referral is recorded" in add(api, READY, REPLY).json()["error"]
     assert add(api, BROKER, REPLY).status_code == 201
     assert "still being prepared" in add(api, BROKER, ("More.txt", b"More")).json()["error"]
     assert add(api.another_browser(), "TF-20415", REPLY).status_code == 404

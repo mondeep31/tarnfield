@@ -20,8 +20,8 @@ def test_starting_state(api):
     assert {k: (r["status"], r["next"], r["owner"]) for k, r in rows.items()} == {
         SMALL: ("assistant", "Ask the broker about 2 items", "Ines Varga"), LARGE: ("assistant", "Ask the broker about 2 items", "Ines Varga"),
         WAITING: ("preparing", "Not prepared yet", "Ines Varga"), READY: ("ready", "Recommended: quote", "Marcus Oyelaran"),
-        REFERRED: ("referred", "Referred by Marcus Oyelaran", "Helen Strand"), BROKER: ("broker", "Asked about 2 items", "Joel Amadi")}
-    assert [e["kind"] for e in api.record(REFERRED)] == ["Received", "Prepared", "Handed over", "Decided"]
+        REFERRED: ("ready", "Recommended: refer", "Helen Strand"), BROKER: ("broker", "Asked about 2 items", "Joel Amadi")}
+    assert [e["kind"] for e in api.record(REFERRED)] == ["Received", "Prepared", "Handed over"]
     assert [e["kind"] for e in api.record(BROKER)] == ["Received", "Prepared", "Sent"]
     assert all(["Origin", "Part of the sample data"] in e["detail"] for id in (BROKER, REFERRED) for e in api.record(id)[1:])
     waiting = api.get(f"/submissions/{WAITING}").json()
@@ -103,21 +103,36 @@ def test_quote_closes_the_file(api):
     api.refused(409, closed, "ines", f"/submissions/{READY}/runs")
 
 
-def test_over_the_limit_is_referred_then_quoted(api):
-    path = f"/submissions/{LARGE}/decisions"
-    api.ok("ines", f"/submissions/{LARGE}/ready")
+def test_a_file_goes_straight_to_someone_who_can_quote_it(api):
+    path = f"/submissions/{LARGE}"
+    assert api.get(path).json()["goes_to"] == "Helen Strand" and api.get(f"/submissions/{SMALL}").json()["goes_to"] == "Marcus Oyelaran"
+    s = api.ok("ines", f"{path}/ready")
+    assert (s["status"], s["owner"]) == ("ready", "Helen Strand") and api.record(LARGE)[-1]["text"] == "Passed to Helen Strand for a decision"
+    api.refused(403, "with Helen Strand", "marcus", f"{path}/decisions", DECLINE)
+    api.accept_all(LARGE, "helen")
+    assert api.ok("helen", f"{path}/decisions", QUOTE)["decisions"][0]["agreed"] is None
+
+
+@pytest.mark.parametrize("value, authority, action, name", [
+    (9_000_000, "Underwriter", "quote", "Marcus Oyelaran"), (9_000_000, "Senior underwriter", "refer", "Helen Strand"), (60_000_000, "Chief Underwriting Officer", "refer", "Renata Falk"),
+    (9_000_000, "Senior underwriter", "decline", "Marcus Oyelaran"), (None, None, "refer", "Helen Strand")])
+def test_who_a_file_goes_to(value, authority, action, name):
+    assert limits.who_decides(prepared("x", value, authority, action)).name == name
+
+
+def test_a_referral_by_choice_and_a_value_corrected_upwards(api):
+    path = f"/submissions/{READY}/decisions"
+    api.correct(READY, "schedule_total", "$48.2M")
     api.refused(403, "$48.2M is over your $10.0M limit", "marcus", path, QUOTE)
-    accept = f"/submissions/{LARGE}/items/{api.get(f'/submissions/{LARGE}').json()['prepared']['items'][0]['id']}/acknowledge"
-    api.refused(403, "over your $10.0M limit", "marcus", accept)
+    api.refused(403, "over your $10.0M limit", "marcus", f"/submissions/{READY}/items/roof/acknowledge")
     s = api.ok("marcus", path, REFER)
-    assert (s["status"], s["owner"], s["decisions"][0]["agreed"], s["decisions"][0]["to"]) == ("referred", "Helen Strand", True, "Helen Strand")
+    assert (s["status"], s["owner"], s["decisions"][0]["agreed"], s["decisions"][0]["to"]) == ("referred", "Helen Strand", False, "Helen Strand")
     api.refused(403, "with Helen Strand", "marcus", path, DECLINE)
     api.refused(400, "higher authority", "helen", path, REFER)  # To herself
-    api.refused(403, "with Helen Strand", "marcus", accept)
-    api.accept_all(LARGE, "helen")
+    api.accept_all(READY, "helen")
     s = api.ok("helen", path, QUOTE)
     assert (s["status"], s["decisions"][1]["agreed"]) == ("decided", None)
-    assert [e["text"] for e in api.record(LARGE)][-1] == "Decided to quote" and "Referred to Helen Strand" in [e["text"] for e in api.record(LARGE)]
+    assert "Referred to Helen Strand" in [e["text"] for e in api.record(READY)]
 
 
 def test_correction_is_recorded_with_old_and_new_values(api):

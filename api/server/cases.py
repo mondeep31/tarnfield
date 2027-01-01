@@ -10,6 +10,7 @@ from tarnfield.contract import Decision, File, Prepared, Reply, Row, Run, Step, 
 
 from . import limits
 from .errors import Refused
+from .people import by_name
 from .record import iso
 
 LATE_AFTER = timedelta(hours=24)
@@ -156,7 +157,10 @@ def next_step(case: Case) -> str:
         case "broker":
             return f"Asked about {_count(len(case.asked_about))}"
         case "ready":
-            return f"Recommended: {case.prepared.recommendation.action}"
+            advice, owner = case.prepared.recommendation, by_name(case.owner)
+            if advice.action == "refer" and advice.because and owner and owner.role == case.prepared.authority:
+                return f"Decide: {advice.because[0].short}"
+            return f"Recommended: {advice.action}"
         case "referred":
             return f"Referred by {case.decisions[-1].by}"
     return "Decided to quote" if case.decisions[-1].action == "quote" else "Declined"
@@ -177,4 +181,5 @@ def to_submission(conn: psycopg.Connection, case: Case) -> Submission:
         run = Run(state="done" if case.prepared else "none", steps=case.prepared.steps if case.prepared else [])
     kinds = {f.name: f.kind for f in case.prepared.files} if case.prepared else {}
     files = [File(name=name, kind=kinds.get(name, "other")) for name in case.files]
-    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run, files=files, reply=case.reply)
+    return Submission(**to_row(case).model_dump(), prepared=case.prepared, decisions=case.decisions, run=run, files=files, reply=case.reply,
+                      goes_to=limits.who_decides(case.prepared).name if case.prepared else "")

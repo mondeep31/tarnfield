@@ -8,6 +8,8 @@ import re
 from tarnfield.contract import Prepared
 from tarnfield.rules import ROLES, SENIOR, role_for
 
+from .people import UNDERWRITER, USERS, User
+
 VALUE_FACT = "schedule_total"
 
 # Facts that a referral or decline rule reads. The rules ran on the old answer, so after a correction a senior has to look.
@@ -35,3 +37,9 @@ def authority_needed(prepared: Prepared, value: int | None, changed: set[str]) -
     """The lowest role that may quote."""
     needed = [prepared.authority or SENIOR, role_for(value or 0)] + ([SENIOR] if changed & RULE_FACTS else [])
     return max(needed, key=ROLES.index)
+
+
+def who_decides(prepared: Prepared) -> User:
+    """The first person who could quote it, so nobody gets a file only to send it up. Any underwriter can decline, so a file the guide turns down starts with the first."""
+    role = UNDERWRITER if prepared.recommendation.action == "decline" else prepared.authority or SENIOR
+    return next(u for u in USERS.values() if u.role == role)

@@ -198,6 +198,7 @@ class Submission(Row):
     decisions: list[Decision]
     run: Run
     files: list[File] = []  # The originals, also when nothing has been prepared
+    goes_to: str = ""  # Who gets the file when an assistant passes it on
     reply: Reply | None = None  # The broker's latest reply, once the file has been prepared with it
 
 

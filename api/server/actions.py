@@ -9,10 +9,9 @@ from tarnfield.wording import millions as money
 from . import limits, record
 from .cases import Case, questions
 from .errors import need
-from .people import ASSISTANT, COMPLIANCE, UNDERWRITER, USERS, User, by_name
+from .people import ASSISTANT, COMPLIANCE, User, by_name
 
 EXCEPTION = "Exception to the guide"  # Also in REASONS in web/components/panels.tsx
-FIRST_UNDERWRITER = next(u for u in USERS.values() if u.role == UNDERWRITER)
 
 
 def _editable(case: Case) -> None:
@@ -76,9 +75,11 @@ def mark_ready(conn: psycopg.Connection, case: Case, user: User) -> None:
     _editable(case)
     need(user.role == ASSISTANT, 403, "An underwriting assistant passes files on.")
     need(case.stage in ("assistant", "broker"), 409, "This file is already with an underwriter.")
-    _move(conn, case, "ready", FIRST_UNDERWRITER.name)
+    to, advice = limits.who_decides(case.prepared), case.prepared.recommendation
+    _move(conn, case, "ready", to.name)
     still_open = sum(i.status != "acknowledged" for i in case.prepared.items)
-    _add_event(conn, case, user, "Handed over", f"Passed to {FIRST_UNDERWRITER.name} for a decision", [("Items still open", str(still_open))])
+    _add_event(conn, case, user, "Handed over", f"Passed to {to.name} for a decision", [
+        *([("Why them", " ".join(r.text for r in advice.because))] if advice.action == "refer" else []), ("Items still open", str(still_open))])
 
 
 def acknowledge(conn: psycopg.Connection, case: Case, item_id: str, user: User) -> None:
@@ -128,8 +129,9 @@ def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note:
     else:
         to = None
     recommended = case.prepared.recommendation
-    # A referral means the recommendation has been followed, so later decisions are not compared with it.
-    agreed = None if any(d.action == "refer" for d in case.decisions) else action == recommended.action
+    # Once the file has reached someone senior enough, the advice to refer it has been followed, so later decisions are not compared with it.
+    followed = any(d.action == "refer" for d in case.decisions) or recommended.action == "refer" and action != "refer" and limits.ROLES.index(user.role) >= limits.ROLES.index(case.prepared.authority)
+    agreed = None if followed else action == recommended.action
     at = at or datetime.now(UTC)
     conn.execute("INSERT INTO decisions (workspace, submission, action, by, role, reason, note, referred_to, agreed, at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                  (case.workspace, case.id, action, user.name, user.role, reason, note, to, agreed, at))
@@ -139,5 +141,5 @@ def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note:
         ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, {user.may_quote}"), 
         ("Insured value used", money(case.prepared.tiv) if case.prepared.tiv is not None else "Not known"),
         ("Recommendation shown", recommended.summary), *(("Reason shown", r.text) for r in recommended.because), *(("Finding shown", f.headline) for f in case.prepared.findings),
-        ("Same as recommendation", "Not compared, because the file was referred first" if agreed is None else "Yes" if agreed else "No"),
+        ("Same as recommendation", "Not compared. The advice was to refer it, and it was" if agreed is None else "Yes" if agreed else "No"),
         ("Open items at the time", "; ".join(f"{i.title} ({'accepted' if i.status == 'acknowledged' else i.status})" for i in case.prepared.items) or "None")], at)

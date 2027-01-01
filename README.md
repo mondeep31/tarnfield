@@ -12,9 +12,9 @@ Use "Viewing as" at the top right to switch person. The whole path takes about t
 
 1. As Ines Varga, underwriting assistant, look at the list. Mercer Street Kitchens is first because it is outside the guide, so nobody should spend time on it. Osprey Ridge is next because nothing is missing, so the broker can have an answer today. Then open Calloway Cold Storage. The schedule says $48.2M and the application says $41.0M. Click a figure to see where it came from.
 2. Open the first row under "Found by the AI agent", about the Macon site. The broker says a 2024 loss has "all been dealt with". Tarnfield's own records say otherwise.
-3. Choose "Review email to broker" and send it. Nothing leaves the app. Then choose "Pass to underwriter".
-4. As Marcus Oyelaran, underwriter, try to quote. His limit is $10M, so he can't. Refer it to Helen Strand and say why.
-5. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote. Anything larger goes to Renata Falk, the Chief Underwriting Officer.
+3. Choose "Review email to broker" and send it. Nothing leaves the app. Then pass the file on. The button names Helen Strand, because an earlier decline and the value both need someone senior.
+4. As Helen Strand, senior underwriter with a $50M limit, decide. She has to accept each open item before she can quote.
+5. Smaller files with nothing against the guide go to Marcus Oyelaran, an underwriter with a $10M limit. Pass Osprey Ridge on as Ines, then quote it as Marcus. Anything larger goes to Renata Falk, the Chief Underwriting Officer.
 6. As Tomasz Reid, compliance, open the record. He can read everything and change nothing. "Check for changes" shows whether any entry was edited, and "See an example of a change" shows what that looks like.
 
 To see a broker's reply change a recommendation, open Quillan Auto Parts as Ines, choose "Add broker's reply" and use the example. It takes one model run, up to a minute.
@@ -70,6 +70,7 @@ They asked what we would assume about the rest:
 - A full submission has an application, a schedule of values, loss runs and a covering note. A missing one becomes an open item, not a failure.
 - Going against the guide takes a senior underwriter or the Chief Underwriting Officer, who must record it as an exception.
 - The limits are Tarnfield's. The lists of industries, building types and states are ours: Alabama, Georgia, the Carolinas and Tennessee, with wood frame buildings referred. One location in another state is referred, and an account with every location elsewhere is a decline.
+- When an assistant passes a file on, it goes straight to the first person who can quote it. That is not a decision, and the record says why it went to them. A file the guide turns down goes to an underwriter, because any underwriter can decline. An underwriter can still refer a file by choice.
 - A business the guide doesn't mention is referred, never declined. Building types are read only from spreadsheets. Otherwise the rule asks a person to check them.
 - "Same day" means within 8 hours of arriving, for files that are complete or outside the guide. Other files are late after 24 hours. Nights and weekends are not taken out.
 - Files outside the guide come last in an underwriter's list, so their time goes to the others first.
