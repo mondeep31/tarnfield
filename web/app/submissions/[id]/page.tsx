@@ -13,7 +13,7 @@ import { startedKey, useDraft } from "@/lib/draft";
 import { nameOf, nextFile } from "@/lib/queue";
 import { when } from "@/lib/time";
 import type { Change, Fact, Finding, Item, Prepared, RecordEvent, Row, Rule, Source, Submission, User } from "@/lib/types";
-import { USERS, isUnderwriter, money, quoteBlock } from "@/lib/users";
+import { aRole, isUnderwriter, money, quoteBlock, referTo } from "@/lib/users";
 
 type Side = null | "document" | "email" | "log" | "reply";
 type Todo = "again" | "email" | "reply" | "ready" | "refer" | "decide" | "record" | "log";
@@ -39,7 +39,6 @@ const activity = (events: RecordEvent[]) => events.reduce<{ e: RecordEvent; n: n
   if (last && e.kind === "Acknowledged" && last.e.kind === "Acknowledged" && last.e.actor === e.actor) out[out.length - 1] = { e, n: last.n + 1 }; else out.push({ e, n: 1 });
   return out;
 }, []).slice(-5).reverse();
-const higher = (u: User) => USERS.find((x) => x.limit > u.limit);
 const guide = (id: string): Source => ({ kind: "guide", file: id, label: `Guide ${id}`, page: null, sheet: null, cells: [], quote: "" });
 
 type View = { badge?: string | null; calm?: boolean; note?: React.ReactNode; main?: [string, Todo]; other?: [string, Todo] };
@@ -53,9 +52,10 @@ function verdict(s: Submission, p: Prepared, user: User): View {
   if (s.status === "failed") return { badge, note: `This file couldn’t be updated, so you’re seeing the earlier version. ${s.run.error ?? ""}`, ...(user.role !== "Compliance" && !s.decisions.length && { main: ["Try again", "again"] as [string, Todo] }) };
   if (user.role === "Compliance") return { badge, note: `No decision yet. With ${s.owner}.`, main: ["Open the record", "record"] };
   if (mine && s.status === "referred" && last) return { badge, note: <><b>{last.by} referred this to you:</b> {last.note}</>, main: ["Decide", "decide"] };
-  if (mine && s.status === "ready") return quoteBlock(s.tiv, p.authority, user) && s.tiv !== null && p.recommendation.action !== "decline" && higher(user)
-    ? { badge, note: s.tiv > user.limit ? `This is over your ${money(user.limit)} limit.` : `This needs a ${p.authority?.toLowerCase() ?? "senior underwriter"}.`, main: [`Refer to ${higher(user)!.name}`, "refer"] } : { badge, main: ["Decide", "decide"] };
-  if (user.role === "Underwriting assistant" && s.status === "assistant") return asks ? { badge, main: ["Review email to broker", "email"], other: ["Pass to underwriter", "ready"] } : { badge, main: ["Pass to underwriter", "ready"] };
+  if (mine && s.status === "ready") return quoteBlock(s.tiv, p.authority, user) && s.tiv !== null && p.recommendation.action !== "decline" && referTo(s.tiv, p.authority, user)
+    ? { badge, note: s.tiv > user.limit ? (p.finding.includes(`${money(user.limit)} limit`) ? undefined : `This is over your ${money(user.limit)} limit.`) : `This needs ${aRole(p.authority ?? "Senior underwriter")}.`, main: [`Refer to ${referTo(s.tiv, p.authority, user)!.name}`, "refer"] } : { badge, main: ["Decide", "decide"] };
+  if (user.role === "Underwriting assistant" && s.status === "assistant" && s.fit === "outside") return { badge, note: "This is outside the guide, so there’s no need to ask the broker for more first.", main: ["Pass to underwriter", "ready"], ...(asks && { other: ["Review email to broker", "email"] as [string, Todo] }) };
+  if (user.role === "Underwriting assistant" && s.status === "assistant") return asks ? { badge, main: ["Review email to broker", "email"], other: ["Pass to underwriter", "ready"] } : { badge, note: s.fit === "complete" ? "Nothing is missing, so the broker can have an answer today." : undefined, main: ["Pass to underwriter", "ready"] };
   if (user.role === "Underwriting assistant" && s.status === "broker") return { badge, note: `Waiting for ${s.broker} to reply.`, main: ["Add broker’s reply", "reply"], other: ["Pass to underwriter", "ready"] };
   return { badge, note: `With ${s.owner}.` };
 }
@@ -153,7 +153,7 @@ function File({ s, nav, send, replied, events }: { s: Submission & { prepared: P
     if (t === "email" || t === "log" || t === "reply") return reveal(t);
     if (t === "again") { await act("/runs"); return; }
     if (t === "ready") { if (await act("/ready")) setSide(null); return; }
-    if (t === "refer" && draft.action !== "refer") setDraft({ ...draft, action: "refer", reason: "Over my authority", to: higher(user)!.name });
+    if (t === "refer" && draft.action !== "refer") setDraft({ ...draft, action: "refer", reason: "Over my authority", to: referTo(s!.tiv, s!.prepared!.authority, user)?.name ?? "" });
     setTimeout(() => { document.getElementById("decision")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); (document.getElementById("why") ?? document.querySelector<HTMLElement>("#decision input:enabled"))?.focus({ preventScroll: true }); }, 30);
   };
   const title = side === "email" ? `Email to ${p.broker_contact || p.broker}` : side === "log" ? "How this was prepared" : side === "reply" ? `Reply from ${p.broker_contact || p.broker}` : "Documents";

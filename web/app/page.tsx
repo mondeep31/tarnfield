@@ -11,6 +11,9 @@ import { money } from "@/lib/users";
 
 const EMPTY: Record<Tab, string> = { mine: "Nothing needs you right now.", others: "Nothing here right now.", broker: "No questions are out with a broker.", decided: "No decisions yet." };
 
+/** "Outside the guide: pass on now" has its reason in bold, so it stands out from the ordinary steps. */
+const Next = ({ text }: { text: string }) => { const at = text.indexOf(": "); return /^(Outside|Complete)/.test(text) ? <><b>{text.slice(0, at)}</b>{text.slice(at)}</> : text; };
+
 export default function Queue() {
   const user = useUser();
   // Checked every minute so waiting times stay true, and sooner while a file is waiting for the agents.
@@ -31,7 +34,7 @@ export default function Queue() {
         <thead><tr><th className="num">Insured value</th><th>Insured</th><th>Next step</th>{people && <th>With</th>}<th>Broker</th><th className="num">{tab === "decided" ? "Received" : "Waiting"}</th></tr></thead>
         <tbody>{rows.map((r) => { const unread = r.status === "preparing" || r.status === "failed"; return <tr key={r.id}>
           <td className="num">{r.tiv ? <b>{money(r.tiv)}</b> : <span className="muted">{unread ? "Not read" : "Not given"}</span>}</td><td><Link href={`/submissions/${r.id}`}>{nameOf(r)}</Link></td>
-          <td className={r.status === "failed" ? "error" : r.status === "preparing" ? "muted" : undefined}>{r.next}</td>{people && <td className="muted">{r.status === "preparing" ? "AI agent" : r.owner}</td>}<td className="muted">{r.broker}</td>
+          <td className={r.status === "failed" ? "error" : r.status === "preparing" ? "muted" : undefined}><Next text={r.next} /></td>{people && <td className="muted">{r.status === "preparing" ? "AI agent" : r.owner}</td>}<td className="muted">{r.broker}</td>
           <td className={r.late && tab !== "decided" ? "num late" : "num muted"}>{age(r.received)}{tab === "decided" ? " ago" : r.late && ", late"}</td></tr>; })}</tbody>
       </table> : <p className="empty">{EMPTY[tab]}</p>}
     </div>

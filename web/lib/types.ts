@@ -34,7 +34,7 @@ export type Prepared = {
 export type Decision = { action: Action; by: string; role: string; reason: string; note: string; to: string | null; at: string; agreed: boolean | null };
 export type Row = {
   id: string; insured: string; business: string; broker: string; tiv: number | null; effective: string;
-  received: string; late: boolean; status: Status; next: string; owner: string;
+  received: string; late: boolean; fit: "outside" | "complete" | ""; status: Status; next: string; owner: string;
 };
 export type Run = { state: "queued" | "running" | "done" | "failed"; steps: Step[]; error: string | null };
 export type Change = { kind: "recommendation" | "authority" | "new" | "settled" | "answer"; label: string; was: string; now: string; why: string; sources: Source[] };
@@ -48,4 +48,4 @@ export type RecordEvent = {
 /* Shapes the API serves that contract.py does not name. See CONTRACT.md. */
 export type SheetFile = { sheets: { name: string; rows: { row: number; cells: { ref: string; value: string | number | boolean | null }[] }[] }[] };
 export type Reference = { ref: string; title: string; lines: [string, string][] };
-export type User = { id: string; name: string; role: "Underwriting assistant" | "Underwriter" | "Senior underwriter" | "Compliance"; limit: number };
+export type User = { id: string; name: string; role: "Underwriting assistant" | "Underwriter" | "Senior underwriter" | "Chief Underwriting Officer" | "Compliance"; limit: number };

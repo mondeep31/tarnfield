@@ -6,7 +6,7 @@ a file that is over their limit, with no document behind the new figure.
 import re
 
 from tarnfield.contract import Prepared
-from tarnfield.guide import AUTHORITY
+from tarnfield.rules import ROLES, SENIOR, role_for
 
 VALUE_FACT = "schedule_total"
 
@@ -15,7 +15,6 @@ RULE_FACTS = frozenset({
     "operations", "occupancy", "sprinklers", "ammonia_refrigeration", "process_safety_plan", "commercial_cooking", "hood_suppression",
     "combustible_dust", "dust_hazard_analysis", "alcohol_receipts_share", "largest_loss",
 })
-ROLES = [role for role, _ in AUTHORITY]  # Lowest first
 
 
 def dollars(text: str) -> int | None:
@@ -32,10 +31,7 @@ def value_to_use(prepared: Prepared, corrected: str | None) -> int | None:
     return max(known, default=None)
 
 
-def authority_needed(prepared: Prepared, value: int | None, changed: set[str]) -> str | None:
-    """The lowest role that may quote. None when nobody can."""
-    by_value = next((role for role, limit in AUTHORITY if (value or 0) <= limit), None)
-    if prepared.authority is None or by_value is None:
-        return None
-    needed = [prepared.authority, by_value] + ([ROLES[-1]] if changed & RULE_FACTS else [])
+def authority_needed(prepared: Prepared, value: int | None, changed: set[str]) -> str:
+    """The lowest role that may quote."""
+    needed = [prepared.authority or SENIOR, role_for(value or 0)] + ([SENIOR] if changed & RULE_FACTS else [])
     return max(needed, key=ROLES.index)

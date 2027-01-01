@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 
 import psycopg
 
+from tarnfield.wording import a_role
 from tarnfield.wording import millions as money
 
 from . import limits, record
@@ -102,8 +103,7 @@ def _need_authority(case: Case, user: User) -> None:
     value, authority = case.prepared.tiv, case.prepared.authority
     need(value is not None, 409, "The total insured value is not known. Add it before quoting.")
     need(user.limit >= value, 403, f"{money(value)} is over your {money(user.limit)} limit. Refer it instead.")
-    need(authority, 403, "The appetite guide does not allow anyone to quote this file.")
-    need(limits.ROLES.index(user.role) >= limits.ROLES.index(authority), 403, f"This file needs a {authority.lower()}. Refer it instead.")
+    need(limits.ROLES.index(user.role) >= limits.ROLES.index(authority), 403, f"This file needs {a_role(authority)}. Refer it instead.")
 
 
 def _may_quote(case: Case, user: User, reason: str) -> None:
@@ -136,7 +136,7 @@ def decide(conn: psycopg.Connection, case: Case, action: str, reason: str, note:
     _move(conn, case, "referred" if action == "refer" else "decided", to or case.owner)
     text = {"quote": "Decided to quote", "decline": "Declined", "refer": f"Referred to {to}"}[action]
     _add_event(conn, case, user, "Decided", text, [
-        ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, up to {money(user.limit)}"), 
+        ("Reason", reason), ("In their words", note), ("Authority", f"{user.role}, {user.may_quote}"), 
         ("Insured value used", money(case.prepared.tiv) if case.prepared.tiv is not None else "Not known"),
         ("Recommendation shown", recommended.summary), *(("Reason shown", r.text) for r in recommended.because), *(("Finding shown", f.headline) for f in case.prepared.findings),
         ("Same as recommendation", "Not compared, because the file was referred first" if agreed is None else "Yes" if agreed else "No"),

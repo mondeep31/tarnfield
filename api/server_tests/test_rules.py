@@ -6,7 +6,7 @@ import psycopg
 import pytest
 from psycopg.types.json import Jsonb
 
-from server import limits
+from server import cases, limits
 
 from .sample import BROKER, LARGE, READY, REFERRED, SMALL, WAITING, prepared
 
@@ -106,13 +106,13 @@ def test_quote_closes_the_file(api):
 def test_over_the_limit_is_referred_then_quoted(api):
     path = f"/submissions/{LARGE}/decisions"
     api.ok("ines", f"/submissions/{LARGE}/ready")
-    api.refused(403, "$48.2M is over your $25.0M limit", "marcus", path, QUOTE)
+    api.refused(403, "$48.2M is over your $10.0M limit", "marcus", path, QUOTE)
     accept = f"/submissions/{LARGE}/items/{api.get(f'/submissions/{LARGE}').json()['prepared']['items'][0]['id']}/acknowledge"
-    api.refused(403, "over your $25.0M limit", "marcus", accept)
+    api.refused(403, "over your $10.0M limit", "marcus", accept)
     s = api.ok("marcus", path, REFER)
     assert (s["status"], s["owner"], s["decisions"][0]["agreed"], s["decisions"][0]["to"]) == ("referred", "Helen Strand", True, "Helen Strand")
     api.refused(403, "with Helen Strand", "marcus", path, DECLINE)
-    api.refused(400, "higher authority", "helen", path, REFER)
+    api.refused(400, "higher authority", "helen", path, REFER)  # To herself
     api.refused(403, "with Helen Strand", "marcus", accept)
     api.accept_all(LARGE, "helen")
     s = api.ok("helen", path, QUOTE)
@@ -136,7 +136,7 @@ def test_a_corrected_value_can_raise_the_authority_needed_but_not_lower_it(api):
     api.accept_all(READY, "marcus")
     s = api.correct(READY, "schedule_total", "$30.5M")
     assert (s["tiv"], s["prepared"]["authority"]) == (30_500_000, "Senior underwriter")
-    api.refused(403, "over your $25.0M limit", "marcus", f"/submissions/{READY}/decisions", QUOTE)
+    api.refused(403, "over your $10.0M limit", "marcus", f"/submissions/{READY}/decisions", QUOTE)
     s = api.correct(LARGE, "schedule_total", "1,000,000")
     assert (s["tiv"], s["prepared"]["authority"]) == (48_200_000, "Senior underwriter")
     api.refused(400, "dollar amount", "ines", f"/submissions/{LARGE}/facts/schedule_total", {"value": "lots"}, "PATCH")
@@ -148,11 +148,29 @@ def test_correcting_a_fact_behind_a_rule_needs_a_senior(api):
     api.refused(403, "needs a senior underwriter", "marcus", f"/submissions/{READY}/decisions", QUOTE)
 
 
-def test_nobody_quotes_an_unknown_or_forbidden_value():
+def test_who_may_quote_by_value():
     assert limits.value_to_use(prepared("x", None), None) is None
-    assert limits.authority_needed(prepared("x", 60_000_000), 60_000_000, set()) is None
-    assert limits.authority_needed(prepared("x", authority=None), 1, set()) is None
+    needed = lambda value, **more: limits.authority_needed(prepared("x", value, **more), value, set())
+    assert [needed(n) for n in (10_000_000, 10_000_001, 50_000_000, 50_000_001, 900_000_000)] == ["Underwriter", "Senior underwriter", "Senior underwriter", "Chief Underwriting Officer", "Chief Underwriting Officer"]
+    assert needed(1, authority=None) == "Senior underwriter"  # An older result that said nobody could
 
+
+def test_above_a_senior_limit_it_goes_to_the_chief_underwriting_officer(api):
+    path = f"/submissions/{REFERRED}"
+    api.correct(REFERRED, "schedule_total", "$61,000,000", "helen")
+    api.refused(403, "over your $50.0M limit", "helen", f"{path}/decisions", QUOTE)
+    s = api.ok("helen", f"{path}/decisions", {**REFER, "to": "Renata Falk"})
+    assert (s["status"], s["owner"], s["prepared"]["authority"]) == ("referred", "Renata Falk", "Chief Underwriting Officer")
+    api.accept_all(REFERRED, "renata")
+    assert api.ok("renata", f"{path}/decisions", QUOTE)["status"] == "decided"
+
+
+def test_what_can_be_answered_today(api):
+    rows = {r["id"]: r for r in api.get("/submissions").json()}
+    assert rows[SMALL]["fit"] == "" and rows[WAITING]["fit"] == ""
+    nothing_missing = prepared("x").model_copy(update={"items": []})
+    assert cases.fit(nothing_missing) == "complete"
+    assert cases.fit(prepared("x", action="decline")) == "outside"
 
 @pytest.mark.parametrize("text, amount", [("$48,200,000", 48_200_000), ("48200000", 48_200_000), ("$48.2M", 48_200_000), ("1.5 million", 1_500_000), ("0", None), ("-5", None), ("1,2", None), ("9" * 400, None), ("nan", None)])
 def test_reading_dollars(text, amount):

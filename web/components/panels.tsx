@@ -6,7 +6,7 @@ import { useDraft } from "@/lib/draft";
 import { REPLIES, fetchReply } from "@/lib/examples";
 import { since } from "@/lib/time";
 import type { Action, Prepared, Run, Submission } from "@/lib/types";
-import { USERS, isUnderwriter, money, quoteBlock } from "@/lib/users";
+import { USERS, isUnderwriter, money, quoteBlock, referTo } from "@/lib/users";
 
 /** Resolves to "" when it worked, or the message to show beside the control that was used. */
 export type Send = (path: string, body?: unknown, method?: string) => Promise<string>;
@@ -41,10 +41,10 @@ export function DecisionForm({ s, send, draft, setDraft: save }: { s: Ready; sen
     }}>
       <fieldset className="choices"><legend className="sr">Your decision</legend>
         {(["quote", "decline", "refer"] as Action[]).map((a) => (
-          <label key={a} className={off(a) ? "off" : undefined}><input type="radio" name="action" disabled={off(a)} checked={draft.action === a} onChange={() => setDraft({ ...draft, action: a, reason: "", to: a === "refer" && higher.length === 1 ? higher[0].name : "" })} />{a[0].toUpperCase() + a.slice(1)}</label>
+          <label key={a} className={off(a) ? "off" : undefined}><input type="radio" name="action" disabled={off(a)} checked={draft.action === a} onChange={() => setDraft({ ...draft, action: a, reason: "", to: a === "refer" ? referTo(s.tiv, s.prepared.authority, user)?.name ?? "" : "" })} />{a[0].toUpperCase() + a.slice(1)}</label>
         ))}
       </fieldset>
-      <p className="meta">{block || `Your limit is ${money(user.limit)}.`}</p>
+      <p className="meta">{block || (user.limit === Infinity ? "You can quote any amount." : `Your limit is ${money(user.limit)}.`)}</p>
       {draft.action && <>
         <div className="pair">
           {draft.action === "refer" && <label className="field">Refer to<select value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })}><option value="">Choose a person</option>{higher.map((u) => <option key={u.id} value={u.name}>{u.name}</option>)}</select></label>}

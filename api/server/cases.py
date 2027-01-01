@@ -13,6 +13,7 @@ from .errors import Refused
 from .record import iso
 
 LATE_AFTER = timedelta(hours=24)
+SAME_DAY = timedelta(hours=8)  # A working day, for a file that can be answered at once
 
 LOAD = """
 SELECT s.*, res.prepared, old.prepared AS prepared_before, u.folder,
@@ -126,6 +127,15 @@ def questions(prepared: Prepared) -> list[str]:
     return [x.id for x in (*prepared.items, *prepared.findings) if x.ask]
 
 
+def fit(prepared: Prepared | None) -> str:
+    """Whether a file can be answered the day it arrives. Findings don't count: the broker sent everything, and a person judges the rest."""
+    if prepared is None:
+        return ""
+    if prepared.recommendation.action == "decline":
+        return "outside"
+    return "" if any(i.ask for i in prepared.items) else "complete"
+
+
 def _count(n: int) -> str:
     return f"{n} item{'' if n == 1 else 's'}"
 
@@ -139,8 +149,10 @@ def next_step(case: Case) -> str:
         case "failed":
             return "Could not be prepared"
         case "assistant":
+            if fit(case.prepared) == "outside":
+                return "Outside the guide: pass on now"
             n = len(questions(case.prepared))
-            return f"Ask the broker about {_count(n)}" if n else "Pass to an underwriter"
+            return f"Ask the broker about {_count(n)}" if n else "Complete: pass on today"
         case "broker":
             return f"Asked about {_count(len(case.asked_about))}"
         case "ready":
@@ -152,9 +164,9 @@ def next_step(case: Case) -> str:
 
 def to_row(case: Case) -> Row:
     p, status = case.prepared, case.status
-    late = status not in ("broker", "decided") and datetime.now(UTC) - case.received_at > LATE_AFTER
+    late = status not in ("broker", "decided") and datetime.now(UTC) - case.received_at > (SAME_DAY if fit(p) else LATE_AFTER)
     return Row(id=case.id, insured=p.insured if p else "", business=p.business if p else "", broker=p.broker if p else "", tiv=p.tiv if p else None,
-               effective=p.effective if p else "", received=iso(case.received_at), late=late, status=status, next=next_step(case), owner=case.owner)
+               effective=p.effective if p else "", received=iso(case.received_at), late=late, fit=fit(p), status=status, next=next_step(case), owner=case.owner)
 
 
 def to_submission(conn: psycopg.Connection, case: Case) -> Submission:

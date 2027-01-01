@@ -1,11 +1,14 @@
 import type { Row, User } from "./types";
 
 export type Tab = "mine" | "others" | "broker" | "decided";
-/** Late files first, then the ones that have waited longest. */
-const order = (a: Row, b: Row) => Number(b.late) - Number(a.late) || a.received.localeCompare(b.received);
+/** Assistants see what can be answered today first: files outside the guide, then complete ones. Underwriters see those outside the guide last,
+    so their time goes to business Tarnfield wants. Within each, late files first, then the ones that have waited longest. */
+const FIRST: Record<Row["fit"], number> = { outside: 0, complete: 1, "": 2 };
+const rank = (r: Row, u: User) => u.role === "Underwriting assistant" ? FIRST[r.fit] : Number(r.fit === "outside");
+const order = (u: User) => (a: Row, b: Row) => rank(a, u) - rank(b, u) || Number(b.late) - Number(a.late) || a.received.localeCompare(b.received);
 
 export function groups(rows: Row[], user: User): Record<Tab, Row[]> {
-  const sorted = [...rows].sort(order);
+  const sorted = [...rows].sort(order(user));
   const mine = (r: Row) => r.owner === user.name && r.status !== "preparing";
   const active = sorted.filter((r) => r.status !== "decided" && r.status !== "broker");
   return { mine: active.filter(mine), others: active.filter((r) => !mine(r)), broker: sorted.filter((r) => r.status === "broker"), decided: sorted.filter((r) => r.status === "decided") };

@@ -79,7 +79,7 @@ def test_what_is_still_open_can_be_asked_again_and_answered_again(api, settings,
 def test_a_reply_to_an_uploaded_file(api, settings, work):
     api.upload(APPLICATION)
     work()
-    assert add(api, "TF-20410", REPLY).status_code == 201
+    assert add(api, "TF-20415", REPLY).status_code == 201
     assert work()["names"] == ["Application.pdf", "Reply.txt", "submission.json"] and len(folders_in(settings)) == 1
 
 
@@ -106,7 +106,7 @@ def test_who_may_add_a_reply_and_when(api):
     assert "referral is recorded" in add(api, REFERRED, REPLY).json()["error"]
     assert add(api, BROKER, REPLY).status_code == 201
     assert "still being prepared" in add(api, BROKER, ("More.txt", b"More")).json()["error"]
-    assert add(api.another_browser(), "TF-20410", REPLY).status_code == 404
+    assert add(api.another_browser(), "TF-20415", REPLY).status_code == 404
 
 
 def test_a_failed_run_after_a_reply_keeps_the_earlier_result_and_can_be_tried_again(api, settings, work):

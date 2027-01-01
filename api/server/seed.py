@@ -32,8 +32,8 @@ class Start:
 STARTS = {
     "TF-20418": Start("assistant", "Ines Varga", timedelta(minutes=42)),
     "TF-20411": Start("assistant", "Ines Varga", timedelta(hours=2, minutes=10)),
-    "TF-20421": Start("assistant", "Joel Amadi", timedelta(minutes=18)),
-    "TF-20409": Start("ready", "Ines Varga", timedelta(hours=5)),
+    "TF-20421": Start("assistant", "Ines Varga", timedelta(minutes=18)),
+    "TF-20409": Start("assistant", "Ines Varga", timedelta(hours=5)),
     "TF-20414": Start("ready", "Ines Varga", timedelta(hours=26)),
     "TF-20402": Start("referred", "Ines Varga", timedelta(hours=20)),
     "TF-20406": Start("broker", "Joel Amadi", timedelta(days=2, hours=3)),

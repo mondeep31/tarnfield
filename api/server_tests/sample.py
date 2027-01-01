@@ -21,10 +21,10 @@ def prepared(id: str, tiv: int | None = 10_000_000, authority: str | None = "Und
         "findings": [{"id": "f1", "headline": "Seen before", "detail": "", "link": "likely", "rules": [], "sources": [], "ask": "Is this the same firm?", "quotes_checked": True}],
         "rules": [], "recommendation": {"action": action, "summary": f"{action.capitalize()} it", "because": []}, "authority": authority, "bars": [],
         "email": {"to": "Sam Hale", "subject": "Acme", "intro": "Hi Sam,", "close": "Ines"},
-        "steps": [{"at": "2026-12-30T09:13:11Z", "actor": "Code", "text": "Checked", "detail": "", "outcome": "done"}], "calls": [], "guide_version": "4.2", "authority_version": "2.0", **more})
+        "steps": [{"at": "2026-12-30T09:13:11Z", "actor": "Code", "text": "Checked", "detail": "", "outcome": "done"}], "calls": [], "guide_version": "4.3", "authority_version": "3.0", **more})
 
 
-SMALL, LARGE, WAITING, READY, REFERRED, BROKER = "TF-1", "TF-2", "TF-3", "TF-20409", "TF-20402", "TF-20406"
+SMALL, LARGE, WAITING, READY, REFERRED, BROKER = "TF-1", "TF-2", "TF-3", "TF-20414", "TF-20402", "TF-20406"
 
 
 def write_samples(root: Path) -> tuple[Path, Path]:
