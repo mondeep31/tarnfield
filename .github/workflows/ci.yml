@@ -84,7 +84,14 @@ jobs:
           printf 'ANTHROPIC_API_KEY=not-a-key\nPOSTGRES_PASSWORD=%s\nAPP_DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" >"$TARNFIELD_ENV_FILE"
           chmod 600 "$TARNFIELD_ENV_FILE"
       - run: deploy/deploy.sh
-      - run: curl --fail --silent --show-error http://127.0.0.1:3200/api/submissions
+      - name: Refuse a visitor, then sign in with a new account
+        run: |
+          site=http://127.0.0.1:3200 password=$(openssl rand -hex 16)
+          [[ $(curl -s -o /dev/null -w '%{http_code}' "$site/api/submissions") == 401 ]]
+          printf '%s\n%s\n' "$password" "$password" | deploy/deploy.sh compose --profile setup run --rm --no-deps -T migrate python -m server.accounts ci@example.com
+          cookie=$(curl --fail --silent --show-error -D - -o /dev/null "$site/api/session" -H 'Origin: https://tarnfield.mondeep.xyz' \
+            --json "{\"email\": \"ci@example.com\", \"password\": \"$password\"}" | sed -n 's/^set-cookie: \([^;]*\).*/\1/Ip')
+          curl --fail --silent --show-error "$site/api/submissions" -H "Cookie: $cookie" | grep -q TF-20418
       - run: deploy/backup.sh
 
   # Puts a push to main live, once everything above has passed.
