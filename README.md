@@ -136,3 +136,7 @@ Start the web app, which looks for the API on port 8100 unless `API_URL` says ot
     pnpm dev
 
 To run it on a server, see [deploy](deploy/README.md).
+
+## License
+
+All rights reserved. You may read this code, and run it on your own computer to evaluate it. Any other use needs written permission. See [LICENSE](LICENSE).
