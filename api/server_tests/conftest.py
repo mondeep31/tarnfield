@@ -7,12 +7,17 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.conninfo import make_conninfo
 
+from server import accounts
 from server.app import create_app
 from server.local import private_postgres
 from server.migrate import migrate
 from server.settings import Settings
 
 from .sample import write_samples
+
+
+ACCOUNT = ("reader@example.com", "a long test password")
+HASHED = accounts.hash_password(ACCOUNT[1])
 
 
 @pytest.fixture(scope="session")
@@ -44,6 +49,8 @@ def admin_url(server_url) -> Iterator[str]:
 def settings(admin_url, folders, tmp_path) -> Settings:
     app_url = make_conninfo(admin_url, user="tarnfield_app", password="test")
     migrate(admin_url, app_url)
+    with psycopg.connect(admin_url) as conn:
+        conn.execute("INSERT INTO accounts (email, password_hash) VALUES (%s, %s)", (ACCOUNT[0], HASHED))
     return Settings(app_url, tmp_path / "uploads", runs_per_day=3, uploads_per_visitor=3, uploads_per_day=4, samples=folders[0], seed=folders[1])
 
 
@@ -53,7 +60,10 @@ class Api:
     def __init__(self, client: TestClient):
         self.client, self.pool = client, client.app.state.pool
         client.headers["Origin"] = "http://localhost:3000"
-        client.get("/api/submissions")  # Gets a session, as opening the page does
+        assert self.sign_in().status_code == 200
+
+    def sign_in(self, email: str = ACCOUNT[0], password: str = ACCOUNT[1], **headers: str):
+        return self.client.post("/api/session", json={"email": email, "password": password}, headers=headers)
 
     def another_browser(self) -> "Api":
         return Api(TestClient(self.client.app, raise_server_exceptions=False))

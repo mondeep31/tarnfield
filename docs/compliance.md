@@ -26,7 +26,7 @@ When a broker replies, the record adds the new files, who added them, and what t
 - Quoting when the guide says to decline takes a senior underwriter, recorded as an exception.
 - "The sources are confirmed" means the quoted words are in the source. The underwriter still judges what they mean.
 
-In this demo you choose who you are from a list, so names in the record prove nothing until sign-on is added.
+In this demo you choose who you are from a list, so names in the record prove nothing until each person has an account of their own.
 
 ## What regulators have said
 

@@ -8,14 +8,16 @@ Everything below is run from `api/`.
 
 This starts a private Postgres in a temporary folder, the API on http://127.0.0.1:8100 and one worker. Ctrl+C stops all three and deletes the database and uploads. Leave out `--env-file .env` to work without a model key: everything works except preparing a file. It needs the Postgres programs (`initdb`, `pg_ctl`); set `PG_BIN` if they are somewhere unusual.
 
-Each browser gets its own copy of the samples, kept apart by a cookie. With curl, keep the cookie in a file and say which site a change comes from:
+Each sign-in gets its own copy of the samples, kept apart by a cookie. The local database has one account, `demo@example.com` with the password `tarnfield-local`. With curl, keep the cookie in a file and say which site a change comes from:
 
+    curl -s -c jar localhost:8100/api/session -H 'Origin: http://localhost:3000' --json '{"email": "demo@example.com", "password": "tarnfield-local"}'
     curl -s -c jar -b jar localhost:8100/api/submissions
     curl -s -c jar -b jar localhost:8100/api/submissions/TF-20418/ready -X POST -H 'X-User: ines' -H 'Origin: http://localhost:3000'
 
 ## Run the parts separately
 
     ADMIN_DATABASE_URL=postgresql://owner... DATABASE_URL=postgresql://app... python -m server.migrate
+    ADMIN_DATABASE_URL=postgresql://owner... python -m server.accounts someone@example.com
     DATABASE_URL=postgresql://app... uvicorn server.app:app --port 8100
     DATABASE_URL=postgresql://app... ANTHROPIC_API_KEY=... python -m server.worker
     DATABASE_URL=postgresql://app... python -m server.record --log saved-output.log
@@ -50,6 +52,7 @@ They start their own Postgres. Set `TEST_DATABASE_URL` to use an existing server
 | `runs.py`, `worker.py` | The queue of files to prepare, and the process that empties it |
 | `record.py` | The hash-chained record |
 | `seed.py` | The starting state of a workspace |
+| `accounts.py` | Who may sign in, and the command that adds them |
 | `visitors.py` | Sessions, one workspace for each, and reset |
 | `uploads.py`, `../intake/` | Submissions people send, and the checks on their files |
 | `guard.py` | Request size, and where a change comes from |
@@ -57,7 +60,7 @@ They start their own Postgres. Set `TEST_DATABASE_URL` to use an existing server
 
 **Changes.** Each change locks the submission's row, checks the rules, saves and adds to the record in one transaction. When two people decide at once, the second sees the first decision and is refused.
 
-**Visitors.** The session cookie holds a random token; the database has only its hash. Every query names the visitor's workspace, so someone else's submission is a 404 like any other missing one. Tokens are never accepted from outside: an unknown one is replaced. `X-User` picks the persona inside the workspace and is not security.
+**Visitors.** The session cookie holds a random token; the database has only its hash. Every query names the visitor's workspace, so someone else's submission is a 404 like any other missing one. Tokens are only made by signing in, so an unknown one is refused. `X-User` picks the persona inside the workspace and is not security.
 
 **Record.** Each event's hash is `sha256(prev + body)`, where `body` is compact JSON of `seq, at, actor, kind, text, detail` in that order, and the first `prev` is 64 zeros.
 - *Prevented:* the app's database role can add events and has no permission to change or delete them. It doesn't own the table, so it can't switch off the triggers, which refuse UPDATE, DELETE and TRUNCATE for the owner too. The API and worker refuse to start with an owner's address.

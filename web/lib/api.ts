@@ -2,20 +2,18 @@ import type { RecordEvent } from "./types";
 
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
 
-/** The API gives each new browser its own copy of the samples. The first request goes alone, so a page that asks for
-    three things at once doesn't open three copies. */
-let first: Promise<unknown> | null = null;
+/** Called when the API says nobody is signed in, whichever request found out. */
+let onSignedOut = () => {};
+export const whenSignedOut = (f: () => void) => { onSignedOut = f; };
+export function failed(status: number, message: string) { if (status === 401) onSignedOut(); return new ApiError(status, message); }
 
 async function call(path: string, user: string, method = "GET", body?: unknown): Promise<Response> {
   const headers: Record<string, string> = { "x-user": user };
   if (body !== undefined) headers["content-type"] = "application/json";
-  if (first) await first;
-  const sent = fetch("/api" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  first ??= sent.catch(() => null);
-  const res = await sent.catch(() => { throw new ApiError(0, "We couldn’t connect. Check your connection and try again."); });
+  const res = await fetch("/api" + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => { throw new ApiError(0, "We couldn’t connect. Check your connection and try again."); });
   if (res.ok) return res;
   const json = await res.json().catch(() => ({}));
-  throw new ApiError(res.status, typeof json.error === "string" ? json.error : "Something went wrong. Try again.");
+  throw failed(res.status, typeof json.error === "string" ? json.error : "Something went wrong. Try again.");
 }
 export const api = async <T,>(path: string, user: string, method?: string, body?: unknown) => (await call(path, user, method, body)).json() as Promise<T>;
 /** The server recomputes the chain of entries on every read and says whether it still holds. */

@@ -6,7 +6,7 @@ Tarnfield Commercial Insurance is a fictional insurer. Every company, person, do
 
 ## Try it
 
-Open https://tarnfield.mondeep.xyz. It asks for an email address and sends a one-time code from Cloudflare. Any address works. Check spam if the code doesn't arrive.
+Open https://tarnfield.mondeep.xyz. Sign in with the email and password you were given. Accounts are made on the server, so there is no sign-up page.
 
 Use "Viewing as" at the top right to switch person. The whole path takes about two minutes.
 
@@ -19,7 +19,7 @@ Use "Viewing as" at the top right to switch person. The whole path takes about t
 
 To see a broker's reply change a recommendation, open Quillan Auto Parts as Ines, choose "Add broker's reply" and use the example. It takes one model run, up to a minute.
 
-"New submission" on the first page takes your own files, or one of six examples; [docs/examples.md](docs/examples.md) says what each should lead to. Use invented data. "Reset sample data" in the footer puts everything back. Each visitor has a private copy, so nobody sees your changes.
+"New submission" on the first page takes your own files, or one of six examples; [docs/examples.md](docs/examples.md) says what each should lead to. Use invented data. "Reset sample data" in the footer puts everything back. Each sign-in has a private copy, even on a shared account, so nobody sees your changes. Signing out ends that copy.
 
 ## How it works
 
@@ -80,7 +80,7 @@ Repeat runs of one sample, Calloway, found the 2024 decline and gave the same re
 
 ## Security and data
 
-- The emailed code only controls who can open the site. Switching person is not a login. You can act as anyone inside your own copy, so names in the record prove nothing until sign-on is added.
+- Nothing but the sign-in page opens without an account. Passwords are kept as salted scrypt hashes, and repeated guesses from one address are stopped. Switching person is not a login. You can act as anyone inside your own copy, so names in the record prove nothing until each person has an account of their own.
 - The app can add to the record but has no permission to change or delete it. Each entry carries a fingerprint of the one before, so a change made some other way shows. Someone with full control of the server could still rebuild it, which is why the newest fingerprint is also written to a log.
 - Uploaded files are deleted after 7 days without a visit. The record of what was read and decided stays.
 - "The sources are confirmed" means code found the quoted words in the source. It doesn't mean the conclusion is right.

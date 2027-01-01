@@ -1,4 +1,4 @@
-"""One session and one workspace per browser. The session decides whose data you see; X-User only picks the persona inside it."""
+"""One session and one workspace for each sign-in. The session decides whose data you see; X-User only picks the persona inside it."""
 import secrets
 import time
 from collections import Counter
@@ -15,7 +15,7 @@ from .errors import need
 from .settings import Settings
 
 NEW_PER_DAY = 3_000
-NEW_PER_ADDRESS = 30  # An hour. Otherwise one script could use up the whole day's allowance
+ATTEMPTS_PER_ADDRESS = 30  # Sign-ins an hour, right or wrong. Slows guessing, and stops one script using up the whole day's allowance
 RESETS_PER_DAY = 50
 IDLE_DAYS = 7
 COOKIE_DAYS = 30
@@ -43,7 +43,7 @@ def find(conn: psycopg.Connection, token: str) -> int | None:
 
 
 class Doorman:
-    """Counts new visitors by network address, in memory only: addresses are never stored."""
+    """Counts sign-in attempts by network address, in memory only: addresses are never stored."""
     def __init__(self) -> None:
         self.hour, self.seen, self.lock = 0, Counter(), Lock()
 
@@ -52,19 +52,24 @@ class Doorman:
             if (hour := int(time.time() // 3600)) != self.hour:
                 self.hour, self.seen = hour, Counter()
             self.seen[address] += 1
-            need(self.seen[address] <= NEW_PER_ADDRESS, 429, "Too many people are opening this right now. Try again in an hour.")
+            need(self.seen[address] <= ATTEMPTS_PER_ADDRESS, 429, "Too many sign-in attempts. Try again in an hour.")
 
 
-def welcome(pool: ConnectionPool, settings: Settings) -> tuple[int, str]:
-    """A new visitor and their token. Tokens are only ever made here, never taken from the browser, so nobody can choose another person's."""
+def welcome(pool: ConnectionPool, settings: Settings, account: int) -> tuple[int, str]:
+    """A new session and its token. Tokens are only ever made here, never taken from the browser, so nobody can choose another person's."""
     token = secrets.token_urlsafe(32)
     with pool.connection() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (VISITOR_LOCK,))
         today = conn.execute("SELECT count(*) AS n FROM visitors WHERE created_at >= date_trunc('day', now())").fetchone()["n"]
         need(today < NEW_PER_DAY, 429, "The demo has had too many visitors today. Try again tomorrow.")
-        visitor = conn.execute("INSERT INTO visitors (token_hash) VALUES (%s) RETURNING id", (_hash(token),)).fetchone()["id"]
+        visitor = conn.execute("INSERT INTO visitors (token_hash, account) VALUES (%s, %s) RETURNING id", (_hash(token), account)).fetchone()["id"]
         seed.open_workspace(conn, settings, visitor)
     return visitor, token
+
+
+def leave(pool: ConnectionPool, visitor: int) -> None:
+    with pool.connection() as conn:
+        conn.execute("UPDATE visitors SET token_hash = NULL WHERE id = %s", (visitor,))
 
 
 def reset(pool: ConnectionPool, settings: Settings, visitor: int) -> None:

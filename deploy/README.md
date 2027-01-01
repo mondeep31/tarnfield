@@ -55,6 +55,12 @@ Last, nightly backups, in `/etc/cron.d/tarnfield-backup` (replace USER and the p
 
     15 2 * * * USER /srv/tarnfield/deploy/backup.sh 2>&1 | logger -t tarnfield-backup
 
+## Add an account or change its password
+
+    deploy/deploy.sh compose --profile setup run --rm --no-deps migrate python -m server.accounts someone@example.com
+
+It asks for the password twice without showing it. Changing a password signs that account out everywhere. Nobody can sign in until there is an account.
+
 ## Update
 
     git pull --ff-only && deploy/deploy.sh

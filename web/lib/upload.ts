@@ -1,4 +1,4 @@
-import { ApiError } from "./api";
+import { ApiError, failed } from "./api";
 import type { Submission } from "./types";
 
 export const ACCEPT = [".pdf", ".xlsx", ".xls", ".csv", ".docx", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".heic", ".eml", ".msg", ".txt"];
@@ -25,7 +25,7 @@ export function upload(files: File[], user: string, onSent: (share: number) => v
     x.onload = () => {
       const r = x.response as { error?: unknown; files?: unknown } | null, text = typeof r?.error === "string" ? r.error : "Something went wrong. Try again.";
       if (x.status < 300 && r) ok(r as unknown as Submission);
-      else no(Array.isArray(r?.files) ? new Refused(text, r.files) : new ApiError(x.status, text));
+      else no(Array.isArray(r?.files) ? new Refused(text, r.files) : failed(x.status, text));
     };
     const body = new FormData(); for (const f of files) body.append("files", f, f.name);
     x.send(body);

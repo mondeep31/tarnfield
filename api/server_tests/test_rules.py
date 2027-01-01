@@ -4,7 +4,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import pytest
-from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
 from server import limits
@@ -199,9 +198,3 @@ def test_quoting_against_a_decline_takes_a_senior_and_says_so(api):
 
 def test_nobody_accepts_items_before_the_file_is_handed_over(api):
     api.refused(409, "hasn't passed this file on", "marcus", f"/submissions/{SMALL}/items/roof/acknowledge")
-
-
-def test_one_address_cannot_use_up_every_new_visit(api):
-    fresh = lambda address: TestClient(api.client.app).get("/api/submissions", headers={"X-Real-IP": address}).status_code  # noqa: E731
-    assert [fresh("203.0.113.9") for _ in range(31)] == [200] * 30 + [429]
-    assert fresh("203.0.113.10") == 200

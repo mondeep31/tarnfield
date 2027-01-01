@@ -16,7 +16,7 @@ from starlette.datastructures import UploadFile
 from intake.limits import MAX_FILES
 from tarnfield.contract import RecordEvent, Row, Submission
 
-from . import actions, cases, errors, files, record, runs, uploads, visitors
+from . import accounts, actions, cases, errors, files, record, runs, uploads, visitors
 from .cases import Case
 from .database import Connection, check, open_pool, saving
 from .errors import need
@@ -28,6 +28,11 @@ from .settings import Settings
 
 class Correction(BaseModel):
     value: str = Field("", max_length=500)
+
+
+class SignIn(BaseModel):
+    email: str = Field("", max_length=accounts.MAX_LENGTH)
+    password: str = Field("", max_length=accounts.MAX_LENGTH)
 
 
 class BrokerEmail(BaseModel):
@@ -57,15 +62,11 @@ def user_of(x_user: Annotated[str, Header()] = "") -> User:
 
 
 def visitor_of(request: Request) -> int:
-    """Whose workspace this is. A browser without a working session gets a new one, and log_request sends the cookie."""
-    pool, settings = pool_of(request), settings_of(request)
-    if token := request.cookies.get(visitors.cookie_name(settings)):
-        with pool.connection() as conn:
-            if visitor := visitors.find(conn, token):
-                return visitor
-    if address := request.headers.get("X-Real-IP"):  # Set by nginx, which overwrites anything the browser sent
-        request.app.state.doorman.admit(address)
-    visitor, request.state.new_token = visitors.welcome(pool, settings)
+    """Whose workspace this is. Only signing in makes one."""
+    token = request.cookies.get(visitors.cookie_name(settings_of(request)))
+    with pool_of(request).connection() as conn:
+        visitor = visitors.find(conn, token) if token else None
+    need(visitor is not None, 401, "Sign in to continue.")
     return visitor
 
 
@@ -109,10 +110,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         log("request", method=request.method, route=getattr(route, "path", "none"), status=response.status_code, ms=round((time.monotonic() - started) * 1000))
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "private, no-store"  # Otherwise a cache in front could keep one visitor's PDF for another.
-        if token := getattr(request.state, "new_token", None):
-            response.headers.append("Set-Cookie", visitors.cookie(request.app.state.settings, token))
         return response
 
+    add_session_routes(app)
     add_reading_routes(app)
     add_changing_routes(app)
     return app
@@ -127,6 +127,28 @@ def find_file(pool: ConnectionPool, visitor: int, settings: Settings, id: str, n
     with pool.connection() as conn:
         case = cases.load(conn, cases.workspace_of(conn, visitor), id)
     return files.find(files.folder_of(settings, id, case.folder), case.files, name)
+
+
+def add_session_routes(app: FastAPI) -> None:
+    @app.get("/api/session")
+    def signed_in(visitor: Visitor) -> dict:
+        return {"ok": True}
+
+    @app.post("/api/session")
+    def sign_in(body: SignIn, request: Request, response: Response, pool: Pool, settings: Config) -> dict:
+        if address := request.headers.get("X-Real-IP"):  # Set by nginx, which overwrites anything the browser sent
+            request.app.state.doorman.admit(address)
+        with pool.connection() as conn:
+            account = accounts.check(conn, body.email, body.password)
+        need(account is not None, 401, "That email or password isn't right. Check both and try again.")
+        _, token = visitors.welcome(pool, settings, account)
+        response.headers["Set-Cookie"] = visitors.cookie(settings, token)
+        return {"ok": True}
+
+    @app.delete("/api/session")
+    def sign_out(visitor: Visitor, pool: Pool) -> dict:
+        visitors.leave(pool, visitor)
+        return {"ok": True}
 
 
 def add_reading_routes(app: FastAPI) -> None:
@@ -167,11 +189,11 @@ def add_reading_routes(app: FastAPI) -> None:
         return files.sheets(find_file(pool, visitor, settings, id, name))
 
     @app.get("/api/references/{ref}")
-    def reference(ref: str) -> dict:
+    def reference(ref: str, visitor: Visitor) -> dict:
         return files.reference(ref)
 
     @app.get("/api/accuracy")
-    def accuracy(settings: Config) -> Response:
+    def accuracy(settings: Config, visitor: Visitor) -> Response:
         path = settings.seed / "accuracy.json"
         need(path.is_file(), 404, "There are no accuracy results yet.")
         return Response(json.dumps(json.loads(path.read_text())), media_type="application/json")

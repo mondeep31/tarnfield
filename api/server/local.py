@@ -17,9 +17,11 @@ from pathlib import Path
 
 from psycopg.conninfo import make_conninfo
 
+from . import accounts
 from .migrate import migrate
 from .settings import API_FOLDER
 
+LOCAL_ACCOUNT = ("demo@example.com", "tarnfield-local")  # Exists only in the throwaway database on this machine
 USUAL_PLACES = ("/opt/homebrew/opt/postgresql@*/bin", "/usr/local/opt/postgresql@*/bin", "/usr/lib/postgresql/*/bin")
 
 
@@ -70,6 +72,7 @@ def main() -> None:
     with private_postgres() as url, tempfile.TemporaryDirectory(prefix="tarnfield-uploads-") as uploads:
         app_url = make_conninfo(url, user="tarnfield_app", password="local")
         migrate(url, app_url)
+        accounts.save(url, *LOCAL_ACCOUNT)
         env = {**os.environ, "DATABASE_URL": app_url, "UPLOADS": uploads}
         env.pop("PUBLIC_ORIGIN", None)  # Local use: plain HTTP
         without_key = {k: v for k, v in env.items() if k != "ANTHROPIC_API_KEY"}
@@ -77,7 +80,7 @@ def main() -> None:
             subprocess.Popen([sys.executable, "-m", "uvicorn", "server.app:app", "--port", str(port), "--no-access-log"], env=without_key, cwd=API_FOLDER),
             subprocess.Popen([sys.executable, "-m", "server.worker"], env=env, cwd=API_FOLDER),
         ]
-        print(f"API: http://127.0.0.1:{port}/api/submissions\nDatabase: {app_url}", flush=True)
+        print(f"API: http://127.0.0.1:{port}/api/submissions\nDatabase: {app_url}\nSign in with {LOCAL_ACCOUNT[0]} and {LOCAL_ACCOUNT[1]}", flush=True)
         try:
             while all(p.poll() is None for p in parts):
                 time.sleep(0.5)
